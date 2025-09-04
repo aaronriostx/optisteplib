@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "steppylib"
 version = "0.1.0"
 license = {text = "MIT license"}
-description = "Python package the implements optimal step size selection algorithms for finite difference derivatives"
+description = "Python library the implements optimal step size selection algorithms for finite difference derivatives"
 readme = "README.rst"
 classifiers = []
 

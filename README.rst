@@ -2,7 +2,7 @@
 StepPyLib
 #########
 
-A simple, standalone Python package incorporating optimal step size selection methods
+A simple, standalone Python library incorporating optimal step size selection methods
 for finite difference derivative approximations.
 
 ************
