@@ -1,0 +1,40 @@
+name: steppylib-env
+channels:
+  - conda-forge
+  - default
+  - anaconda
+dependencies:
+  - cmake
+  - cython=0.29.*
+  - ipython
+  - ipykernel
+  - jupyter
+  - make
+  - matplotlib
+  - numpy
+  - pandas
+  - pip
+  - pyyaml
+  - pytest
+  - python=3.9.*
+  - salib
+  - scons>=4.6
+  - scipy
+  - scienceplots
+  - seaborn
+  - sphinx >=7.1
+  - sphinx-argparse
+  - sphinx-book-theme
+  - sphinx-copybutton >=0.5.1
+  - sphinx-design
+  - sphinx_rtd_theme >=3
+  - sphinxcontrib-bibtex
+  - sympy
+  - waves
+  - xarray
+  - conda-forge::pyvista
+  - conda-forge::gmsh
+  - conda-forge::python-gmsh
+  - conda-forge::vtk
+  - conda-forge::scikit-sparse
+  - conda-forge::scikit-umfpack
