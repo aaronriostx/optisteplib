@@ -1,2 +1,2 @@
-# Import step selection methods
-from steppy.step_opt import *
+# Import step size selection methods
+from .step_opt import *
