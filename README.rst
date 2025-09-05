@@ -39,3 +39,30 @@ Set up the dependencies of this repository using the ``environment.yml`` file.
 .. code-block:: bash
 
    $ conda develop .
+
+*************************
+Local documentation build
+*************************
+
+The documentation of the library can be built locally.
+
+1. Ensure that conda environment is activated
+
+.. code-block:: bash
+
+   $ conda activate steppylib-env
+
+2. Change directory to ``docs`` directory and make a ``build`` directory.
+
+.. code-block:: bash
+
+   $ cd docs
+   $ mkdir build
+
+3. Build and open the html documentation (i.e. using Firefox browser)
+
+.. code-block:: bash
+
+   $ sphinx-build -M html source build
+   $ cd build/html
+   $ firefox index.html
