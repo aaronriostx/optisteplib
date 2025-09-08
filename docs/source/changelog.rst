@@ -1,6 +1,8 @@
 .. Issues and PR pairs
 .. _Issue-1: https://github.com/aaronriostx/steppylib/issues/1
 .. _PR-2: https://github.com/aaronriostx/steppylib/pull/2
+.. _Issue-3: https://github.com/aaronriostx/steppylib/issues/3
+.. _PR-4: https://github.com/aaronriostx/steppylib/pull/4
 
 #########
 Changelog
@@ -19,3 +21,4 @@ Internal Changes
 
 Documentation
 =============
+- Added project logo to sphinx documentation and README. (Issue-3_, PR-4_)

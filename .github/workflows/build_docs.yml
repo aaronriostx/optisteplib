@@ -46,7 +46,6 @@ jobs:
         run: |
           cd docs
           mkdir build
-          make clean
           sphinx-build -M html source build
 
       - name: Upload artifact
