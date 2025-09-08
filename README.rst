@@ -1,3 +1,8 @@
+.. image:: https://github.com/aaronriostx/steppylib/docs/source/images/StepPyLib-1000x300.png
+   :height: 200 px
+   :width: 200 px
+   :align: center
+
 #########
 StepPyLib
 #########
