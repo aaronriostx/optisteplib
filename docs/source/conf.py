@@ -38,5 +38,5 @@ html_theme_options = {
     "article_header_start": "breadcrumbs",
     "content_footer_items": ["last-updated"],
 }
-html_static_path = ["_static"]
+html_static_path = []
 html_css_files = ["custom.css"]
