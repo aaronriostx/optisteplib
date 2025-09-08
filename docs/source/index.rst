@@ -6,14 +6,19 @@
 StepPyLib documentation
 =========================
 
-Add your content using ``reStructuredText`` syntax. See the
-`reStructuredText <https://www.sphinx-doc.org/en/master/usage/restructuredtext/index.html>`_
-documentation for details.
+.. toctree::
+   :caption: Optimal Step Size Selection Theory
+   :maxdepth: 2
 
+   theory/curtis_reid_theory
+   theory/gill_murray_theory
 
 .. toctree::
+   :caption: Optimal Step Size Selection Tools
    :maxdepth: 2
-   :caption: Contents:
+
+   tools/curtis_reid
+   tools/gill_murray
 
 .. toctree::
    :caption: Help & Reference
