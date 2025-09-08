@@ -1,6 +1,6 @@
 .. image:: https://github.com/aaronriostx/steppylib/blob/3-update-readme-and-docs-with-working-logo/docs/source/images/StepPyLib-1000x300.png
-   :height: 300 px
-   :width: 1000 px
+   :height: 150 px
+   :width: 500 px
    :align: center
 
 #########
