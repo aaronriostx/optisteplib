@@ -5,14 +5,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-def forward_fd_diff(func, x, h):
-    return (func(x+h)-func(x))/h
-
-def backward_fd_diff(func, x, h):
-    return (func(x)-func(x-h))/h
-
-def central_fd_diff(func, x, h):
-    return (func(x+h) - func(x-h))/(2*h)
+from ._finite_differences import *
 
 def truncation_error_estimate(forward_fd, central_fd):
     return np.abs(central_fd - forward_fd)
@@ -33,12 +26,18 @@ def curtis_reid(f, x, h0=None, h_range=None, target_ratio=100, machine_epsilon=n
 
     User-defined function is used and evaluated at the evaluation point. The algorithm
     uses passed in conditional error bounds and error bound parameters to minimize the total error
-    on the finite difference calculation.
+    on the central finite difference calculation.
 
     :param callable f: The function to differentiate.
     :param float x: Evaluation point passed into the function
+    :param float h0: (Optional) User-defined initial step size (Default: x*(machine_epsilon**(1/3)))
+    :param array h_range: (Optional) Range for acceptable tested step sizes (Default: h0*np.array([1e-3, 1e3]))
+    :param float target_ratio: (Optional) Target ratio between truncation and roundoff error estimates (Default: 100)
+    :param float machine_epsilon: (Optional) Floating-point decimal precision (Default: 2**(-53))
+    :param int max_iters: (Optional) Number of maximum iterations to find optimal step size (Default: 100)
+    :param boolean verbose: (Optional) Prints algorithm progression to console (Default: False)
 
-    :returns: Error ratio and optimal step size
+    :returns: h_opt, first_order_FD_central_derivative
 
     Examples
     --------
@@ -60,7 +59,7 @@ def curtis_reid(f, x, h0=None, h_range=None, target_ratio=100, machine_epsilon=n
     >>> sp.curtis_reid(Fike_func, X, verbose=True)
     Iteration:  0  | Number of function calls:  5  | Truncation error: 3.065e-06 | Roundoff error: 5.741e-11 | Error ratio: 5.339e+04 | Step size: [6.05545445e-06] 
     Iteration:  1  | Number of function calls: 10  | Truncation error: 1.305e-07 | Roundoff error: 1.327e-09 | Error ratio: 9.836e+01 | Step size: [2.62073759e-07]
-    array([2.62073759e-07])
+    (array([2.62073759e-07]), array([2.27789881]))
 
     """
     
@@ -127,5 +126,5 @@ def curtis_reid(f, x, h0=None, h_range=None, target_ratio=100, machine_epsilon=n
         # Update the iters
         iters = 1 + iters
 
-    return h_i
+    return h_i, central_fd
     

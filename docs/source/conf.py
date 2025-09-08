@@ -1,3 +1,7 @@
+import sys
+import pathlib
+import steppy as sp
+
 # Configuration file for the Sphinx documentation builder.
 #
 # For the full list of built-in configuration values, see the documentation:
@@ -37,6 +41,7 @@ html_theme_options = {
     "logo": {"text": release},
     "article_header_start": "breadcrumbs",
     "content_footer_items": ["last-updated"],
+    "navigation_depth": 2
 }
 html_static_path = []
 html_css_files = ["custom.css"]
