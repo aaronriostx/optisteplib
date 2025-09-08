@@ -1,2 +1,3 @@
 # Import step size selection methods
-from .step_opt import *
+from ._curtis_reid import *
+from ._gill_murray import *

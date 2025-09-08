@@ -76,7 +76,7 @@ def machine_precision():
     epsilon = sys.float_info.epsilon
     return epsilon
 
-def main(f, x, lower_c_bound=0.001, upper_c_bound=0.10, output_csv_filename=None, error_bound=machine_precision(), max_iters=100, print_info=False):
+def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10, output_csv_filename=None, error_bound=machine_precision(), max_iters=100, print_info=False):
     """Runs the algorithm to determine optimal step size for first derivative of a function
 
     User-defined function is used and evaluated at the evaluation point. The algorithm
