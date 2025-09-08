@@ -1,4 +1,4 @@
-.. image:: https://github.com/aaronriostx/steppylib/tree/3-update-readme-and-docs-with-working-logo/docs/source/images/StepPyLib-1000x300.png
+.. image:: https://github.com/aaronriostx/steppylib/blob/dev/docs/source/images/StepPyLib-1000x300.png
    :height: 150 px
    :width: 500 px
    :align: center
