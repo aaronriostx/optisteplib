@@ -5,6 +5,8 @@ from functools import wraps
 import pandas as pd
 import numpy as np
 
+from ._finite_differences import *
+
 def initial_step_size(x, eps):
     """
     Calculates the initial step size based on the input value and a small epsilon.
@@ -99,9 +101,8 @@ def call_counter(func):
     wrapper.reset_calls = reset
     return wrapper
 
-def main(f, X, eps, t, dirArray, order, distribution, argvals=(), kwargs={},
-         TE_tol=0.01, max_iters=100, desired_TE_error=None, verbose=False,
-         export_intermediate_data=False, h_limit=2**(-52)):
+def auto_dx(f, x, scheme='central', eps=1e-1, t=0.5, argvals=(), kwargs={},
+         TE_tol=0.01, max_iters=100, desired_TE_error=None, verbose=False, h_limit=2**(-52)):
     """
     Implements an iterative AutoDX-like algorithm to compute the optimize step size,
     and corresponding truncation error estimate for a given function 'f'.
@@ -126,85 +127,39 @@ def main(f, X, eps, t, dirArray, order, distribution, argvals=(), kwargs={},
     Examples
     --------
 
-    Import the AutoDX module and the other dependencies
-
-    >>> import sso_package.python.auto_dx as auto_dx
-    >>> import gfdpy as gfd 
-    >>> import pyoti.sparse as oti
-    >>> oti.set_printoptions(terms_print=-1) # Print all im. coeffs.
-
-    Define callable function to differentiate. It is required that the function is formatted to pass and return an array-like evaluation point and output, respectively.
-    Here, we are defining a univariate function (Fike's function).
-
-    >>> def Fike_func(X):
-    ...     return np.exp(X[0])/np.sqrt(np.sin(X[0])**3 + np.cos(X[0])**3)
-
-    Now, we setup user-defined parameters. We are using the ``both`` sampling distribution to compute and find the optimal step size for the first-order central difference derivative.
-    Since we want the first derivative, we set the dirArray argument to ``[1]``. Additionally, we want to evaluate the derivative at ``x=1``.
-
-    >>> distribution = 'both'
-    >>> dirArray = [1]
-    >>> X = [1]
-
-    AutoDX intentionally uses large step sizes in order to successively reduce step size until we start to induce roundoff error. 
-    For this example, we set a variable ``eps`` to be 2x of the evaluation point. ``eps`` should be a power of 2.
-
-    >>> eps = 2**(1)
-
-    Lastly, we define the step size reduction ratio, ``t``. This determines how much the next step size is reduced to search for the optimal step size.
-    It should be an inverse power of 2.
-
-    >>> t = 2**(-1)
-
-    Now, we can run the AutoDX program with the option ``export_intermediate_data = True``. It exports the variables that are updated for each iteration of the AutoDX program.
-    The ``verbose`` option allows to print out the progress of the AutoDX algorithm to the console.
-
-    >>> data = auto_dx.main(f, x, eps, t, dirArray, order, distribution, 
-    ...               export_intermediate_data=True, verbose=True) 
-
-    Now, we post-process the results to extract the optimal step size.
-
-    >>> h_opt = data['h_opt_corr']
-    >>> print(h_opt)
-    optimal step size: 4.806217383937352e-06
-
     """
 
     # Initialize  variables
-    iters = 1
+    iters = 0
     valid_truncation_flag = False
     function_evals_count = 0
-    nvars = len(X)
+    nvars = len(x)
     function_evals_count = 0
+    d = 1 # Order of derivative
+
+    # Initialize truncation error
+    TE_prev = 0
+
+    # Initialize finite difference scheme
+    if scheme=='central':
+        diff_func = central_fd_diff
+    elif scheme=='forward':
+        diff_func = forward_fd_diff
 
     if verbose == True:
         print('Valid truncation flag: OFF')
 
     # Compute the initial step size
-    h0 = initial_step_size(X, eps)
+    h0 = initial_step_size(x, eps)
 
     if verbose == True:
         print(f'Initial step size: {h0}')
 
-    # Initialize dictionary and arrays
-    if export_intermediate_data == True:
-
-        # Create empty dictionary
-        data_dict = {}
-
-        # Initialize arrays
-        h0_array = []
-        h1_array = []
-        TE_array = []
-        Cn_array = []
-        slope_TE_array = []
-
-    # Initialize truncation error
-    TE_prev = 0
-
     # Compute the order of accuracy depending on user-defined parameters. Do it only once
-    d = int(np.sum(dirArray))
-    n = order_of_accuracy(order, d, distribution)
+    if scheme=='central':
+        n = 2
+    elif scheme=='forward':
+        n = 1
 
     if verbose == True:
         print(f'Order of accuracy of derivative of interest: {n}')
@@ -225,57 +180,9 @@ def main(f, X, eps, t, dirArray, order, distribution, argvals=(), kwargs={},
         if verbose == True:
             print(f'h0, h1: ({h0}, {h1})')
 
-        if export_intermediate_data == True:
-
-            # Append to arrays
-            h0_array.append(h0)
-            h1_array.append(h1)
-
-        # Count number of evaluations passed into function
-        perts = gfd.generate_sample_perts( 
-            nvars, order, 
-            distribution=distribution, 
-            stepSize=h0
-        )
-        function_evals_count += perts.shape[1]
-        if verbose == True:
-            print(f'Number of function calls: {function_evals_count:^3}')
-
-        # Evaluate at the first step size
-        Y_gfd_1 = gfd.evaluate_derivatives(
-            f,   # Pass the function.
-            X,      # Pass the evaluation point.
-            order,  # Pass the order of derivative requested.
-            distribution = distribution, # Use forward sampling for this analysis.
-            stepSize = h0, # Step size defined for the analysis.
-            argvals = argvals, # Arguments for f
-            kwargs = kwargs # Keyword arguments for f
-        )
-        # Extract derivative of interest
-        FD1 = Y_gfd_1[0].get_deriv(dirArray)
-
-        # Count number of evaluations passed into function
-        perts = gfd.generate_sample_perts( 
-            nvars, order, 
-            distribution=distribution, 
-            stepSize=h1
-        )
-        function_evals_count += perts.shape[1]
-        if verbose == True:
-            print(f'Number of function calls: {function_evals_count:^3}')
-            
-        # Evaluate at the second step size
-        Y_gfd_2 = gfd.evaluate_derivatives(
-            f,   # Pass the function.
-            X,      # Pass the evaluation point.
-            order,  # Pass the order of derivative requested.
-            distribution = distribution, # Use forward sampling for this analysis.
-            stepSize = h1, # Step size defined for the analysis.
-            argvals = argvals, # Arguments for f
-            kwargs = kwargs # Keyword arguments for f
-        )
-        # Extract derivative of interest
-        FD2 = Y_gfd_2[0].get_deriv(dirArray)
+        # Compute finite difference derivatives
+        FD1 = diff_func(f, x, h0)
+        FD2 = diff_func(f, x, h1)
 
         # Compute the truncation error and condition error estimate. (TE=Cn*h**n)
         TE, Cn = t_error_estimate(FD1, FD2, h0, t, n)
@@ -283,24 +190,11 @@ def main(f, X, eps, t, dirArray, order, distribution, argvals=(), kwargs={},
         if verbose == True:
             print(f'TE_estimate: {TE}')
 
-        # Append to arrays
-        if export_intermediate_data == True:
-
-            # Append to array
-            TE_array.append(TE)
-            Cn_array.append(Cn)
-
         # Compute the truncation error slope
         slope_TE = t_error_slope(TE, TE_prev, h0, h1)
 
         if verbose == True:
             print(f'truncation error slope: {slope_TE}')
-
-        # Append to arrays
-        if export_intermediate_data == True:
-
-            # Append to array
-            slope_TE_array.append(slope_TE)
 
         # Check how close the truncation error slope is to n
         if (np.abs(slope_TE-n) <= TE_tol) and (np.isnan(slope_TE) == False) and (valid_truncation_flag == False):
@@ -356,17 +250,5 @@ def main(f, X, eps, t, dirArray, order, distribution, argvals=(), kwargs={},
     # Print iterations
     if verbose == True:
         print(f'Total iterations: {iters}')
-
-    # Return intermediate values
-    if export_intermediate_data == True:
-
-        # Assign arrays to dictionary
-        data_dict["h0"] = h0_array
-        data_dict["h1"] = h1_array
-        data_dict["TE"] = TE_array
-        data_dict["Cn"] = Cn_array
-        data_dict["h_opt_uncorr"] = h1
-        data_dict["h_opt_corr"] = h_opt
-        return h_opt, TE, data_dict
 
     return h_opt, TE
