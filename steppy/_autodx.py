@@ -80,27 +80,6 @@ def order_of_accuracy(order, d, distribution):
 
     return n
 
-def call_counter(func):
-    """
-    Decorator to count the number of function calls.
-
-    :param callable func: The user-defined function.
-
-    :returns wrapper: The wrapper that contains the current number of function evaluations.
-    """
-    @wraps(func)
-    def wrapper(*args, **kwargs):
-        wrapper.calls += 1
-        return func(*args, **kwargs)
-    wrapper.calls = 0
-
-    # Add a method to reset the counter
-    def reset():
-        wrapper.calls = 0
-
-    wrapper.reset_calls = reset
-    return wrapper
-
 def auto_dx(f, x, scheme='central', eps=1e-1, t=0.5, argvals=(), kwargs={},
          TE_tol=0.01, max_iters=100, desired_TE_error=None, verbose=False, h_limit=2**(-52)):
     """
@@ -108,21 +87,19 @@ def auto_dx(f, x, scheme='central', eps=1e-1, t=0.5, argvals=(), kwargs={},
     and corresponding truncation error estimate for a given function 'f'.
 
     :param callable f: The function to differentiate.
-    :param float or array-like,  X: Input value(s) at which the derivative is evaluated.
-    :param float, eps: Small positive constant used to compute the initial step size.
-    :param float t: Step size reduction ratio (Select an inverse power of 2).
-    :param array-like dirArray: The OTI direction to extract the derivative using the gfd method.
-    :param int order: The truncation order for the gfd method.
-    :param string distribution: Sampling scheme used for the gfd.evaluate_derivatives method.
+    :param float or array-like,  x: Input value(s) at which the derivative is evaluated.
+    :param string scheme: (Optional) Finite difference sampling scheme (Default: 'central')
+    :param float, eps: (Optional) Small positive constant used to compute the initial step size (Default: 1e-1).
+    :param float t: (Optional) Step size reduction ratio. Typically an inverse power of 2 (Default: 0.5).
     :param tuple argvals: Arguments for function f (Default: ()).
     :param dict kwargs: Keyword arguments for function f (Default: {}).
     :param float TE_tol: (Optional) Tolerance for truncation error slope (Default: 0.01).
     :param int max_iters: (Optional) Maximum number of iterations for the algorithm (Default: 100).
     :param float or None desired_TE_error: (Optional) Desired truncation error threshold (Default: None).
-    :param bool verbose: (Optional) Prints detailed debugging information (Default: False).
-    :param bool export_intermediate_data: (Optional) Exports .npz file with step size, truncation and condition error, etc. for each iteration (Default: False).
+    :param bool verbose: (Optional) Prints algorithm progression to console (Default: False).
     :param float h_limit: (Optional) Limit to prevent step sizes smaller than a specified precision. (Default: 2**(-52))
-    :returns None: The function prints results to the console or exits the loop when conditions are met.
+
+    :returns: h_opt, FD_derivative
 
     Examples
     --------
@@ -132,9 +109,8 @@ def auto_dx(f, x, scheme='central', eps=1e-1, t=0.5, argvals=(), kwargs={},
     # Initialize  variables
     iters = 0
     valid_truncation_flag = False
-    function_evals_count = 0
     nvars = len(x)
-    function_evals_count = 0
+    num_of_calls = 0
     d = 1 # Order of derivative
 
     # Initialize truncation error
@@ -161,10 +137,6 @@ def auto_dx(f, x, scheme='central', eps=1e-1, t=0.5, argvals=(), kwargs={},
     elif scheme=='forward':
         n = 1
 
-    if verbose == True:
-        print(f'Order of accuracy of derivative of interest: {n}')
-        print(f'Initial function calls: {function_evals_count}')
-
     # Loop based on number of iterations
     while (iters <= max_iters):
 
@@ -177,9 +149,6 @@ def auto_dx(f, x, scheme='central', eps=1e-1, t=0.5, argvals=(), kwargs={},
             print(f'Step sizes (h0,h1) are smaller than {h_limit}. Algorithm terminated.')
             break
 
-        if verbose == True:
-            print(f'h0, h1: ({h0}, {h1})')
-
         # Compute finite difference derivatives
         FD1 = diff_func(f, x, h0)
         FD2 = diff_func(f, x, h1)
@@ -187,14 +156,11 @@ def auto_dx(f, x, scheme='central', eps=1e-1, t=0.5, argvals=(), kwargs={},
         # Compute the truncation error and condition error estimate. (TE=Cn*h**n)
         TE, Cn = t_error_estimate(FD1, FD2, h0, t, n)
 
-        if verbose == True:
-            print(f'TE_estimate: {TE}')
-
         # Compute the truncation error slope
         slope_TE = t_error_slope(TE, TE_prev, h0, h1)
 
         if verbose == True:
-            print(f'truncation error slope: {slope_TE}')
+            print(f'Iteration: {iters:^3} | Number of function calls: {num_of_calls:^3} | Truncation error: {TE} | Step size: {h1} ')
 
         # Check how close the truncation error slope is to n
         if (np.abs(slope_TE-n) <= TE_tol) and (np.isnan(slope_TE) == False) and (valid_truncation_flag == False):
@@ -247,8 +213,4 @@ def auto_dx(f, x, scheme='central', eps=1e-1, t=0.5, argvals=(), kwargs={},
         iters += 1
         TE_prev = TE
 
-    # Print iterations
-    if verbose == True:
-        print(f'Total iterations: {iters}')
-
-    return h_opt, TE
+    return h_opt, FD2
