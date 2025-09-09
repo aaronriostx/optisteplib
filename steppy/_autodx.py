@@ -5,9 +5,6 @@ from functools import wraps
 import pandas as pd
 import numpy as np
 
-import pyoti.sparse as oti
-import gfdpy as gfd
-
 def initial_step_size(x, eps):
     """
     Calculates the initial step size based on the input value and a small epsilon.
