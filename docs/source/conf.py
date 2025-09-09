@@ -27,7 +27,6 @@ extensions = [
     "sphinx.ext.viewcode",
     "sphinx.ext.extlinks",
     "sphinxarg.ext",
-    "sphinx.ext.linkcode"
 ]
 
 templates_path = ['_templates']
