@@ -39,13 +39,15 @@ jobs:
       - name: Conda environment
         shell: bash -el {0}
         run: |
-          conda install 'sphinx>=5.1' 'sphinx-argparse' 'sphinx-book-theme' 'sphinx-copybutton >=0.5.1' 'sphinx-design' 'sphinx_rtd_theme>=3' 'sphinxcontrib-bibtex' 'sphinx-subfigure' --yes --channel conda-forge
+          conda install 'sphinx>=7.1' 'sphinx-argparse' 'sphinx-book-theme' 'sphinx-copybutton >=0.5.1' 'sphinx-design' 'sphinx_rtd_theme>=3' 'sphinxcontrib-bibtex' 'sphinx-subfigure' --yes --channel conda-forge
 
       # Make the sphinx docs
       - name: make the sphinx docs
         run: |
           cd docs
           mkdir build
+          pwd
+          ls
           sphinx-build -M html source build
 
       - name: Upload artifact
