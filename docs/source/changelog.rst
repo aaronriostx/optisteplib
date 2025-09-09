@@ -5,6 +5,8 @@
 .. _PR-4: https://github.com/aaronriostx/steppylib/pull/4
 .. _Issue-5: https://github.com/aaronriostx/steppylib/issues/5
 .. _PR-6: https://github.com/aaronriostx/steppylib/pull/6
+.. _Issue-7: https://github.com/aaronriostx/steppylib/issues/7
+.. _PR-8: https://github.com/aaronriostx/steppylib/pull/8
 
 #########
 Changelog
@@ -21,8 +23,10 @@ Internal Changes
 ================
 - Added initial repository structure with minimal html documentation hosting. (Issue-1_, PR-2_)
 - Added Gill-Murray algorithm and is consistent with Curtis-Reid returns. (Issue-5_, PR-6_)
+- Added AutoDX algorithm without external dependencies. Limited to first-order derivatives (Issue-7_, PR-8_)
 
 Documentation
 =============
 - Added project logo to sphinx documentation and README. (Issue-3_, PR-4_)
 - Added theory and module documentation for Curtis-Reid and Gill-Murray. (Issue-5_, PR-6_)
+- Added theory and module documentation for AutoDX. (Issue-7_, PR-8_)

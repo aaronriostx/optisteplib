@@ -12,6 +12,7 @@ StepPyLib documentation
 
    theory/curtis_reid_theory
    theory/gill_murray_theory
+   theory/auto_dx_theory
 
 .. toctree::
    :caption: Optimal Step Size Selection Tools
@@ -19,6 +20,7 @@ StepPyLib documentation
 
    tools/curtis_reid
    tools/gill_murray
+   tools/auto_dx
 
 .. toctree::
    :caption: Help & Reference
