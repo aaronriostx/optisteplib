@@ -1,3 +1,5 @@
+import inspect
+import os
 import sys
 import pathlib
 import steppy as sp
@@ -25,6 +27,7 @@ extensions = [
     "sphinx.ext.viewcode",
     "sphinx.ext.extlinks",
     "sphinxarg.ext",
+    "sphinx.ext.linkcode"
 ]
 
 templates_path = ['_templates']
@@ -41,7 +44,11 @@ html_theme_options = {
     "logo": {"text": release},
     "article_header_start": "breadcrumbs",
     "content_footer_items": ["last-updated"],
-    "navigation_depth": 2
+    "navigation_depth": 2,
+    "repository_url": "https://github.com/aaronriostx/steppylib",
+    "repository_branch": "dev",
+    "path_to_docs": "docs/source/",
+    "use_source_button": True
 }
 html_static_path = []
 html_css_files = ["custom.css"]
