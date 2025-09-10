@@ -43,7 +43,7 @@ html_theme_options = {
     "logo": {"text": release},
     "article_header_start": "breadcrumbs",
     "content_footer_items": ["last-updated"],
-    "navigation_depth": 4,
+    "navigation_depth": 1,
     "repository_url": "https://github.com/aaronriostx/steppylib",
     "repository_branch": "dev",
     "path_to_docs": "docs/source/",

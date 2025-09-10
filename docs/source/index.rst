@@ -10,7 +10,7 @@ StepPyLib documentation
 Optimal Step Size Selection Theory
 ==================================
 .. toctree::
-   :maxdepth: 2
+   :maxdepth: 3
 
    theory/index
 
