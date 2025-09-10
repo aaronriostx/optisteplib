@@ -12,7 +12,7 @@ import steppy as sp
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
-project = 'StepPyLib test'
+project = 'StepPyLib'
 copyright = '2025, G. Aaron Rios'
 author = 'G. Aaron Rios'
 release = '0.1.0'
