@@ -29,6 +29,7 @@ extensions = [
     "sphinx.ext.extlinks",
     "sphinxarg.ext",
     "sphinx_design",
+    "jupyter_sphinx",
 ]
 
 templates_path = ['_templates']
