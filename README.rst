@@ -1,3 +1,7 @@
+#########
+StepPyLib
+#########
+
 A simple, standalone Python library incorporating optimal step size selection methods
 for finite difference derivative approximations.
 
@@ -60,8 +64,3 @@ The documentation of the library can be built locally.
    $ sphinx-build -M html source build
    $ cd build/html
    $ firefox index.html
-
-Contact Us
-==========
-
-- `G. Aaron Rios <gaaronrios@gmail.com>`_

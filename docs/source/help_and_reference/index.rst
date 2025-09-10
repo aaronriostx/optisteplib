@@ -6,3 +6,4 @@ Help & Reference
    :maxdepth: 2
 
    changelog
+   contact

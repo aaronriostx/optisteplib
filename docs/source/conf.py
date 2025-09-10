@@ -12,7 +12,7 @@ import steppy as sp
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
-project = 'StepPyLib'
+project = 'StepPyLib test'
 copyright = '2025, G. Aaron Rios'
 author = 'G. Aaron Rios'
 release = '0.1.0'
@@ -41,14 +41,15 @@ html_theme = "sphinx_book_theme"
 html_logo = "_static/StepPyLib-1000x300.png"
 html_theme_options = {
     "logo": {"text": release},
-    "article_header_start": "breadcrumbs",
     "content_footer_items": ["last-updated"],
     "navigation_depth": 1,
     "repository_url": "https://github.com/aaronriostx/steppylib",
     "repository_branch": "dev",
     "path_to_docs": "docs/source/",
     "use_source_button": True,
-    "collapse_navigation" : True
+    "collapse_navigation" : True,
+    "launch_buttons": {},
+    "home_page_in_toc": True
 }
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
