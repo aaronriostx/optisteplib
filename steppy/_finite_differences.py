@@ -1,4 +1,5 @@
 import numpy as np
+import numpy.matlib
 
 # Generic first-order finite differences for f'(x)
 def forward_fd_diff(func, x, h):
@@ -28,3 +29,54 @@ def central_difference_2nd_order(f, x, hs):
     phi = (f(x+hs) - 2*f(x) + f(x-hs))/hs**2
 
     return phi
+
+# Fornberg finite difference weights
+def weights_fornberg(z, x, m):
+    """
+    Calculates finite difference (FD) weights using Fornberg's method.
+
+    Parameters
+    ----------
+    z : float
+        Location where approximations are to be accurate.
+    x : array_like
+        1D array of grid points (distinct, but otherwise arbitrarily located).
+    m : int
+        Highest derivative order to compute weights for.
+
+    Returns
+    -------
+    c : ndarray
+        Array of shape (m+1, len(x)) containing FD weights.
+        Row j contains weights for the j-th derivative (j=0,...,m).
+    """
+    x = np.asarray(x, dtype=float).ravel()
+    n = len(x)
+
+    c = np.zeros((m+2, n))
+    c[1, 0] = 1.0
+
+    x1 = np.tile(x, (n, 1))
+    A = x1.T - x1
+
+    t = np.ones(n)
+    b = np.cumprod(np.column_stack([t, A]), axis=1)
+
+    rm = np.cumsum(np.ones((m+2, n-1)), axis=0) - 1
+
+    # --- fixed version of d update ---
+    d = np.diag(b).copy()
+    d[:n-1] = d[:n-1] / d[1:n]
+
+    for i in range(1, n):  # MATLAB is 1-based
+        mn = min(i+1, m+1)
+
+        c[1:mn+1, i] = d[i-1] * (
+            rm[:mn, 0] * c[:mn, i-1] - (x[i-1] - z) * c[1:mn+1, i-1]
+        )
+
+        num = ( (x[i] - z) * c[1:mn+1, :i] - rm[:mn, :i] * c[:mn, :i] )
+        den = (x[i] - x1[:mn, :i])
+        c[1:mn+1, :i] = num / den
+
+    return c[1:, :]
