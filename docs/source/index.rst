@@ -3,27 +3,27 @@
    You can adapt this file completely to your liking, but it should at least
    contain the root `toctree` directive.
 
+#######################
 StepPyLib documentation
-=========================
+#######################
 
+Optimal Step Size Selection Theory
+==================================
 .. toctree::
-   :caption: Optimal Step Size Selection Theory
    :maxdepth: 2
 
-   theory/curtis_reid_theory
-   theory/gill_murray_theory
-   theory/auto_dx_theory
+   theory/index
 
+Optimal Step Size Selection Tools
+=================================
 .. toctree::
-   :caption: Optimal Step Size Selection Tools
    :maxdepth: 2
 
-   tools/curtis_reid
-   tools/gill_murray
-   tools/auto_dx
+   tools/index
 
+Help & Reference
+================
 .. toctree::
-   :caption: Help & Reference
-   :maxdepth: 1
+   :maxdepth: 2
 
-   changelog
+   help_and_reference/index
