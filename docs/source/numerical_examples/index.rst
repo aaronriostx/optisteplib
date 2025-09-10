@@ -1,0 +1,9 @@
+##################
+Numerical examples
+##################
+
+.. toctree::
+   :maxdepth: 2
+
+   fikes_function
+   analytical_thick_walled_cylinder
