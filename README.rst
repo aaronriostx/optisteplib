@@ -1,29 +1,27 @@
-.. image:: https://github.com/aaronriostx/steppylib/blob/dev/docs/source/images/StepPyLib-1000x300.png
-   :height: 150 px
-   :width: 500 px
-   :align: center
+#########
+StepPyLib
+#########
 
 A simple, standalone Python library incorporating optimal step size selection methods
 for finite difference derivative approximations.
 
-************
 Installation
-************ 
+============
 
 Anaconda
-========
+--------
 
 Ensure that Anaconda distribution is installed on your system. `Click here <https://www.anaconda.com/docs/getting-started/anaconda/install>`_ for installation steps
 
 Cloning the repository
-======================
+----------------------
 
 .. code-block:: bash
 
    $ git clone git@github.com:aaronriostx/steppylib.git
 
 Conda environment
-=================
+-----------------
 
 Set up the dependencies of this repository using the ``environment.yml`` file.
 
@@ -41,9 +39,8 @@ Set up the dependencies of this repository using the ``environment.yml`` file.
 
    $ conda develop .
 
-*************************
 Local documentation build
-*************************
+=========================
 
 The documentation of the library can be built locally.
 
@@ -67,9 +64,3 @@ The documentation of the library can be built locally.
    $ sphinx-build -M html source build
    $ cd build/html
    $ firefox index.html
-
-**********
-Contact Us
-**********
-
-- `G. Aaron Rios <gaaronrios@gmail.com>`_

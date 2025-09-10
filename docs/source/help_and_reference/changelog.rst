@@ -7,6 +7,8 @@
 .. _PR-6: https://github.com/aaronriostx/steppylib/pull/6
 .. _Issue-7: https://github.com/aaronriostx/steppylib/issues/7
 .. _PR-8: https://github.com/aaronriostx/steppylib/pull/8
+.. _Issue-9: https://github.com/aaronriostx/steppylib/issues/9
+.. _PR-10: https://github.com/aaronriostx/steppylib/pull/10
 
 #########
 Changelog
@@ -30,3 +32,4 @@ Documentation
 - Added project logo to sphinx documentation and README. (Issue-3_, PR-4_)
 - Added theory and module documentation for Curtis-Reid and Gill-Murray. (Issue-5_, PR-6_)
 - Added theory and module documentation for AutoDX. (Issue-7_, PR-8_)
+- Added section on error norms. Showed minimum working example with Fike's function using 3 optimal step size selection methods. (Issue-9_, PR-10_)

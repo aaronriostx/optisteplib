@@ -9,6 +9,7 @@ dependencies:
   - ipython
   - ipykernel
   - jupyter
+  - jupyter_sphinx
   - make
   - matplotlib
   - numpy

@@ -1,29 +1,61 @@
-.. steppy_docs documentation master file, created by
-   sphinx-quickstart on Fri Sep  5 13:56:26 2025.
-   You can adapt this file completely to your liking, but it should at least
-   contain the root `toctree` directive.
+.. include:: ../../README.rst
 
-StepPyLib documentation
-=========================
+Quick Access
+============
 
+.. grid::
+   :gutter: 2
+   :margin: 2
+
+   .. grid-item-card:: :octicon:`book` Optimal Step Size Selection Theory
+      :link: theory/index
+      :link-type: doc
+
+      Theory of optimal step size selection algorithms implemented in StepPyLib
+
+   .. grid-item-card:: :octicon:`gear` Optimal Step Size Selection Tools
+      :link: tools/index
+      :link-type: doc
+
+      Modules and minimal examples for using StepPyLib optimal step size selection algorithms.
+
+   .. grid-item-card:: :octicon:`beaker` Numerical Examples
+      :link: numerical_examples/index
+      :link-type: doc
+
+      Numerical examples showcasing StepPyLib capabilities
+
+   .. grid-item-card:: :octicon:`question` Help & References
+      :link: help_and_reference/index
+      :link-type: doc
+
+      Modules and minimal examples for using StepPyLib optimal step size selection algorithms.
+
+
+.. Optimal step size selection theory
 .. toctree::
-   :caption: Optimal Step Size Selection Theory
+   :hidden:
+   :maxdepth: 3
+
+   theory/index
+
+.. Optimal step size selection tools
+.. toctree::
+   :hidden:
    :maxdepth: 2
 
-   theory/curtis_reid_theory
-   theory/gill_murray_theory
-   theory/auto_dx_theory
+   tools/index
 
+.. Numerical examples
 .. toctree::
-   :caption: Optimal Step Size Selection Tools
+   :hidden:
    :maxdepth: 2
 
-   tools/curtis_reid
-   tools/gill_murray
-   tools/auto_dx
+   numerical_examples/index
 
+.. Help & Reference
 .. toctree::
-   :caption: Help & Reference
-   :maxdepth: 1
+   :hidden:
+   :maxdepth: 2
 
-   changelog
+   help_and_reference/index

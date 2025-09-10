@@ -24,9 +24,12 @@ release = '0.1.0'
 # Add any Sphinx extension module names here, as strings.
 extensions = [
     "sphinx.ext.autodoc",
+    "sphinx.ext.intersphinx",
     "sphinx.ext.viewcode",
     "sphinx.ext.extlinks",
     "sphinxarg.ext",
+    "sphinx_design",
+    "jupyter_sphinx",
 ]
 
 templates_path = ['_templates']
@@ -38,16 +41,19 @@ exclude_patterns = []
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
 html_theme = "sphinx_book_theme"
-html_logo = "images/StepPyLib-1000x300.png"
+html_logo = "_static/StepPyLib-1000x300.png"
 html_theme_options = {
     "logo": {"text": release},
-    "article_header_start": "breadcrumbs",
     "content_footer_items": ["last-updated"],
-    "navigation_depth": 2,
+    "navigation_depth": 4,
     "repository_url": "https://github.com/aaronriostx/steppylib",
     "repository_branch": "dev",
     "path_to_docs": "docs/source/",
-    "use_source_button": True
+    "use_source_button": True,
+    "collapse_navigation" : True,
+    "launch_buttons": {},
+    "home_page_in_toc": True,
+    "use_repository_button": True,
 }
-html_static_path = []
+html_static_path = ["_static"]
 html_css_files = ["custom.css"]
