@@ -24,3 +24,9 @@ Maximum Error Norm
 
 .. math::
    || \textbf{E} ||_{\infty} = \max _{1 \leq i \leq N} \left| e_{i} \right|
+
+:math:`p`-Norm
+--------------
+
+.. math::
+   || \textbf{E} ||_{p} = \Bigg( \sum_{i=1}^{N} |e_{i}|^{p} \Bigg)^{1/p}

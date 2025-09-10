@@ -7,6 +7,10 @@
 StepPyLib documentation
 #######################
 
+.. Include README on homepage
+
+.. include:: ../../README.rst
+
 Optimal Step Size Selection Theory
 ==================================
 .. toctree::

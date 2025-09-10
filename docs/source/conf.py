@@ -38,7 +38,7 @@ exclude_patterns = []
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
 html_theme = "sphinx_book_theme"
-html_logo = "images/StepPyLib-1000x300.png"
+html_logo = "_static/StepPyLib-1000x300.png"
 html_theme_options = {
     "logo": {"text": release},
     "article_header_start": "breadcrumbs",
@@ -50,5 +50,5 @@ html_theme_options = {
     "use_source_button": True,
     "collapse_navigation" : True
 }
-html_static_path = []
+html_static_path = ["_static"]
 html_css_files = ["custom.css"]
