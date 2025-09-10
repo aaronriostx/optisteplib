@@ -1,9 +1,137 @@
 Fike's Function
 ===============
 
-Here is a case study showcasing StepPyLib.
+Consider the following function
 
-Results
--------
+.. math::
+    f(x) = \frac{e^{x}}{\sqrt{\sin^{3}(x) + \cos^{3}(x) }}
 
-Here are the results
+We will explore step size selection algorithms implemented by ``steppy`` to approximate the first-order finite difference derivative evaluated at :math:`x=1`.
+
+First, let's import the required libraries and define Fike's function and evaluation point.
+
+.. jupyter-execute::
+
+   import numpy as np
+   import steppy as sp
+   import matplotlib.pyplot as plt
+   %matplotlib inline 
+
+   def Fike_func(x):
+       return np.exp(x[0])/np.sqrt(np.sin(x[0])**3 + np.cos(x[0])**3)
+
+   x = np.array([1])
+
+Now, we want to call the available optimal step size algorithms and return the optimal step size and derivative. For this example, we will use the Curtis-Reid, Gill-Murray and AutoDX
+algorithms. Let's start with the Curtis-Reid method first.
+
+.. jupyter-execute::
+
+   # Call the Curtis-Reid method
+   h_opt_CR, fd_CR = sp.curtis_reid(Fike_func, x, verbose=True)
+   print(f'Optimal step size: {h_opt_CR}')
+   print(f'Finite difference derivative: {fd_CR}')
+
+Let's do the same with the Gill-Murray method
+
+.. jupyter-execute::
+
+   # Call the Gill-Murray method
+   h_opt_GM, fd_GM = sp.gill_murray(Fike_func, x, verbose=True)
+   print(f'Optimal step size: {h_opt_GM}')
+   print(f'Finite difference derivative: {fd_GM}')   
+
+and finally the AutoDX method. 
+
+.. jupyter-execute::
+
+   # Call the AutoDX method
+   h_opt_ADX, fd_ADX = sp.auto_dx(Fike_func, x, verbose=True)
+   print(f'Optimal step size: {h_opt_ADX}')
+   print(f'Finite difference derivative: {fd_ADX}')   
+
+Verification of optimal step size selection
+-------------------------------------------
+
+Now we want to verify that the optimal step size selection methods did indeed minimize the error. For verification, we need to compute the analytical 
+first-order derivative of Fike's function at :math:`x=1`. Let's define the true analytical first-order derivative as a function.
+
+.. jupyter-execute::
+
+   def dFike_dx(x):
+       numerator = np.exp(x) * (
+            2 * (np.sin(x)**3 + np.cos(x)**3)
+            - 3 * (np.sin(x)**2 * np.cos(x) - np.cos(x)**2 * np.sin(x))
+        )
+       denominator = 2 * (np.sin(x)**3 + np.cos(x)**3)**(3/2)
+       return numerator / denominator
+
+Now we define an arbitrary step size selection array, evaluate the first-order forward and central difference derivative and plot the relative error.
+
+.. jupyter-execute::
+   
+   # Define arbitrary step size array
+   step_size_array = np.logspace(-16, 0, num=200)
+
+   # Initialize arrays
+   forward_fd_array = np.zeros((len(step_size_array)))
+   central_fd_array = np.zeros((len(step_size_array)))
+
+   # Compute finite differences at different step sizes
+   for idx, h in enumerate(step_size_array):
+      forward_fd_array[idx] = sp.forward_fd_diff(Fike_func, x, h)
+      central_fd_array[idx] = sp.central_fd_diff(Fike_func, x, h)
+
+   # Compute the true derivative for reference
+   true_dfdx = dFike_dx(x)
+
+   # Compute the relative errors for each method
+   relative_error_forward = np.abs(true_dfdx - forward_fd_array) / np.abs(true_dfdx)
+   relative_error_central = np.abs(true_dfdx - central_fd_array) / np.abs(true_dfdx)
+
+   # Initialize figure
+   plt.figure(figsize=(5,5))
+
+   # Plot the data
+   plt.loglog(step_size_array, relative_error_forward, 'k', label='Forward', alpha=0.3)
+   plt.loglog(step_size_array, relative_error_central, 'r', label='Central', alpha=0.3)
+
+   # Plot settings
+   plt.xlabel('Step size, h')
+   plt.ylabel('Relative error')
+   plt.gca().invert_xaxis()
+   plt.legend()
+
+   # Show figure
+   plt.show()
+
+Now we want to see if the optimal step sizes computed using each different method are minimized. The Curtis-Reid method returns an optimal step size for a central difference and
+the Gill-Murray returns one for a forward difference derivative. For this example, AutoDX defaults to a central method. Let's visualize where each of these step sizes land on these curves.
+
+.. jupyter-execute::
+   
+   # Compute the relative error for each method. given the returned derivatives
+   relative_error_CR = np.abs(true_dfdx - fd_CR) / np.abs(true_dfdx)
+   relative_error_GM = np.abs(true_dfdx - fd_GM) / np.abs(true_dfdx)
+   relative_error_ADX = np.abs(true_dfdx - fd_ADX) / np.abs(true_dfdx)
+
+   # Initialize figure
+   plt.figure(figsize=(5,5))
+
+   # Plot the data
+   plt.loglog(step_size_array, relative_error_forward, 'k', label='Forward', alpha=0.3)
+   plt.loglog(step_size_array, relative_error_central, 'r', label='Central', alpha=0.3)
+
+   # Plot the errors and the corresponding optimal step sizes
+   plt.plot(h_opt_GM, relative_error_GM, 'ks', markersize=14, label='Gill-Murray (forward)')
+   plt.plot(h_opt_CR, relative_error_CR, 'ro', markersize=14, label='Curtis-Reid (central)')
+   plt.plot(h_opt_ADX, relative_error_ADX, 'r^', markersize=14, label='AutoDX (central)')
+
+   # Plot settings
+   plt.xlabel('Step size, h')
+   plt.ylabel('Relative error')
+   plt.gca().invert_xaxis()
+   plt.legend()
+
+   # Show figure
+   plt.show()
