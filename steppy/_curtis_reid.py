@@ -7,6 +7,23 @@ import pandas as pd
 
 from ._finite_differences import *
 
+def initial_step_size_CR(x, machine_epsilon, h_option):
+
+    # Compute initial step size
+    h0 = x*(machine_epsilon**(1/3))
+
+    # Get a single step size based off of h_option
+    if h_option == "min":
+        h0 = np.min(h0)
+    elif h_option == "max":
+        h0 = np.max(h0)
+    elif h_option == "mean":
+        h0 = np.mean(h0)
+    else:
+        raise Exception("Please choose a valid h_option ('min', 'max', 'mean')") 
+    
+    return h0
+
 def truncation_error_estimate(forward_fd, central_fd):
     return np.abs(central_fd - forward_fd)
 
@@ -17,11 +34,14 @@ def error_ratio(epsilon_t, epsilon_r):
     return np.abs(epsilon_t/epsilon_r)
 
 def update_step_size(h_i, u_i, u_target):
+
     # Return the max argument
     max_term = np.max([u_i, 1])
     return h_i*np.sqrt(u_target/max_term)
 
-def curtis_reid(f, x, h0=None, h_range=None, target_ratio=100, machine_epsilon=np.finfo(float).eps, max_iters=100, verbose=False):
+def curtis_reid(f, x, h_range=None, target_ratio=100, 
+                machine_epsilon=np.finfo(float).eps, max_iters=100, 
+                p_norm_order=np.inf, h_option="mean", verbose=False):
     """Runs the Curtis-Reid algorithm to determine optimal step size for first derivative of a function
 
     User-defined function is used and evaluated at the evaluation point. The algorithm
@@ -35,6 +55,8 @@ def curtis_reid(f, x, h0=None, h_range=None, target_ratio=100, machine_epsilon=n
     :param float target_ratio: (Optional) Target ratio between truncation and roundoff error estimates (Default: 100)
     :param float machine_epsilon: (Optional) Floating-point decimal precision (Default: 2**(-53))
     :param int max_iters: (Optional) Number of maximum iterations to find optimal step size (Default: 100)
+    :param int p_norm_order: Order of the error p-norm. Defaults to L-infinity norm (Default: np.inf)
+    :param string h_option: Used for multiple evaluation points. Can use the "min, "max", or "mean" option to determine initial step size (Default: "mean")
     :param boolean verbose: (Optional) Prints algorithm progression to console (Default: False)
 
     :returns: h_opt, first_order_FD_central_derivative
@@ -63,9 +85,9 @@ def curtis_reid(f, x, h0=None, h_range=None, target_ratio=100, machine_epsilon=n
 
     """
     
-    # Default computation of h0 and the range
-    if h0 == None:
-        h0 = x*(machine_epsilon**(1/3))
+    # Compute a single initial step size
+    h0 = initial_step_size_CR(x, machine_epsilon, h_option)
+    if h_range == None:
         h_range = h0*np.array([1e-3, 1e3])
 
     # Initialize current error ratio and step size
@@ -88,18 +110,18 @@ def curtis_reid(f, x, h0=None, h_range=None, target_ratio=100, machine_epsilon=n
         num_of_calls += 4
 
         # Compute the truncation error
-        epsilon_t = truncation_error_estimate(forward_fd, central_fd)[0]
+        epsilon_t = truncation_error_estimate(forward_fd, central_fd)
 
         # Compute the roundoff error
-        epsilon_r = rounding_error_estimate(f, x, machine_epsilon, h_i)[0]
+        epsilon_r = rounding_error_estimate(f, x, machine_epsilon, h_i)
         num_of_calls += 1
 
         # Update current ratio
-        current_error_ratio = error_ratio(epsilon_t, epsilon_r)
+        current_error_ratio = np.linalg.norm(error_ratio(epsilon_t, epsilon_r), ord=p_norm_order)
 
         # Print the algorithm progression
         if verbose:
-            print(f'Iteration: {iters:^3} | Number of function calls: {num_of_calls:^3} | Truncation error: {epsilon_t:^3,.3e} | Roundoff error: {epsilon_r:^3,.3e} | Error ratio: {current_error_ratio:^3,.3e} | Step size: {h_i} ')
+            print(f'Iteration: {iters:^3} | Number of function calls: {num_of_calls:^3} | Error ratio norm: {current_error_ratio:^3,.3e} | Step size: {h_i} ')
         
         # Condition
         if (lower_tol < current_error_ratio < upper_tol):
