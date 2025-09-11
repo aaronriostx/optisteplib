@@ -7,7 +7,7 @@ import numpy as np
 
 from ._finite_differences import *
 
-def initial_step_size(x, eps):
+def initial_step_size_ADX(x, eps, h_option):
     """
     Calculates the initial step size based on the input value and a small epsilon.
 
@@ -20,6 +20,17 @@ def initial_step_size(x, eps):
     h = eps*(1.0 + np.abs(x))
     p = np.log(h)/np.log(2)
     h0 = 2.0**(np.round(p))
+
+    # Get a single step size based off of h_option
+    if h_option == "min":
+        h0 = np.min(h0)
+    elif h_option == "max":
+        h0 = np.max(h0)
+    elif h_option == "mean":
+        h0 = np.mean(h0)
+    else:
+        raise Exception("Please choose a valid h_option ('min', 'max', 'mean')") 
+    
     return h0
 
 def t_error_estimate(FD1, FD2, h_i, t, n):
@@ -80,8 +91,9 @@ def order_of_accuracy(order, d, distribution):
 
     return n
 
-def auto_dx(f, x, scheme='central', eps=1e-1, t=0.5, argvals=(), kwargs={},
-         TE_tol=0.01, max_iters=100, desired_TE_error=None, verbose=False, h_limit=2**(-52)):
+def auto_dx(f, x, scheme='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
+         TE_tol=0.01, max_iters=100, desired_TE_error=None,
+         p_norm_order=2, h_option="mean", verbose=False, h_limit=2**(-52)):
     """
     Implements an iterative AutoDX-like algorithm to compute the optimize step size,
     and corresponding truncation error estimate for a given function 'f'.
@@ -89,13 +101,15 @@ def auto_dx(f, x, scheme='central', eps=1e-1, t=0.5, argvals=(), kwargs={},
     :param callable f: The function to differentiate.
     :param float or array-like,  x: Input value(s) at which the derivative is evaluated.
     :param string scheme: (Optional) Finite difference sampling scheme (Default: 'central')
-    :param float, eps: (Optional) Small positive constant used to compute the initial step size (Default: 1e-1).
+    :param float, eps: (Optional) Small positive constant used to compute the initial step size (Default: 1e-3).
     :param float t: (Optional) Step size reduction ratio. Typically an inverse power of 2 (Default: 0.5).
     :param tuple argvals: Arguments for function f (Default: ()).
     :param dict kwargs: Keyword arguments for function f (Default: {}).
     :param float TE_tol: (Optional) Tolerance for truncation error slope (Default: 0.01).
     :param int max_iters: (Optional) Maximum number of iterations for the algorithm (Default: 100).
     :param float or None desired_TE_error: (Optional) Desired truncation error threshold (Default: None).
+    :param int p_norm_order: Order of the error p-norm. Defaults to L2 norm (Default: 2)
+    :param string h_option: Used for multiple evaluation points. Can use the "min, "max", or "mean" option to determine initial step size (Default: "mean")
     :param bool verbose: (Optional) Prints algorithm progression to console (Default: False).
     :param float h_limit: (Optional) Limit to prevent step sizes smaller than a specified precision. (Default: 2**(-52))
 
@@ -158,7 +172,7 @@ def auto_dx(f, x, scheme='central', eps=1e-1, t=0.5, argvals=(), kwargs={},
         print('Valid truncation flag: OFF')
 
     # Compute the initial step size
-    h0 = initial_step_size(x, eps)
+    h0 = initial_step_size_ADX(x, eps, h_option)
 
     if verbose == True:
         print(f'Initial step size: {h0}')
@@ -193,11 +207,14 @@ def auto_dx(f, x, scheme='central', eps=1e-1, t=0.5, argvals=(), kwargs={},
         # Compute the truncation error and condition error estimate. (TE=Cn*h**n)
         TE, Cn = t_error_estimate(FD1, FD2, h0, t, n)
 
-        # Compute the truncation error slope
-        slope_TE = t_error_slope(TE, TE_prev, h0, h1)
+        # Compute the norm of the truncation error
+        TE_norm = np.linalg.norm(TE, ord=p_norm_order)
+
+        # Compute the truncation error slope mean
+        slope_TE = np.mean(t_error_slope(TE, TE_prev, h0, h1))
 
         if verbose == True:
-            print(f'Iteration: {iters:^3} | Number of function calls: {num_of_calls:^3} | Truncation error: {TE} | Truncation error slope: {slope_TE}  | Step size: {h1} ')
+            print(f'Iteration: {iters:^3} | Number of function calls: {num_of_calls:^3} | Truncation error norm: {TE_norm} | Truncation error slope: {slope_TE}  | Step size: {h1} ')
 
         # Check how close the truncation error slope is to n
         if (np.abs(slope_TE-n) <= TE_tol) and (np.isnan(slope_TE) == False) and (valid_truncation_flag == False):
