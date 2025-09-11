@@ -7,7 +7,7 @@ import pandas as pd
 
 from ._finite_differences import *
 
-def initial_hs(f, x, error_bound):
+def initial_hs(f, x, error_bound, h_option):
     """Computes the initial step size for the 2nd order FD derivative (phi).
 
     This function takes in the user-defined single variable function,
@@ -17,6 +17,8 @@ def initial_hs(f, x, error_bound):
     :param callable f: The user-defined single variable function (i.e f(x))
     :param float x: The evaluation point for the 2nd order FD derivative operation
     :param float error_bound: User-defined error bound, typically prescribed as the machine precision.
+    :param string h_option: Used for multiple evaluation points. Can use the "min, "max", or "mean" option to determine initial step size (Default: "mean")
+
 
     :returns: Initial step size value for the 2nd order FD derivative (phi)
     """
@@ -27,34 +29,66 @@ def initial_hs(f, x, error_bound):
     # Compute hs using double precision evaluation
     hs = 2*(1 + np.abs(x))*np.sqrt(error_bound/(1+np.abs(y)))
 
+    # Get a single step size based off of h_option
+    if h_option == "min":
+        hs = np.min(hs)
+    elif h_option == "max":
+        hs = np.max(hs)
+    elif h_option == "mean":
+        hs = np.mean(hs)
+    else:
+        raise Exception("Please choose a valid h_option ('min', 'max', 'mean')") 
+
     return hs
 
-def conditional_error(error_bound, hs, phi):
+def conditional_error(error_bound, hs, phi, p_norm_order):
     """Computes the conditional error from user-defined error bound, current step size and
     2nd-order central difference derivative approximation (phi).
 
     :param float error_bound: User-defined error bound, typically prescribed as the machine precision.
     :param float hs: The step size for the CFD operation to approximate the 2nd-order derivative
     :param float phi: The 2nd-order central difference approximation (phi)
+    :param int p_norm_order: Order of the error p-norm. Defaults to L2 norm (Default: 2)
 
     :returns: Float value for the conditional error to be optimized.
     """
-    return (4*error_bound)/(hs**2*np.abs(phi))
 
-def optimal_step_size(error_bound, phi):
+    # Compute conditional error array
+    conditional_error = (4*error_bound)/(hs**2*np.abs(phi))
+
+    # Compute the error p-norm
+    error_norm = np.linalg.norm(conditional_error, ord=p_norm_order)
+
+    return error_norm
+
+def optimal_step_size(error_bound, phi, h_option):
     """Computes the optimal step size for the forward finite difference (FFD) approximation
     of the first derivative.
 
     :param float error_bound: User-defined error bound, typically prescribed as the machine precision.
     :param float phi: The 2nd-order central difference approximation (phi)
+    :param string h_option: Used for multiple evaluation points. Can use the "min, "max", or "mean" option to determine initial step size (Default: "mean")
 
     :returns: Float value for the optimized step size for the FFD approximation
     """
-    return 2*np.sqrt(error_bound/np.abs(phi))
+
+    # Compute optimal step size from partial 2nd-order derivative vector, phi
+    h_opt = 2*np.sqrt(error_bound/np.abs(phi))
+
+    # Get a single step size based off of h_option
+    if h_option == "min":
+        h_opt = np.min(h_opt)
+    elif h_option == "max":
+        h_opt = np.max(h_opt)
+    elif h_option == "mean":
+        h_opt = np.mean(h_opt)
+    else:
+        raise Exception("Please choose a valid h_option ('min', 'max', 'mean')") 
+    return h_opt
 
 def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10, 
                 error_bound=sys.float_info.epsilon, max_iters=100,  
-                p_norm_order=2, verbose=False):
+                p_norm_order=2, h_option="mean", verbose=False):
     
     """Runs the Gill-Murray algorithm to determine optimal step size for first derivative of a function
 
@@ -69,6 +103,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
     :param float error_bound: Error bound (Default: 2**(-53))
     :param int max_iters: Maximum iterations of the optimization loop (Default: 100)
     :param int p_norm_order: Order of the error p-norm. Defaults to L2 norm (Default: 2)
+    :param string h_option: Used for multiple evaluation points. Can use the "min, "max", or "mean" option to determine initial step size (Default: "mean")
     :param boolean verbose: (Optional) Prints algorithm progression to console (Default: False)
 
     :returns: h_opt, first_order_FD_forward_derivative
@@ -102,17 +137,17 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
 
     # Compute initial step size
     num_of_calls += len(x)
-    hs_initial = initial_hs(f, x, error_bound)
+    hs_initial = initial_hs(f, x, error_bound, h_option)
 
     # Compute initial phi
     num_of_calls += len(x) + 2 # TODO: This is hard-coded. Need to generalize.
     phi = central_difference_2nd_order(f, x, hs_initial)
 
-    # Compute  initial conditional error
-    cond_error_current = conditional_error(error_bound, hs_initial, phi)
+    # Compute initial conditional error
+    cond_error_current = conditional_error(error_bound, hs_initial, phi, p_norm_order)
 
     # Compute initial step size based off initial parameters
-    h_optimal_initial = optimal_step_size(error_bound, phi)
+    h_optimal_initial = optimal_step_size(error_bound, phi, h_option)
 
     # Setup optimization loop
     while cond_error_current < lower_c_bound or cond_error_current > upper_c_bound:
@@ -129,14 +164,14 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
             phi = central_difference_2nd_order(f, x, hs)
 
         # Compute conditional error with updated values
-        cond_error_current = conditional_error(error_bound, hs, phi)
+        cond_error_current = conditional_error(error_bound, hs, phi, p_norm_order)
 
         # Compute optimal step size based off current evaluations
-        h_i = optimal_step_size(error_bound, phi)
+        h_i = optimal_step_size(error_bound, phi, h_option)
 
         # Print information to console
         if verbose == True:
-            print(f'Iteration: {iters:^3} | Number of function calls: {num_of_calls:^3} | Conditional error: {cond_error_current} | Step size: {h_i} ')
+            print(f'Iteration: {iters:^3} | Number of function calls: {num_of_calls:^3} | Cond. error norm: {cond_error_current} | Step size: {h_i} ')
 
         # Update number of iterations
         iters += 1
