@@ -39,4 +39,4 @@ Maximum Error Norm
    || \textbf{E} ||_{\infty} = \max _{1 \leq i \leq N} \left| e_{i} \right|
 
 The usability of these error norms depend on the application. For all of the reference optimal step size algorithms, an L2 error norm is set as default when differentiating 
-multivalued functions. The user may select which error norm to use as optional arguments, see API.
+multivalued functions. NumPy's ``np.linalg.norm`` module allows a user to select which error norm to use. This module is used as optional arguments in the optimal step size tools API.
