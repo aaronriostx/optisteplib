@@ -1,5 +1,4 @@
 import numpy as np
-import numpy.matlib
 
 # Generic first-order finite differences for f'(x)
 def forward_fd_diff(func, x, h):
