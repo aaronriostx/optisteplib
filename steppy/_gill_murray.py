@@ -107,28 +107,6 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
     :param boolean verbose: (Optional) Prints algorithm progression to console (Default: False)
 
     :returns: h_opt, first_order_FD_forward_derivative
-
-    Examples
-    --------
-
-    Import the required libraries
-
-    >>> import numpy as np
-    >>> import steppy as sp
-
-    Define the function and the evaluation point to differentiate
-
-    >>> def Fike_func(X):
-    ...     return np.exp(X[0])/np.sqrt(np.sin(X[0])**3 + np.cos(X[0])**3)
-
-    >>> X = np.array([1])
-
-    Call the Gill-Murray algorithm (Optional: use the verbose method to see algorithm progression)
-
-    >>> sp.gill_murray(Fike_func, X, verbose=True)
-    Iteration:  0  | Number of function calls:  7  | Conditional error: [0.01041667] | Step size: [2.99292687e-08]  
-    (array([2.99292687e-08]), array([2.27789881]))
-
     """
 
     # Initialize state variables

@@ -60,29 +60,6 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     :param boolean verbose: (Optional) Prints algorithm progression to console (Default: False)
 
     :returns: h_opt, first_order_FD_central_derivative
-
-    Examples
-    --------
-
-    Import the required libraries
-
-    >>> import numpy as np
-    >>> import steppy as sp
-
-    Define the function and the evaluation point to differentiate
-
-    >>> def Fike_func(X):
-    ...     return np.exp(X[0])/np.sqrt(np.sin(X[0])**3 + np.cos(X[0])**3)
-
-    >>> X = np.array([1])
-
-    Call the Curtis-Reid algorithm (Optional: use the verbose method to see algorithm progression)
-
-    >>> sp.curtis_reid(Fike_func, X, verbose=True)
-    Iteration:  0  | Number of function calls:  5  | Truncation error: 3.065e-06 | Roundoff error: 5.741e-11 | Error ratio: 5.339e+04 | Step size: [6.05545445e-06] 
-    Iteration:  1  | Number of function calls: 10  | Truncation error: 1.305e-07 | Roundoff error: 1.327e-09 | Error ratio: 9.836e+01 | Step size: [2.62073759e-07]
-    (array([2.62073759e-07]), array([2.27789881]))
-
     """
     
     # Compute a single initial step size

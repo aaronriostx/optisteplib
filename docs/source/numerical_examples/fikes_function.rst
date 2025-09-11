@@ -18,7 +18,7 @@ First, let's import the required libraries and define Fike's function and evalua
    %matplotlib inline 
 
    def Fike_func(x):
-       return np.exp(x[0])/np.sqrt(np.sin(x[0])**3 + np.cos(x[0])**3)
+       return np.exp(x)/np.sqrt(np.sin(x)**3 + np.cos(x)**3)
 
    x = np.array([1])
 

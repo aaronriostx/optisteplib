@@ -114,42 +114,6 @@ def auto_dx(f, x, scheme='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
     :param float h_limit: (Optional) Limit to prevent step sizes smaller than a specified precision. (Default: 2**(-52))
 
     :returns: h_opt, FD_derivative
-
-    Examples
-    --------
-
-    Import the required libraries
-
-    >>> import numpy as np
-    >>> import steppy as sp
-
-    Define the function and the evaluation point to differentiate
-
-    >>> def Fike_func(X):
-    ...     return np.exp(X[0])/np.sqrt(np.sin(X[0])**3 + np.cos(X[0])**3)
-
-    >>> X = np.array([1])
-
-    Call the AutoDX algorithm (Optional: use the verbose method to see algorithm progression)
-
-    >>> sp.auto_dx(Fike_func, X, verbose=True)
-    Iteration:  0  | Number of function calls:  4  | Truncation error: [0.10532412] | Truncation error slope: [inf]  | Step size: [0.125] 
-    Iteration:  1  | Number of function calls:  8  | Truncation error: [0.02880875] | Truncation error slope: [1.87025666]  | Step size: [0.0625] 
-    Iteration:  2  | Number of function calls: 12  | Truncation error: [0.00738221] | Truncation error slope: [1.96438293]  | Step size: [0.03125] 
-    Iteration:  3  | Number of function calls: 16  | Truncation error: [0.00185723] | Truncation error slope: [1.99089878]  | Step size: [0.015625] 
-    Valid truncation flag: ON
-    Iteration:  4  | Number of function calls: 20  | Truncation error: [0.00046504] | Truncation error slope: [1.99771244]  | Step size: [0.0078125] 
-    Iteration:  5  | Number of function calls: 24  | Truncation error: [0.00011631] | Truncation error slope: [1.99942734]  | Step size: [0.00390625] 
-    Iteration:  6  | Number of function calls: 28  | Truncation error: [2.9079718e-05] | Truncation error slope: [1.99985678]  | Step size: [0.00195312] 
-    Iteration:  7  | Number of function calls: 32  | Truncation error: [7.27010987e-06] | Truncation error slope: [1.99996421]  | Step size: [0.00097656] 
-    Iteration:  8  | Number of function calls: 36  | Truncation error: [1.81753906e-06] | Truncation error slope: [1.9999908]  | Step size: [0.00048828] 
-    Iteration:  9  | Number of function calls: 40  | Truncation error: [4.54385372e-07] | Truncation error slope: [1.99999807]  | Step size: [0.00024414] 
-    Iteration: 10  | Number of function calls: 44  | Truncation error: [1.13594676e-07] | Truncation error slope: [2.00002118]  | Step size: [0.00012207] 
-    Iteration: 11  | Number of function calls: 48  | Truncation error: [2.84004879e-08] | Truncation error slope: [1.9999076]  | Step size: [6.10351562e-05] 
-    Iteration: 12  | Number of function calls: 52  | Truncation error: [7.09648399e-09] | Truncation error slope: [2.0007394]  | Step size: [3.05175781e-05] 
-    Iteration: 13  | Number of function calls: 56  | Truncation error: [1.80443749e-09] | Truncation error slope: [1.97555524]  | Step size: [1.52587891e-05] 
-    optimal step size: [9.61243477e-06]
-    (array([9.61243477e-06]), array([2.27789881]))
     """
 
     # Initialize  variables
