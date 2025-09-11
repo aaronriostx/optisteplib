@@ -52,7 +52,10 @@ def optimal_step_size(error_bound, phi):
     """
     return 2*np.sqrt(error_bound/np.abs(phi))
 
-def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10, error_bound=sys.float_info.epsilon, max_iters=100, verbose=False):
+def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10, 
+                error_bound=sys.float_info.epsilon, max_iters=100,  
+                p_norm_order=2, verbose=False):
+    
     """Runs the Gill-Murray algorithm to determine optimal step size for first derivative of a function
 
     User-defined function is used and evaluated at the evaluation point. The algorithm
@@ -65,6 +68,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10, error_bound=sys.f
     :param float upper_c_bound: (Optional) Upper bound to threshold the conditional error (Default: 0.10)
     :param float error_bound: Error bound (Default: 2**(-53))
     :param int max_iters: Maximum iterations of the optimization loop (Default: 100)
+    :param int p_norm_order: Order of the error p-norm. Defaults to L2 norm (Default: 2)
     :param boolean verbose: (Optional) Prints algorithm progression to console (Default: False)
 
     :returns: h_opt, first_order_FD_forward_derivative
