@@ -76,9 +76,9 @@ The analytical displacement against the radial cooordinate is shown by executing
     plt.tight_layout()
     plt.show()
 
-The trend is clearly linear, therefore the derivative should be constant. The Gill-Murray in this case will resort to a rule-of-thumb estimate since :math:`f''(x) \approx 0`.
-Now we will compute the partial derivative of the radial displacement with respect to radial cooordinate, :math:`\frac{\partial u_{r}(r)}{\partial r}`.
-We will compute this using Curtis-Reid, Gill-Murray and AutoDX. The analytical derivative is plotted as a verification for each method.
+The partial derivative of the radial displacement with respect to radial cooordinate, :math:`\frac{\partial u_{r}(r)}{\partial r}`.
+Note that :math:`r_{i}` and :math:`r_{o}` remain constant when the perturbation is applied to :math:`r`.
+The Curtis-Reid, Gill-Murray and AutoDX are used to compute the partial derivative with finite differences. The analytical derivative is plotted as a verification for each method.
 
 .. math::
     \frac{\partial u_{r}(r)}{\partial r} = \Big( \frac{(1+\nu)(1-2\nu)B}{E} \Big) + \frac{1}{r^{2}}\Big( \frac{A(1+\nu)}{E} \Big)

@@ -1,3 +1,5 @@
+.. _optimal-step-size-selection-tools:
+
 ##################################
 Optimal Step Size Selection Tools
 ##################################
