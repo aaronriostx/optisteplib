@@ -38,11 +38,11 @@ Let's set up the problem by first importing the necessary libraries, defining th
    def radial_displacement(r):
 
        # Define model parameters
-       E = 200000
-       nu = 0.31
-       ri = 10
-       ro = 20
-       pi = 100
+       E = 2100000
+       nu = 0.28
+       ri = 1
+       ro = 2
+       pi = 10
        po = 1000
 
        # Compute radial displacement
@@ -55,7 +55,90 @@ Let's set up the problem by first importing the necessary libraries, defining th
        return u_r
 
    # Define the evaluation points
-   r = np.linspace(10, 20, num=10)
+   r = np.linspace(10, 20, num=20)
+
+The analytical displacement against the radial cooordinate is shown by executing the following code snippet.
+
+.. jupyter-execute::
+
+    # Compute the radial displacement
+    radial_displacement_array = radial_displacement(r)
+
+    # Initialize figure
+    plt.figure(figsize=(5,5), dpi=300)
+
+    # Plot data
+    plt.plot(r, radial_displacement_array, '-o')
+
+    # Plot settings
+    plt.xlabel('Radial cooordinate, $r$')
+    plt.ylabel('Radial displacement, $u_{r}(r)$')
+    plt.tight_layout()
+    plt.show()
+
+The trend is clearly linear, therefore the derivative should be constant. The Gill-Murray in this case will resort to a rule-of-thumb estimate since :math:`f''(x) \approx 0`.
+Now we will compute the partial derivative of the radial displacement with respect to radial cooordinate, :math:`\frac{\partial u_{r}(r)}{\partial r}`.
+We will compute this using Curtis-Reid, Gill-Murray and AutoDX. The analytical derivative is plotted as a verification for each method.
+
+.. math::
+    \frac{\partial u_{r}(r)}{\partial r} = \Big( \frac{(1+\nu)(1-2\nu)B}{E} \Big) + \frac{1}{r^{2}}\Big( \frac{A(1+\nu)}{E} \Big)
+
+
+.. jupyter-execute::
+
+    # Define the analytical derivative
+    def radial_displacement_dudr(r):
+
+        # Define model parameters
+        E = 2100000
+        nu = 0.28
+        ri = 1
+        ro = 2
+        pi = 10
+        po = 1000 
+
+        # Compute radial displacement derivative
+        A = (ri**2 * ro**2 * (po-pi))/(ro**2 - ri**2)
+        B = ((ri**2 * pi) * (ro**2 * po))/(ro**2 - ri**2)
+        term1 = ((1+nu)*(1-(2*nu))*B)/(E)
+        term2 = 1/(r**2)
+        term3 = (A*(1+nu))/(E)
+        u_r = term1 + (term2*term3)
+        return u_r
+
+    # Compute analytical derivative array
+    dudr_true = radial_displacement_dudr(r)
+
+    # Compute derivative array with Curtis-Reid, Gill-Murray and AutoDX method
+    print('Running the Curtis-Reid Method...')
+    h_opt_CR, deriv_CR = sp.curtis_reid(radial_displacement, r, verbose=True)
+    print(f'Optimal step size: {h_opt_CR}')
+
+    print('Running the Gill-Murray Method...')
+    h_opt_GM, deriv_GM = sp.gill_murray(radial_displacement, r, verbose=True)
+    print(f'Optimal step size: {h_opt_GM}')
+
+    print('Running the AutoDX Method...')
+    h_opt_ADX, deriv_ADX = sp.auto_dx(radial_displacement, r, verbose=True, eps=1e0)
+    print(f'Optimal step size: {h_opt_ADX}')
+
+    # Initialize figure
+    plt.figure(figsize=(5,5), dpi=300)
+
+    # Plot data
+    plt.plot(r, dudr_true, 'k', label='Analytical')
+    plt.plot(r, deriv_CR, '^', label='Curtis-Reid')
+    plt.plot(r, deriv_GM, 'x', label='Gill-Murray')
+    plt.plot(r, deriv_ADX, 'd', label='AutoDX')
+
+    # Plot settings
+    plt.xlabel('Radial cooordinate, $r$')
+    plt.ylabel(r'$\frac{\partial u_{r}(r)}{\partial r}$', fontsize=18)
+    plt.tight_layout()
+    plt.legend()
+    plt.show()
+
+Although the trend is not exactly a flat line, the magnitude of the derivative profile using all 3 methods does not change signficantly. 
 
 Results
 -------

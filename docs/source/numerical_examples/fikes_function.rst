@@ -90,7 +90,7 @@ Now we define an arbitrary step size selection array, evaluate the first-order f
    relative_error_central = np.abs(true_dfdx - central_fd_array) / np.abs(true_dfdx)
 
    # Initialize figure
-   plt.figure(figsize=(5,5))
+   plt.figure(figsize=(5,5), dpi=300)
 
    # Plot the data
    plt.loglog(step_size_array, relative_error_forward, 'k', label='Forward', alpha=0.3)
@@ -116,7 +116,7 @@ the Gill-Murray returns one for a forward difference derivative. For this exampl
    relative_error_ADX = np.abs(true_dfdx - fd_ADX) / np.abs(true_dfdx)
 
    # Initialize figure
-   plt.figure(figsize=(5,5))
+   plt.figure(figsize=(5,5), dpi=300)
 
    # Plot the data
    plt.loglog(step_size_array, relative_error_forward, 'k', label='Forward', alpha=0.3)
