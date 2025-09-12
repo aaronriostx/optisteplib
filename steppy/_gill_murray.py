@@ -155,6 +155,12 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
         iters += 1
         if iters >= max_iters:
             break
+
+        # Safety check: If cond. error is inf and h is inf, resort to the rule-of-thumb estimate
+        if (cond_error_current == np.inf) and (h_i == np.inf):
+            print('Condition error is infinite due to Phi=0. Resorting to rule-of-thumb estimate')
+            h_i = np.sqrt(error_bound)
+            break
     
     # Compute the derivative with optimal step size
     deriv_opt = forward_fd_diff(f, x, h_i)
