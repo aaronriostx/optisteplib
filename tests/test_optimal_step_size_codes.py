@@ -2,7 +2,7 @@ import numpy as np
 import steppy as sp
 
 # Define evaluation point and a simple scalar function
-X = np.array([1])
+X = np.array([[1]])
 
 def simple_func(X):
     return np.sin(X)

@@ -1,8 +1,8 @@
 import numpy as np
 import steppy as sp
 
-# Define evaluation point
-X = np.linspace(1,2,num=11)
+# Define evaluation point(s)
+X = np.array([[1, 2, 3, 4, 5]])
 
 def simple_func(X):
     return np.sin(X)+np.exp(X**2)
