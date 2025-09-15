@@ -12,6 +12,9 @@ def forward_fd_diff(func, x, h):
 
     :returns: Partial derivative array using forward finite difference method
     """
+    # Make sure entries are float
+    x = x.astype(float)
+    h = h.astype(float)
 
     # Compute the number of input parameters passed
     n = x.size
@@ -44,6 +47,9 @@ def backward_fd_diff(func, x, h):
 
     :returns: Partial derivative array using backward finite difference method
     """
+    # Make sure entries are float
+    x = x.astype(float)
+    h = h.astype(float)
 
     # Compute the number of input parameters passed
     n = x.size
@@ -76,6 +82,9 @@ def central_fd_diff(func, x, h):
 
     :returns: Partial derivative array using central finite difference method
     """
+    # Make sure entries are float
+    x = x.astype(float)
+    h = h.astype(float)
 
     # Compute the number of input parameters passed
     n = x.size
@@ -109,6 +118,9 @@ def central_difference_2nd_order(func, x, hs):
 
     :returns: Float value for CFD 2nd-order derivative (phi) at evaluation point, x
     """
+    # Make sure entries are float
+    x = x.astype(float)
+    hs = hs.astype(float)
 
     # Compute the number of input parameters passed
     n = x.size
@@ -124,11 +136,11 @@ def central_difference_2nd_order(func, x, hs):
         # Apply perturbations
         dx_forward = x.copy()
         dx_backward = x.copy()
-        dx_forward[i] += h[i]
-        dx_backward[i] -= h[i]
+        dx_forward[i] += hs[i]
+        dx_backward[i] -= hs[i]
 
         # Compute partial derivative and assign to array
-        phi[i] = (func(dx_forward) - 2*f_nominal + func(dx_backward)) / (h[i]**2)
+        phi[i] = (func(dx_forward) - 2*f_nominal + func(dx_backward)) / (hs[i]**2)
 
     return phi
 

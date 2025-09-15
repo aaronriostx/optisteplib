@@ -31,7 +31,7 @@ def initial_step_size_ADX(x, eps, h_option):
     else:
         raise Exception("Please choose a valid h_option ('min', 'max', 'mean')") 
     
-    return h0
+    return np.array([h0])
 
 def t_error_estimate(FD1, FD2, h_i, t, n):
     """

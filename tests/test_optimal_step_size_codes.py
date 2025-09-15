@@ -21,6 +21,6 @@ def test_gill_murray():
 
 # Test AutoDX algorithm. Make sure optimal step size is obtained and not 0
 def test_auto_dx():
-    h_opt = sp.auto_dx(simple_func, X, verbose=True)
+    h_opt = sp.auto_dx(simple_func, X, verbose=True, scheme='central')
     print(f'Optimal step size: {h_opt}')
     assert h_opt != 0

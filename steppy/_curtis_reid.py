@@ -22,7 +22,7 @@ def initial_step_size_CR(x, machine_epsilon, h_option):
     else:
         raise Exception("Please choose a valid h_option ('min', 'max', 'mean')") 
     
-    return h0
+    return np.array([h0])
 
 def truncation_error_estimate(forward_fd, central_fd):
     return np.abs(central_fd - forward_fd)

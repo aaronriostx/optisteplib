@@ -39,7 +39,7 @@ def initial_hs(f, x, error_bound, h_option):
     else:
         raise Exception("Please choose a valid h_option ('min', 'max', 'mean')") 
 
-    return hs
+    return np.array([hs])
 
 def conditional_error(error_bound, hs, phi, p_norm_order):
     """Computes the conditional error from user-defined error bound, current step size and
@@ -84,7 +84,7 @@ def optimal_step_size(error_bound, phi, h_option):
         h_opt = np.mean(h_opt)
     else:
         raise Exception("Please choose a valid h_option ('min', 'max', 'mean')") 
-    return h_opt
+    return np.array([h_opt])
 
 def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10, 
                 error_bound=sys.float_info.epsilon, max_iters=100,  
@@ -159,7 +159,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
         # Safety check: If cond. error is inf and h is inf, resort to the rule-of-thumb estimate
         if (cond_error_current == np.inf) and (h_i == np.inf):
             print('Condition error is infinite due to Phi=0. Resorting to rule-of-thumb estimate')
-            h_i = np.sqrt(error_bound)
+            h_i = np.array([np.sqrt(error_bound)])
             break
     
     # Compute the derivative with optimal step size
