@@ -55,7 +55,7 @@ Let's set up the problem by first importing the necessary libraries, defining th
        return u_r
 
    # Define the evaluation points
-   r = np.linspace(10, 20, num=20)
+   r = np.array([np.linspace(1,2, num=10)])
 
 The analytical displacement against the radial cooordinate is shown by executing the following code snippet.
 
@@ -68,7 +68,7 @@ The analytical displacement against the radial cooordinate is shown by executing
     plt.figure(figsize=(5,5), dpi=300)
 
     # Plot data
-    plt.plot(r, radial_displacement_array, '-o')
+    plt.plot(r[0,:], radial_displacement_array[0,:], '-o')
 
     # Plot settings
     plt.xlabel('Radial cooordinate, $r$')
@@ -126,10 +126,10 @@ The Curtis-Reid, Gill-Murray and AutoDX are used to compute the partial derivati
     plt.figure(figsize=(5,5), dpi=300)
 
     # Plot data
-    plt.plot(r, dudr_true, 'k', label='Analytical')
-    plt.plot(r, deriv_CR, '^', label='Curtis-Reid')
-    plt.plot(r, deriv_GM, 'x', label='Gill-Murray')
-    plt.plot(r, deriv_ADX, 'd', label='AutoDX')
+    plt.plot(r[0,:], dudr_true[0,:], 'k', label='Analytical')
+    plt.plot(r[0,:], deriv_CR[0,:], '^', label='Curtis-Reid')
+    plt.plot(r[0,:], deriv_GM[0,:], 'x', label='Gill-Murray')
+    plt.plot(r[0,:], deriv_ADX[0,:], 'd', label='AutoDX')
 
     # Plot settings
     plt.xlabel('Radial cooordinate, $r$')

@@ -20,7 +20,7 @@ First, let's import the required libraries and define Fike's function and evalua
    def Fike_func(x):
        return np.exp(x)/np.sqrt(np.sin(x)**3 + np.cos(x)**3)
 
-   x = np.array([1])
+   x = np.array([[1]])
 
 Now, we want to call the available optimal step size algorithms and return the optimal step size and derivative. For this example, we will use the Curtis-Reid, Gill-Murray and AutoDX
 algorithms. Let's start with the Curtis-Reid method first.
@@ -71,16 +71,17 @@ Now we define an arbitrary step size selection array, evaluate the first-order f
 .. jupyter-execute::
    
    # Define arbitrary step size array
-   step_size_array = np.logspace(-16, 0, num=200)
+   step_size_array = np.array([np.logspace(-16, 0, num=200)])
 
    # Initialize arrays
-   forward_fd_array = np.zeros((len(step_size_array)))
-   central_fd_array = np.zeros((len(step_size_array)))
+   forward_fd_array = np.zeros((step_size_array.shape))
+   central_fd_array = np.zeros((step_size_array.shape))
 
    # Compute finite differences at different step sizes
-   for idx, h in enumerate(step_size_array):
-      forward_fd_array[idx] = sp.forward_fd_diff(Fike_func, x, h)
-      central_fd_array[idx] = sp.central_fd_diff(Fike_func, x, h)
+   for idx, h in enumerate(step_size_array.flatten()):
+      h = np.array([h])
+      forward_fd_array[0][idx] = sp.forward_fd_diff(Fike_func, x, h)
+      central_fd_array[0][idx] = sp.central_fd_diff(Fike_func, x, h)
 
    # Compute the true derivative for reference
    true_dfdx = dFike_dx(x)
@@ -93,8 +94,8 @@ Now we define an arbitrary step size selection array, evaluate the first-order f
    plt.figure(figsize=(5,5), dpi=300)
 
    # Plot the data
-   plt.loglog(step_size_array, relative_error_forward, 'k', label='Forward', alpha=0.3)
-   plt.loglog(step_size_array, relative_error_central, 'r', label='Central', alpha=0.3)
+   plt.loglog(step_size_array[0,:], relative_error_forward[0,:], 'k', label='Forward', alpha=0.3)
+   plt.loglog(step_size_array[0,:], relative_error_central[0,:], 'r', label='Central', alpha=0.3)
 
    # Plot settings
    plt.xlabel('Step size, h')
@@ -119,8 +120,8 @@ the Gill-Murray returns one for a forward difference derivative. For this exampl
    plt.figure(figsize=(5,5), dpi=300)
 
    # Plot the data
-   plt.loglog(step_size_array, relative_error_forward, 'k', label='Forward', alpha=0.3)
-   plt.loglog(step_size_array, relative_error_central, 'r', label='Central', alpha=0.3)
+   plt.loglog(step_size_array[0,:], relative_error_forward[0,:], 'k', label='Forward', alpha=0.3)
+   plt.loglog(step_size_array[0,:], relative_error_central[0,:], 'r', label='Central', alpha=0.3)
 
    # Plot the errors and the corresponding optimal step sizes
    plt.plot(h_opt_GM, relative_error_GM, 'ks', markersize=14, label='Gill-Murray (forward)')
