@@ -97,21 +97,38 @@ def central_fd_diff(func, x, h):
     return dfdx
 
 # 2nd-order central difference derivative for Gill Murray
-def central_difference_2nd_order(f, x, hs):
+def central_difference_2nd_order(func, x, hs):
     """Performs the central finite difference (CFD) operation on a single-variable function
     to approximate the 2nd-order derivative.
 
     This function takes in a single-variable function at a given evaluation point (x) and step size (hs)
 
-    :param callable f: The user-defined single variable function (i.e f(x))
-    :param float x: The evaluation point for the FFD operation
-    :param float hs: The step size for the CFD operation to approximate the 2nd-order derivative
+    :param callable func: The user-defined single variable function (i.e f(x))
+    :param array x: The evaluation point for the FFD operation
+    :param array hs: The step size for the CFD operation to approximate the 2nd-order derivative
 
     :returns: Float value for CFD 2nd-order derivative (phi) at evaluation point, x
     """
 
-    # Compute Phi
-    phi = (f(x+hs) - 2*f(x) + f(x-hs))/hs**2
+    # Compute the number of input parameters passed
+    n = x.size
+
+    # Initialize empty array to store derivatives
+    phi = np.zeros(n)
+
+    # Compute nominal evaluation
+    f_nominal = func(x)
+
+    for i in range(n):
+
+        # Apply perturbations
+        dx_forward = x.copy()
+        dx_backward = x.copy()
+        dx_forward[i] += h[i]
+        dx_backward[i] -= h[i]
+
+        # Compute partial derivative and assign to array
+        phi[i] = (func(dx_forward) - 2*f_nominal + func(dx_backward)) / (h[i]**2)
 
     return phi
 
