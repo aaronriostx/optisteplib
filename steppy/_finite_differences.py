@@ -2,13 +2,99 @@ import numpy as np
 
 # Generic first-order finite differences for f'(x)
 def forward_fd_diff(func, x, h):
-    return (func(x+h)-func(x))/h
+    """First-order forward finite difference derivative.
+
+    This function takes in a single-variable function at a given evaluation point (x) and step size (h)
+
+    :param callable func: The user-defined single variable function (i.e f(x))
+    :param array x: Array contain scalar input parameters
+    :param array h: The applied step size
+
+    :returns: Partial derivative array using forward finite difference method
+    """
+
+    # Compute the number of input parameters passed
+    n = x.size
+
+    # Initialize empty array to store derivatives
+    dfdx = np.zeros(n)
+
+    # Compute nominal evaluation
+    f_nominal = func(x)
+
+    for i in range(n):
+
+        # Apply perturbations
+        dx = x.copy()
+        dx[i] += h[i]
+
+        # Compute partial derivative and assign to array
+        dfdx[i] = (func(dx) - f_nominal) / h[i]
+
+    return dfdx
 
 def backward_fd_diff(func, x, h):
-    return (func(x)-func(x-h))/h
+    """First-order backward finite difference derivative.
+
+    This function takes in a single-variable function at a given evaluation point (x) and step size (h)
+
+    :param callable func: The user-defined single variable function (i.e f(x))
+    :param array x: Array contain scalar input parameters
+    :param array h: The applied step size
+
+    :returns: Partial derivative array using backward finite difference method
+    """
+
+    # Compute the number of input parameters passed
+    n = x.size
+
+    # Initialize empty array to store derivatives
+    dfdx = np.zeros(n)
+
+    # Compute nominal evaluation
+    f_nominal = func(x)
+
+    for i in range(n):
+
+        # Apply perturbations
+        dx = x.copy()
+        dx[i] -= h[i]
+
+        # Compute partial derivative and assign to array
+        dfdx[i] = (f_nominal - func(dx)) / h[i]
+
+    return dfdx
 
 def central_fd_diff(func, x, h):
-    return (func(x+h) - func(x-h))/(2*h)
+    """First-order central finite difference derivative.
+
+    This function takes in a single-variable function at a given evaluation point (x) and step size (h)
+
+    :param callable func: The user-defined single variable function (i.e f(x))
+    :param array x: Array contain scalar input parameters
+    :param array h: The applied step size
+
+    :returns: Partial derivative array using central finite difference method
+    """
+
+    # Compute the number of input parameters passed
+    n = x.size
+
+    # Initialize empty array to store derivatives
+    dfdx = np.zeros(n)
+
+    for i in range(n):
+
+        # Apply perturbations
+        dx_forward = x.copy()
+        dx_backward = x.copy()
+        dx_forward[i] += h[i]
+        dx_backward[i] -= h[i]
+
+        # Compute partial derivative and assign to array
+        dfdx[i] = (func(dx_forward) - func(dx_backward)) / (2*h[i])
+        
+    return dfdx
 
 # 2nd-order central difference derivative for Gill Murray
 def central_difference_2nd_order(f, x, hs):
