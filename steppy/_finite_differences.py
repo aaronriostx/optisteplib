@@ -16,11 +16,12 @@ def forward_fd_diff(func, x, h):
     x = x.astype(float)
     h = h.astype(float)
 
-    # Compute the number of input parameters passed
-    n = x.size
+    # Compute the number of input parameters passed and number of evaluation points
+    n = x.shape[0]
+    m = x.shape[1]
 
     # Initialize empty array to store derivatives
-    dfdx = np.zeros(n)
+    dfdx = np.zeros((n, m))
 
     # Compute nominal evaluation
     f_nominal = func(x)
@@ -51,11 +52,12 @@ def backward_fd_diff(func, x, h):
     x = x.astype(float)
     h = h.astype(float)
 
-    # Compute the number of input parameters passed
-    n = x.size
+    # Compute the number of input parameters passed and number of evaluation points
+    n = x.shape[0]
+    m = x.shape[1]
 
     # Initialize empty array to store derivatives
-    dfdx = np.zeros(n)
+    dfdx = np.zeros((n, m))
 
     # Compute nominal evaluation
     f_nominal = func(x)
@@ -86,11 +88,12 @@ def central_fd_diff(func, x, h):
     x = x.astype(float)
     h = h.astype(float)
 
-    # Compute the number of input parameters passed
-    n = x.size
+    # Compute the number of input parameters passed and number of evaluation points
+    n = x.shape[0]
+    m = x.shape[1]
 
     # Initialize empty array to store derivatives
-    dfdx = np.zeros(n)
+    dfdx = np.zeros((n, m))
 
     for i in range(n):
 
@@ -122,11 +125,12 @@ def central_difference_2nd_order(func, x, hs):
     x = x.astype(float)
     hs = hs.astype(float)
 
-    # Compute the number of input parameters passed
-    n = x.size
+    # Compute the number of input parameters passed and number of evaluation points
+    n = x.shape[0]
+    m = x.shape[1]
 
     # Initialize empty array to store derivatives
-    phi = np.zeros(n)
+    phi = np.zeros((n, m))
 
     # Compute nominal evaluation
     f_nominal = func(x)
