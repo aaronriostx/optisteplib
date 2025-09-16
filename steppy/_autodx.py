@@ -93,7 +93,7 @@ def order_of_accuracy(order, d, distribution):
 
 def auto_dx(f, x, scheme='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
          TE_tol=0.01, max_iters=100, desired_TE_error=None,
-         p_norm_order=2, h_option="mean", verbose=False, h_limit=2**(-52)):
+         p_norm_order=np.inf, h_option="mean", verbose=False, h_limit=2**(-52), h_opt_correction=False):
     """
     Implements an iterative AutoDX-like algorithm to compute the optimize step size,
     and corresponding truncation error estimate for a given function 'f'.
@@ -112,6 +112,7 @@ def auto_dx(f, x, scheme='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
     :param string h_option: Used for multiple evaluation points. Can use the "min, "max", or "mean" option to determine initial step size (Default: "mean")
     :param bool verbose: (Optional) Prints algorithm progression to console (Default: False).
     :param float h_limit: (Optional) Limit to prevent step sizes smaller than a specified precision. (Default: 2**(-52))
+    :param bool h_opt_correction: (Optional) Apply correction to optimal step size (Default: False)
 
     :returns: h_opt, FD_derivative
     """
@@ -199,9 +200,12 @@ def auto_dx(f, x, scheme='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
         elif (valid_truncation_flag == True) and (np.abs(slope_TE-n) > TE_tol):
 
             # The current step size is optimal. A correction factor is applied
-            t_star = (1+(1/t)**d)/(1-t**n)
-            correction_factor = (t_star)**(-1/(n+d))
-            h_opt = correction_factor*h1
+            if h_opt_correction == True:
+                t_star = (1+(1/t)**d)/(1-t**n)
+                correction_factor = (t_star)**(-1/(n+d))
+                h_opt = correction_factor*h1
+            else:
+                h_opt = h1
 
             if verbose == True:
                 print(f'optimal step size: {h_opt}')
@@ -213,9 +217,12 @@ def auto_dx(f, x, scheme='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
         elif (valid_truncation_flag == True) and (desired_TE_error != None) and (TE <= desired_TE_error):
 
             # The current step size is optimal. A correction factor is applied
-            t_star = (1+(1/t)**d)/(1-t**n)
-            correction_factor = (t_star)**(-1/(n+d))
-            h_opt = correction_factor*h1
+            if h_opt_correction == True:
+                t_star = (1+(1/t)**d)/(1-t**n)
+                correction_factor = (t_star)**(-1/(n+d))
+                h_opt = correction_factor*h1
+            else:
+                h_opt = h1
 
             if verbose == True:
                 print(f'optimal step size: {h_opt}')
