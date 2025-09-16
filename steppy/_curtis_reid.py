@@ -86,8 +86,8 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     while (iters < max_iters):
         
         # Compute the finite differences
-        forward_fd = forward_fd_diff(f, x, h_i)
-        central_fd = central_fd_diff(f, x, h_i)
+        forward_fd = jacobian(f, x, h_i, method="forward")
+        central_fd = jacobian(f, x, h_i, method="central")
 
         # Compute the truncation error
         epsilon_t = truncation_error_estimate(forward_fd, central_fd)

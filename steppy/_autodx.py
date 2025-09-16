@@ -68,27 +68,27 @@ def t_error_slope(TE_1, TE_2, h1, h2):
     slope_TE = np.abs(np.log(TE_2/TE_1)/np.log(h2/h1))
     return slope_TE
 
-def order_of_accuracy(order, d, distribution):
+def order_of_accuracy(order, d, method):
     """
     Function that returns the order of accuracy (n) from the (Generalized Finite Difference) gfd method
 
     :param int order: The truncation order for the gfd method.
     :param int d: The order of the derivative
-    :param string distribution: Sampling scheme used for the gfd.evaluate_derivatives method.
+    :param string method: Finite difference method
 
     :returns int n: The order of accuracy for the finite difference derivative of order (d) and gfd truncation order (order).
     """
 
     # Check distribution
-    if (distribution == 'forward') or (distribution == 'backward'):
+    if (method == 'forward') or (method == 'backward'):
         n = int(order - d + 1)
-    elif (distribution == 'both'):
+    elif (method == 'both'):
         if (order - d) % 2 == 0:
             n = int(order - d + 2)
         else:
             n = int(order - d + 1)
-    elif (distribution == 'mixed'):
-        raise ValueError('distribution not supported, please choose another sampling distribution')
+    elif (method == 'mixed'):
+        raise ValueError('distribution not supported, please choose another finite difference method')
 
     return n
 
@@ -98,7 +98,7 @@ def correct_optimal_step_size(h, t, d):
     h_opt = correction_factor*h
     return h_opt
 
-def auto_dx(f, x, scheme='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
+def auto_dx(f, x, method='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
          TE_tol=0.01, max_iters=100, max_function_calls=100, desired_TE_error=None,
          p_norm_order=np.inf, h_option="mean", verbose=False, h_limit=2**(-52), h_opt_correction=False):
     """
@@ -107,7 +107,7 @@ def auto_dx(f, x, scheme='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
 
     :param callable f: The function to differentiate.
     :param float or array-like,  x: Input value(s) at which the derivative is evaluated.
-    :param string scheme: (Optional) Finite difference sampling scheme (Default: 'central')
+    :param string method: (Optional) Finite difference sampling method (Default: 'central')
     :param float, eps: (Optional) Small positive constant used to compute the initial step size (Default: 1e-3).
     :param float t: (Optional) Step size reduction ratio. Typically an inverse power of 2 (Default: 0.5).
     :param tuple argvals: Arguments for function f (Default: ()).
@@ -137,12 +137,6 @@ def auto_dx(f, x, scheme='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
     # Initialize truncation error
     TE_prev = 0
 
-    # Initialize finite difference scheme
-    if scheme=='central':
-        diff_func = central_fd_diff
-    elif scheme=='forward':
-        diff_func = forward_fd_diff
-
     if verbose == True:
         print('Valid truncation flag: OFF')
 
@@ -153,9 +147,9 @@ def auto_dx(f, x, scheme='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
         print(f'Initial step size: {h0}')
 
     # Compute the order of accuracy depending on user-defined parameters. Do it only once
-    if scheme=='central':
+    if method=='central':
         n = 2
-    elif scheme=='forward':
+    elif (method=='forward') or (method=='backward'):
         n = 1
 
     # Loop based on number of iterations
@@ -171,8 +165,8 @@ def auto_dx(f, x, scheme='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
             break
 
         # Compute finite difference derivatives and update function calls
-        FD1 = diff_func(f, x, h0)
-        FD2 = diff_func(f, x, h1)
+        FD1 = jacobian(f, x, h0, method=method)
+        FD2 = jacobian(f, x, h1, method=method)
 
         # Compute the truncation error and condition error estimate. (TE=Cn*h**n)
         TE, Cn = t_error_estimate(FD1, FD2, h0, t, n)
