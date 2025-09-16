@@ -58,7 +58,7 @@ def conditional_error(error_bound, hs, phi, p_norm_order):
     conditional_error = (4*error_bound)/(hs**2*np.abs(phi))
 
     # Compute the error p-norm
-    error_norm = np.linalg.norm(conditional_error.flatten(), ord=p_norm_order) # TODO: figure out why this doesn't work
+    error_norm = np.linalg.norm(conditional_error.flatten(), ord=p_norm_order)
 
     return error_norm
 

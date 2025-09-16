@@ -65,7 +65,11 @@ def t_error_slope(TE_1, TE_2, h1, h2):
     """
 
     # Compute the slope on log-log scale (i.e ln(y2-y1)/ln(x2-x1))
-    slope_TE = np.abs(np.log(TE_2/TE_1)/np.log(h2/h1))
+    try:
+        slope_TE = np.abs(np.log(TE_2/TE_1)/np.log(h2/h1))
+    except ZeroDivisionError:
+        slope_TE = 0
+
     return slope_TE
 
 def order_of_accuracy(order, d, method):
