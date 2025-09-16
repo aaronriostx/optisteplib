@@ -37,3 +37,10 @@ def test_auto_dx_desired_error():
     h_opt = sp.auto_dx(simple_func, X, verbose=True, scheme='central', desired_TE_error=desired_TE_error)
     print(f'Optimal step size: {h_opt}')
     assert h_opt != 0
+
+# Test AutoDX algorithm. Desired max function calls
+def test_auto_dx_desired_error():
+    desired_TE_error = 1e-4
+    h_opt = sp.auto_dx(simple_func, X, verbose=True, scheme='central', max_function_calls=20)
+    print(f'Optimal step size: {h_opt}')
+    assert h_opt != 0

@@ -99,7 +99,7 @@ def correct_optimal_step_size(h, t, d):
     return h_opt
 
 def auto_dx(f, x, scheme='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
-         TE_tol=0.01, max_iters=100, desired_TE_error=None,
+         TE_tol=0.01, max_iters=100, max_function_calls=100, desired_TE_error=None,
          p_norm_order=np.inf, h_option="mean", verbose=False, h_limit=2**(-52), h_opt_correction=False):
     """
     Implements an iterative AutoDX-like algorithm to compute the optimize step size,
@@ -114,6 +114,7 @@ def auto_dx(f, x, scheme='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
     :param dict kwargs: Keyword arguments for function f (Default: {}).
     :param float TE_tol: (Optional) Tolerance for truncation error slope (Default: 0.01).
     :param int max_iters: (Optional) Maximum number of iterations for the algorithm (Default: 100).
+    :param int max_function_calls: (Optional) Maximum number of function calls for the algorithm (Default: 100).
     :param float or None desired_TE_error: (Optional) Desired truncation error threshold (Default: None).
     :param int p_norm_order: Order of the error p-norm. Defaults to L2 norm (Default: 2)
     :param string h_option: Used for multiple evaluation points. Can use the "min, "max", or "mean" option to determine initial step size (Default: "mean")
@@ -210,7 +211,7 @@ def auto_dx(f, x, scheme='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
                 h_opt = h1
 
             if verbose == True:
-                print(f'optimal step size: {h_opt}')
+                print(f'Optimal step size: {h_opt}')
 
             # Exit algorithm
             break
@@ -225,11 +226,26 @@ def auto_dx(f, x, scheme='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
                 h_opt = h1
 
             if verbose == True:
-                print(f'optimal step size: {h_opt}')
+                print(f'Optimal step size: {h_opt}')
 
             # Exit algorithm
             break
+        
+        # Check if number of function calls are passed limit
+        elif (f.calls >= max_function_calls):
 
+            # The current step size is optimal. A correction factor is applied
+            if h_opt_correction == True:
+                h_opt = correct_optimal_step_size(h1, t, d)
+            else:
+                h_opt = h1
+            
+            if verbose == True:
+                print(f'Maximum number of function calls surpassed. Exiting with last tested step size: {h_opt}')
+            
+            # Exit algorithm
+            break
+            
         else:
             # Update the step size and go back to beginnning
             h0 = h1
