@@ -9,6 +9,8 @@
 .. _PR-8: https://github.com/aaronriostx/steppylib/pull/8
 .. _Issue-9: https://github.com/aaronriostx/steppylib/issues/9
 .. _PR-10: https://github.com/aaronriostx/steppylib/pull/10
+.. _Issue-11: https://github.com/aaronriostx/steppylib/issues/11
+.. _PR-12: https://github.com/aaronriostx/steppylib/pull/12
 
 #########
 Changelog
@@ -26,6 +28,7 @@ Internal Changes
 - Added initial repository structure with minimal html documentation hosting. (Issue-1_, PR-2_)
 - Added Gill-Murray algorithm and is consistent with Curtis-Reid returns. (Issue-5_, PR-6_)
 - Added AutoDX algorithm without external dependencies. Limited to first-order derivatives (Issue-7_, PR-8_)
+- Updated functions to handle scalar and multivalued functions. Also added generalized way to track function calls (Issue-11_, PR-12_)
 
 Documentation
 =============
