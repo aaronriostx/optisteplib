@@ -199,10 +199,6 @@ def jacobian(func, x, h, method="central"):
 
     return J
 
-import numpy as np
-
-import numpy as np
-
 def hessian(f, x, h, method="central"):
     """
     Compute Hessian(s) of a function f: R^m -> R^n.
