@@ -2,10 +2,13 @@ import numpy as np
 import steppy as sp
 
 # Define evaluation point(s)
-X = np.array([[1, 2, 3, 4, 5]])
+X = np.array([1])
 
 def simple_func(X):
-    return np.sin(X)+np.exp(X**2)
+    y1 = np.sin(X[0])+np.exp(X[0]**2)
+    y2 = np.cos(X[0])
+    y3 = np.cos(X[0]**2)
+    return np.array([y1, y2, y3])
 
 # Test Curtis-Reid algorithm. Make sure optimal step size is obtained and not 0
 def test_curtis_reid():
