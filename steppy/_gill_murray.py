@@ -88,8 +88,8 @@ def optimal_step_size(error_bound, phi, h_option):
     return np.array([h_opt])
 
 def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10, 
-                error_bound=sys.float_info.epsilon, max_iters=100,  
-                p_norm_order=2, h_option="mean", verbose=False):
+                error_bound=sys.float_info.epsilon, max_iters=100,
+                max_function_calls=100, p_norm_order=2, h_option="mean", verbose=False):
     
     """Runs the Gill-Murray algorithm to determine optimal step size for first derivative of a function
 
@@ -103,6 +103,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
     :param float upper_c_bound: (Optional) Upper bound to threshold the conditional error (Default: 0.10)
     :param float error_bound: Error bound (Default: 2**(-53))
     :param int max_iters: Maximum iterations of the optimization loop (Default: 100)
+    :param int max_function_calls: (Optional) Maximum number of function calls for the algorithm (Default: 100).
     :param int p_norm_order: Order of the error p-norm. Defaults to L2 norm (Default: 2)
     :param string h_option: Used for multiple evaluation points. Can use the "min, "max", or "mean" option to determine initial step size (Default: "mean")
     :param boolean verbose: (Optional) Prints algorithm progression to console (Default: False)
@@ -152,11 +153,22 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
 
         # Update number of iterations
         iters += 1
+
+        # Check if number of iterations are passed
         if iters >= max_iters:
             break
 
+        # Check if number of function calls are passed limit
+        elif (f.calls >= max_function_calls):
+
+            if verbose == True:
+                print(f'Maximum number of function calls surpassed. Exiting with last tested step size: {h_i}')
+            
+            # Exit algorithm
+            break
+
         # Safety check: If cond. error is inf and h is inf, resort to the rule-of-thumb estimate
-        if (cond_error_current == np.inf) and (h_i == np.inf):
+        elif (cond_error_current == np.inf) and (h_i == np.inf):
             print('Condition error is infinite due to Phi=0. Resorting to rule-of-thumb estimate')
             h_i = np.array([np.sqrt(error_bound)])
             break
