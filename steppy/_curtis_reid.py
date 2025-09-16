@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from ._finite_differences import *
+from ._utils import call_counter
 
 def initial_step_size_CR(x, machine_epsilon, h_option):
 
@@ -73,7 +74,9 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     h_min = h_range[0]
     h_max = h_range[1]
     iters = 0
-    num_of_calls = 0
+
+    # Wrap function with call counter
+    f = call_counter(f)
     
     # Get upper and lower limits from the tolerance range
     lower_tol = target_ratio/10
@@ -84,21 +87,19 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
         # Compute the finite differences
         forward_fd = forward_fd_diff(f, x, h_i)
         central_fd = central_fd_diff(f, x, h_i)
-        num_of_calls += 4
 
         # Compute the truncation error
         epsilon_t = truncation_error_estimate(forward_fd, central_fd)
 
         # Compute the roundoff error
         epsilon_r = rounding_error_estimate(f, x, machine_epsilon, h_i)
-        num_of_calls += 1
 
         # Update current ratio
         current_error_ratio = np.linalg.norm(error_ratio(epsilon_t, epsilon_r), ord=p_norm_order)
 
         # Print the algorithm progression
         if verbose:
-            print(f'Iteration: {iters:^3} | Number of function calls: {num_of_calls:^3} | Error ratio norm: {current_error_ratio:^3,.3e} | Step size: {h_i} ')
+            print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Error ratio norm: {current_error_ratio:^3,.3e} | Step size: {h_i} ')
         
         # Condition
         if (lower_tol < current_error_ratio < upper_tol):

@@ -6,6 +6,7 @@ import pandas as pd
 import numpy as np
 
 from ._finite_differences import *
+from ._utils import call_counter
 
 def initial_step_size_ADX(x, eps, h_option):
     """
@@ -121,8 +122,10 @@ def auto_dx(f, x, scheme='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
     iters = 0
     valid_truncation_flag = False
     nvars = len(x)
-    num_of_calls = 0
     d = 1 # Order of derivative
+
+    # Wrap function with call counter
+    f = call_counter(f)
 
     # Initialize truncation error
     TE_prev = 0
@@ -163,11 +166,6 @@ def auto_dx(f, x, scheme='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
         # Compute finite difference derivatives and update function calls
         FD1 = diff_func(f, x, h0)
         FD2 = diff_func(f, x, h1)
-        
-        if scheme=='central':
-            num_of_calls += 4
-        elif scheme=='forward':
-            num_of_calls += 3
 
         # Compute the truncation error and condition error estimate. (TE=Cn*h**n)
         TE, Cn = t_error_estimate(FD1, FD2, h0, t, n)
@@ -179,7 +177,7 @@ def auto_dx(f, x, scheme='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
         slope_TE = np.mean(t_error_slope(TE, TE_prev, h0, h1))
 
         if verbose == True:
-            print(f'Iteration: {iters:^3} | Number of function calls: {num_of_calls:^3} | Truncation error norm: {TE_norm} | Truncation error slope: {slope_TE}  | Step size: {h1} ')
+            print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Truncation error norm: {TE_norm} | Truncation error slope: {slope_TE}  | Step size: {h1} ')
 
         # Check how close the truncation error slope is to n
         if (np.abs(slope_TE-n) <= TE_tol) and (np.isnan(slope_TE) == False) and (valid_truncation_flag == False):

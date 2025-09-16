@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from ._finite_differences import *
+from ._utils import call_counter
 
 def initial_hs(f, x, error_bound, h_option):
     """Computes the initial step size for the 2nd order FD derivative (phi).
@@ -111,14 +112,14 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
 
     # Initialize state variables
     iters = 0
-    num_of_calls = 0
+
+    # Wrap function with call counter
+    f = call_counter(f)
 
     # Compute initial step size
-    num_of_calls += len(x)
     hs_initial = initial_hs(f, x, error_bound, h_option)
 
     # Compute initial phi
-    num_of_calls += len(x) + 2 # TODO: This is hard-coded. Need to generalize.
     phi = central_difference_2nd_order(f, x, hs_initial)
 
     # Compute initial conditional error
@@ -133,12 +134,10 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
         # Update hs and phi if conditional error is out of bounds
         if cond_error_current > upper_c_bound:
             hs = hs_initial*10
-            num_of_calls += len(x) + 2 # TODO: This is hard-coded. Need to generalize.
             phi = central_difference_2nd_order(f, x, hs)
 
         elif cond_error_current < lower_c_bound:
             hs = hs_initial/10
-            num_of_calls += len(x) + 2 # TODO: This is hard-coded. Need to generalize.
             phi = central_difference_2nd_order(f, x, hs)
 
         # Compute conditional error with updated values
@@ -149,7 +148,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
 
         # Print information to console
         if verbose == True:
-            print(f'Iteration: {iters:^3} | Number of function calls: {num_of_calls:^3} | Cond. error norm: {cond_error_current} | Step size: {h_i} ')
+            print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Cond. error norm: {cond_error_current} | Step size: {h_i} ')
 
         # Update number of iterations
         iters += 1
