@@ -148,6 +148,57 @@ def central_difference_2nd_order(func, x, hs):
 
     return phi
 
+def jacobian(func, x, h, method="central"):
+    """
+    Compute Jacobian of f: R^m -> R^n using finite differences.
+
+    Parameters
+    ----------
+    func : callable
+        Function f(x) returning a vector (R^n).
+    x : ndarray, shape (m,)
+        Input vector.
+    h : ndarray, shape (m,)
+        Step sizes for each input variable.
+    method : str
+        "forward", "backward", or "central"
+
+    Returns
+    -------
+    J : ndarray, shape (m, n)
+        Jacobian matrix.
+    """
+    x = np.asarray(x, dtype=float)
+    h = np.asarray(h, dtype=float)
+
+    f0 = func(x)
+    n = f0.size   # number of outputs
+    m = x.size    # number of inputs
+    J = np.zeros((m, n))
+
+    for i in range(m):
+        if method == "forward":
+            x_step = x.copy()
+            x_step[i] += h[i]
+            J[i, :] = (func(x_step) - f0) / h[i]
+
+        elif method == "backward":
+            x_step = x.copy()
+            x_step[i] -= h[i]
+            J[i, :] = (f0 - func(x_step)) / h[i]
+
+        elif method == "central":
+            x_forward = x.copy()
+            x_backward = x.copy()
+            x_forward[i] += h[i]
+            x_backward[i] -= h[i]
+            J[i, :] = (func(x_forward) - func(x_backward)) / (2*h[i])
+
+        else:
+            raise ValueError("method must be 'forward', 'backward', or 'central'")
+
+    return J
+
 # Fornberg finite difference weights
 def weights_fornberg(z, x, m):
     """
