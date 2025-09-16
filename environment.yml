@@ -5,6 +5,7 @@ channels:
   - anaconda
 dependencies:
   - cmake
+  - coverage
   - cython=0.29.*
   - ipython
   - ipykernel
