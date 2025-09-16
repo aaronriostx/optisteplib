@@ -92,6 +92,12 @@ def order_of_accuracy(order, d, distribution):
 
     return n
 
+def correct_optimal_step_size(h, t, d):
+    t_star = (1+(1/t)**d)/(1-t**n)
+    correction_factor = (t_star)**(-1/(n+d))
+    h_opt = correction_factor*h
+    return h_opt
+
 def auto_dx(f, x, scheme='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
          TE_tol=0.01, max_iters=100, desired_TE_error=None,
          p_norm_order=np.inf, h_option="mean", verbose=False, h_limit=2**(-52), h_opt_correction=False):
@@ -199,9 +205,7 @@ def auto_dx(f, x, scheme='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
 
             # The current step size is optimal. A correction factor is applied
             if h_opt_correction == True:
-                t_star = (1+(1/t)**d)/(1-t**n)
-                correction_factor = (t_star)**(-1/(n+d))
-                h_opt = correction_factor*h1
+                h_opt = correct_optimal_step_size(h1, t, d)
             else:
                 h_opt = h1
 
@@ -216,9 +220,7 @@ def auto_dx(f, x, scheme='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
 
             # The current step size is optimal. A correction factor is applied
             if h_opt_correction == True:
-                t_star = (1+(1/t)**d)/(1-t**n)
-                correction_factor = (t_star)**(-1/(n+d))
-                h_opt = correction_factor*h1
+                h_opt = correct_optimal_step_size(h1, t, d)
             else:
                 h_opt = h1
 
