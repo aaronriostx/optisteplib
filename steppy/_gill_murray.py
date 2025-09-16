@@ -58,7 +58,7 @@ def conditional_error(error_bound, hs, phi, p_norm_order):
     conditional_error = (4*error_bound)/(hs**2*np.abs(phi))
 
     # Compute the error p-norm
-    error_norm = np.linalg.norm(conditional_error, ord=p_norm_order)
+    error_norm = np.linalg.norm(conditional_error.flatten(), ord=p_norm_order) # TODO: figure out why this doesn't work
 
     return error_norm
 
@@ -121,7 +121,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
     hs_initial = initial_hs(f, x, error_bound, h_option)
 
     # Compute initial phi
-    phi = central_difference_2nd_order(f, x, hs_initial)
+    phi = hessian(f, x, hs_initial, method="central")
 
     # Compute initial conditional error
     cond_error_current = conditional_error(error_bound, hs_initial, phi, p_norm_order)
@@ -135,11 +135,11 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
         # Update hs and phi if conditional error is out of bounds
         if cond_error_current > upper_c_bound:
             hs = hs_initial*10
-            phi = central_difference_2nd_order(f, x, hs)
+            phi = hessian(f, x, hs, method="central")
 
         elif cond_error_current < lower_c_bound:
             hs = hs_initial/10
-            phi = central_difference_2nd_order(f, x, hs)
+            phi = hessian(f, x, hs, method="central")
 
         # Compute conditional error with updated values
         cond_error_current = conditional_error(error_bound, hs, phi, p_norm_order)
@@ -174,7 +174,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
             break
     
     # Compute the derivative with optimal step size
-    deriv_opt = forward_fd_diff(f, x, h_i)
+    deriv_opt = jacobian(f, x, h_i, method="forward")
 
     # Return optimal step size
     return h_i, deriv_opt
