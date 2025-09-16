@@ -132,7 +132,6 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
     # Initialize  variables
     iters = 0
     valid_truncation_flag = False
-    nvars = len(x)
     d = 1 # Order of derivative
 
     # Wrap function with call counter
