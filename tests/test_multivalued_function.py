@@ -12,7 +12,7 @@ def simple_func(X):
 
 # Test Curtis-Reid algorithm. Make sure optimal step size is obtained and not 0
 def test_curtis_reid():
-    h_opt = sp.curtis_reid(simple_func, X, verbose=True, h_option="mean")
+    h_opt = sp.curtis_reid(simple_func, X, verbose=True)
     print(f'Optimal step size: {h_opt}')
     assert h_opt != 0
 
@@ -24,6 +24,6 @@ def test_gill_murray():
 
 # Test AutoDX algorithm. Make sure optimal step size is obtained and not 0
 def test_auto_dx():
-    h_opt = sp.auto_dx(simple_func, X, verbose=True, h_option="mean")
+    h_opt = sp.auto_dx(simple_func, X, verbose=True)
     print(f'Optimal step size: {h_opt}')
     assert h_opt != 0
