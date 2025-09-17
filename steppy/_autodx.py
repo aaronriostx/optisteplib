@@ -8,7 +8,7 @@ import numpy as np
 from ._finite_differences import *
 from ._utils import call_counter
 
-def initial_step_size_ADX(x, eps, h_option):
+def initial_step_size_ADX(x, eps):
     """
     Calculates the initial step size based on the input value and a small epsilon.
 
@@ -21,18 +21,8 @@ def initial_step_size_ADX(x, eps, h_option):
     h = eps*(1.0 + np.abs(x))
     p = np.log(h)/np.log(2)
     h0 = 2.0**(np.round(p))
-
-    # Get a single step size based off of h_option
-    if h_option == "min":
-        h0 = np.min(h0)
-    elif h_option == "max":
-        h0 = np.max(h0)
-    elif h_option == "mean":
-        h0 = np.mean(h0)
-    else:
-        raise Exception("Please choose a valid h_option ('min', 'max', 'mean')") 
     
-    return np.array([h0])
+    return h0
 
 def t_error_estimate(FD1, FD2, h_i, t, n):
     """
@@ -69,6 +59,9 @@ def t_error_slope(TE_1, TE_2, h1, h2):
         slope_TE = np.abs(np.log(TE_2/TE_1)/np.log(h2/h1))
     except ZeroDivisionError:
         slope_TE = 0
+    
+    # Replace nans with 0's
+    slope_TE = np.nan_to_num(slope_TE, copy=True, nan=0.0, posinf=None, neginf=None)
 
     return slope_TE
 
@@ -131,23 +124,21 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
 
     # Initialize  variables
     iters = 0
-    valid_truncation_flag = False
+    valid_truncation_flag = np.zeros(x.size, dtype=bool)
     d = 1 # Order of derivative
+    TE_prev = 0
+
+    # Compute the number of perturbed variables
+    nvars = x.size
 
     # Wrap function with call counter
     f = call_counter(f)
 
-    # Initialize truncation error
-    TE_prev = 0
-
-    if verbose == True:
-        print('Valid truncation flag: OFF')
-
     # Compute the initial step size
-    h0 = initial_step_size_ADX(x, eps, h_option)
+    h0 = initial_step_size_ADX(x, eps)
 
-    if verbose == True:
-        print(f'Initial step size: {h0}')
+    # Initialize optimal step size array
+    h_opt = np.zeros([h0.size, 1])
 
     # Compute the order of accuracy depending on user-defined parameters. Do it only once
     if method=='central':
@@ -158,13 +149,15 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
     # Loop based on number of iterations
     while (iters <= max_iters):
 
-        # Compute the next step size
+        # Compute the next step size for each perturbed variable
         h1 = t*h0
 
         # Check if the step sizes are not smaller than machine precision
-        if (h0 <= h_limit) or (h1 <= h_limit):
+        if (np.any(h0 <= h_limit)) or (np.any(h1 <= h_limit)):
+
             # Print error statement and exit algorithm
             print(f'Step sizes (h0,h1) are smaller than {h_limit}. Algorithm terminated.')
+
             break
 
         # Compute finite difference derivatives and update function calls
@@ -173,48 +166,56 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
 
         # Compute the truncation error and condition error estimate. (TE=Cn*h**n)
         TE, Cn = t_error_estimate(FD1, FD2, h0, t, n)
-
-        # Compute the norm of the truncation error
-        TE_norm = np.linalg.norm(TE, ord=p_norm_order)
+        
+        # Compute the norm of the truncation error for each row in the truncation error array
+        TE_norm = np.linalg.norm(TE, ord=p_norm_order, axis=1)
+        print(f'TE_norm: {TE_norm}')
 
         # Compute the truncation error slope mean
-        slope_TE = np.mean(t_error_slope(TE, TE_prev, h0, h1))
+        slope_TE = np.mean(t_error_slope(TE, TE_prev, h0, h1), axis=1)
+
+        # Compute deviation from order of accuracy, n
+        slope_deviation = np.mean(np.abs(slope_TE-n), axis=0)
+        slope_deviation = np.atleast_1d(slope_deviation)
 
         if verbose == True:
             print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Truncation error norm: {TE_norm} | Truncation error slope: {slope_TE}  | Step size: {h1} ')
 
-        # Check how close the truncation error slope is to n
-        if (np.abs(slope_TE-n) <= TE_tol) and (np.isnan(slope_TE) == False) and (valid_truncation_flag == False):
+        # Check how close the truncation error slope is to n for each perturbed variable
+        truncation_flag_indices = np.where(slope_deviation <= TE_tol)[0]
+        empty_flag = np.size(truncation_flag_indices)
+        if empty_flag:
 
-            # The truncation error is still good. Now we compute Cn From Eq. 2.33
-            _, Cn_stored = t_error_estimate(FD1, FD2, h0, t, n)
+            for te_idx in truncation_flag_indices:
+                
+                if np.all(slope_deviation[te_idx] <= TE_tol) and (valid_truncation_flag[te_idx] == False):
+                    print('Valid truncation region detected...')
+                    valid_truncation_flag[te_idx] = True
+                    print(f'Valid truncation flags: {valid_truncation_flag}')
 
-            # Update the consecutive step sizes
-            h0 = h1
+        # Exit condition for roundoff error detection
+        roundoff_flag_indices = np.where(slope_deviation >= TE_tol)[0]
+        empty_flag = np.size(roundoff_flag_indices)
+        if empty_flag:
 
-            # Set the flag to true
-            valid_truncation_flag = True
+            for ro_idx in roundoff_flag_indices:
 
-            if verbose == True:
-                print('Valid truncation flag: ON')
+                if np.any(slope_deviation[ro_idx] >= TE_tol) and (valid_truncation_flag[ro_idx] == True) and (h_opt[ro_idx] == 0):
+                    print('Roundoff region detected by slope deviation...')
+                    h_opt[ro_idx] = h0[ro_idx]
+                    print(f'Updated optimal step sizes: {h_opt}')
+        
+        # Exit if all perturbed variables have an assigned optimal step size
+        if np.all(h_opt != 0):
+            print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
 
-        # If the truncation slope starts to deviate, compute the optimal step size and exit algorithm
-        elif (valid_truncation_flag == True) and (np.abs(slope_TE-n) > TE_tol):
+            # Recompute jacobian matrix with optimal step sizes
+            FD_final = jacobian(f, x, h_opt, method=method)
 
-            # The current step size is optimal. A correction factor is applied
-            if h_opt_correction == True:
-                h_opt = correct_optimal_step_size(h1, t, d)
-            else:
-                h_opt = h1
-
-            if verbose == True:
-                print(f'Optimal step size: {h_opt}')
-
-            # Exit algorithm
-            break
+            return h_opt, FD_final
 
         # If the desired truncation error is reached, then exit out
-        elif (valid_truncation_flag == True) and (desired_TE_error != None) and (TE <= desired_TE_error):
+        elif np.all(valid_truncation_flag == True) and (desired_TE_error != None) and (TE <= desired_TE_error):
 
             # The current step size is optimal. A correction factor is applied
             if h_opt_correction == True:
