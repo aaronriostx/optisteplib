@@ -138,7 +138,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
     h0 = initial_step_size_ADX(x, eps)
 
     # Initialize optimal step size array
-    h_opt = np.zeros([h0.size, 1])
+    h_opt = np.zeros(h0.size)
 
     # Compute the order of accuracy depending on user-defined parameters. Do it only once
     if method=='central':
@@ -169,17 +169,16 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
         
         # Compute the norm of the truncation error for each row in the truncation error array
         TE_norm = np.linalg.norm(TE, ord=p_norm_order, axis=1)
-        print(f'TE_norm: {TE_norm}')
 
-        # Compute the truncation error slope mean
-        slope_TE = np.mean(t_error_slope(TE, TE_prev, h0, h1), axis=1)
+        # Compute the truncation error slope
+        slope_TE = t_error_slope(TE, TE_prev, h0, h1)
 
-        # Compute deviation from order of accuracy, n
-        slope_deviation = np.mean(np.abs(slope_TE-n), axis=0)
+        # Compute the minimum slope deviation from order of accuracy, n
+        slope_deviation = np.min(np.abs(slope_TE-n), axis=1)
         slope_deviation = np.atleast_1d(slope_deviation)
 
         if verbose == True:
-            print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Truncation error norm: {TE_norm} | Truncation error slope: {slope_TE}  | Step size: {h1} ')
+            print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Truncation error norm: {TE_norm} | Min slope deviation: {slope_deviation}  | Step size: {h1} ')
 
         # Check how close the truncation error slope is to n for each perturbed variable
         truncation_flag_indices = np.where(slope_deviation <= TE_tol)[0]
