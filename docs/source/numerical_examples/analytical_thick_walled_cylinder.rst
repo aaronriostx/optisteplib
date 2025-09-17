@@ -88,26 +88,16 @@ The analytical displacement against the radial cooordinate is shown by executing
     plt.tight_layout()
     plt.show()
 
-The partial derivative of the radial displacement with respect to radial cooordinate, :math:`\frac{\partial u_{r}(r)}{\partial r}`.
-Note that :math:`r_{i}` and :math:`r_{o}` remain constant when the perturbation is applied to :math:`r`.
-The Curtis-Reid, Gill-Murray and AutoDX are used to compute the partial derivative with finite differences. The analytical derivative is plotted as a verification for each method.
-
-.. math::
-    \frac{\partial u_{r}(r)}{\partial r} = \Big( \frac{(1+\nu)(1-2\nu)B}{E} \Big) + \frac{1}{r^{2}}\Big( \frac{A(1+\nu)}{E} \Big)
 
 
 .. jupyter-execute::
 
-    # Compute optimal step sizes are derivatives with AutoDX
+    # Compute optimal step sizes are derivatives with Curtis-Reid and AutoDX
+    print('Running the Curtis-Reid Method...')
+    h_opt_CR, deriv_CR = sp.curtis_reid(radial_displacement, PARAMS, verbose=True, max_function_calls=1e5)
+
     print('Running the AutoDX Method...')
     h_opt_ADX, deriv_ADX = sp.auto_dx(radial_displacement, PARAMS, verbose=True, max_function_calls=1e5)
-
-Now let's see what the AutoDX algorithm returned
-
-.. jupyter-execute::
-    
-    print(f'Optimal step sizes: {h_opt_ADX}')
-    print(f'Derivatives: {deriv_ADX}')
 
 Now let's visualize the derivative plots
 
@@ -128,11 +118,13 @@ Now let's visualize the derivative plots
     # Plot data
     for param_id in param_ids:
 
-        # First y-axis (left)
-        ax[param_id].plot(r_points, deriv_ADX[param_id, :], 'bo-')
+        # First y-axis
+        ax[param_id].plot(r_points, deriv_CR[param_id, :], 'bo-', label='Curtis-Reid')
+        ax[param_id].plot(r_points, deriv_ADX[param_id, :], 'rx', label='AutoDX')
         ax[param_id].set_xlabel('Radial cooordinate, $r$')
         ax[param_id].set_ylabel(f'{deriv_param_labels[param_id]}', fontsize=16)
-        ax[param_id].tick_params(axis="y", labelcolor="blue")
+        ax[param_id].tick_params(axis="y")
+        ax[param_id].legend()
 
     # Plot settings
     plt.tight_layout()
