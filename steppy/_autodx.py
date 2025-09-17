@@ -39,7 +39,7 @@ def t_error_estimate(FD1, FD2, h_i, t, n):
 
     # Truncation error estimate based of partial derivative estimates at different step sizes and user-defined step size reduction ratio
     TE_estimate = np.abs(((FD2-FD1)/(1 - t**n)))
-    Cn = TE_estimate/(h_i**(n))
+    Cn = TE_estimate/(h_i[:, None]**(n))
     return TE_estimate, Cn
 
 def t_error_slope(TE_1, TE_2, h1, h2):
@@ -56,7 +56,7 @@ def t_error_slope(TE_1, TE_2, h1, h2):
 
     # Compute the slope on log-log scale (i.e ln(y2-y1)/ln(x2-x1))
     try:
-        slope_TE = np.abs(np.log(TE_2/TE_1)/np.log(h2/h1))
+        slope_TE = np.abs(np.log(TE_2/TE_1)/np.log(h2[:, None]/h1[:, None]))
     except ZeroDivisionError:
         slope_TE = 0
     
