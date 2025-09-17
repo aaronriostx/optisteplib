@@ -97,7 +97,7 @@ def correct_optimal_step_size(h, t, d):
 
 def auto_dx(f, x, method='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
          TE_tol=0.01, max_iters=100, max_function_calls=100, desired_TE_error=None,
-         p_norm_order=np.inf, h_option="mean", verbose=False, h_limit=2**(-52), h_opt_correction=False):
+         p_norm_order=2, h_option="mean", verbose=False, h_limit=2**(-52), h_opt_correction=False):
     """
     Implements an iterative AutoDX-like algorithm to compute the optimize step size,
     and corresponding truncation error estimate for a given function 'f'.
@@ -214,13 +214,15 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
             return h_opt, FD_final
 
         # If the desired truncation error is reached, then exit out
-        elif np.all(valid_truncation_flag == True) and (desired_TE_error != None) and (TE <= desired_TE_error):
+        elif np.all(valid_truncation_flag == True) and (desired_TE_error != None) and np.all(TE_norm <= desired_TE_error):
 
             # The current step size is optimal. A correction factor is applied
             if h_opt_correction == True:
                 h_opt = correct_optimal_step_size(h1, t, d)
             else:
                 h_opt = h1
+
+            print('All truncation error norms are below desired error tolerance.')
 
             if verbose == True:
                 print(f'Optimal step size: {h_opt}')

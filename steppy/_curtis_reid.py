@@ -42,7 +42,7 @@ def update_step_size(h_i, u_i, u_target):
 
 def curtis_reid(f, x, h_range=None, target_ratio=100, 
                 machine_epsilon=np.finfo(float).eps, max_iters=100,
-                max_function_calls=100, p_norm_order=np.inf, h_option="mean", verbose=False):
+                max_function_calls=100, p_norm_order=2, h_option="mean", verbose=False):
     """Runs the Curtis-Reid algorithm to determine optimal step size for first derivative of a function
 
     User-defined function is used and evaluated at the evaluation point. The algorithm
@@ -57,7 +57,7 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     :param float machine_epsilon: (Optional) Floating-point decimal precision (Default: 2**(-53))
     :param int max_iters: (Optional) Number of maximum iterations to find optimal step size (Default: 100)
     :param int max_function_calls: (Optional) Maximum number of function calls for the algorithm (Default: 100).
-    :param int p_norm_order: Order of the error p-norm. Defaults to L-infinity norm (Default: np.inf)
+    :param int p_norm_order: Order of the error p-norm. Defaults to L2 norm (Default: 2)
     :param string h_option: Used for multiple evaluation points. Can use the "min, "max", or "mean" option to determine initial step size (Default: "mean")
     :param boolean verbose: (Optional) Prints algorithm progression to console (Default: False)
 
@@ -89,18 +89,18 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
         forward_fd = jacobian(f, x, h_i, method="forward")
         central_fd = jacobian(f, x, h_i, method="central")
 
-        # Compute the truncation error
-        epsilon_t = truncation_error_estimate(forward_fd, central_fd)
+        # Compute the truncation error norm
+        epsilon_t = np.linalg.norm(truncation_error_estimate(forward_fd, central_fd), ord=p_norm_order)
 
-        # Compute the roundoff error
-        epsilon_r = rounding_error_estimate(f, x, machine_epsilon, h_i)
+        # Compute the roundoff error norm
+        epsilon_r = np.linalg.norm(rounding_error_estimate(f, x, machine_epsilon, h_i), ord=p_norm_order)
 
-        # Update current ratio
-        current_error_ratio = np.linalg.norm(error_ratio(epsilon_t, epsilon_r), ord=p_norm_order)
+        # Update the current global error ratio
+        current_error_ratio = error_ratio(epsilon_t, epsilon_r)
 
         # Print the algorithm progression
         if verbose:
-            print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Error ratio norm: {current_error_ratio:^3,.3e} | Step size: {h_i} ')
+            print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Global error ratio: {current_error_ratio:^3,.3e} | Step size: {h_i} ')
         
         # Condition
         if (lower_tol < current_error_ratio < upper_tol):
