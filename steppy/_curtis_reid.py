@@ -64,6 +64,7 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     # Initialize current error ratio and step size
     current_error_ratio = 0
     h_i = h0
+    h_i = np.atleast_1d(h_i)
     h_min = h_range[0]
     h_max = h_range[1]
     h_opt = np.zeros(h_i.size)
@@ -84,9 +85,9 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
 
         # Compute the truncation error norm
         epsilon_t = np.linalg.norm(truncation_error_estimate(forward_fd, central_fd), ord=p_norm_order, axis=1)
-
+        print(epsilon_t)
         # Compute the roundoff error norm
-        epsilon_r = rounding_error_estimate(f, x, machine_epsilon, h_i)
+        epsilon_r = np.linalg.norm(rounding_error_estimate(f, x, machine_epsilon, h_i), ord=p_norm_order, axis=0)
 
         # Update the current global error ratio
         current_error_ratio = error_ratio(epsilon_t, epsilon_r) # Returns a 1xm array where m is nvars
