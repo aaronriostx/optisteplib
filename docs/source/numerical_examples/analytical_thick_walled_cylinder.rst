@@ -29,46 +29,58 @@ Let's set up the problem by first importing the necessary libraries, defining th
 
 .. jupyter-execute::
 
-   import numpy as np
-   import steppy as sp
-   import matplotlib.pyplot as plt
-   %matplotlib inline 
+    import numpy as np
+    import steppy as sp
+    import matplotlib.pyplot as plt
+    %matplotlib inline
    
-   # Define the function
-   def radial_displacement(r):
+    # Define the function
+    def radial_displacement(PARAMS):
 
-       # Define model parameters
-       E = 2100000
-       nu = 0.28
-       ri = 1
-       ro = 2
-       pi = 10
-       po = 1000
+        # Define model parameters
+        E = PARAMS[0]
+        nu = PARAMS[1]
+        ri = PARAMS[2]
+        ro = PARAMS[3]
+        pi = PARAMS[4]
+        po = PARAMS[5]
 
-       # Compute radial displacement
-       A = (ri**2 * ro**2 * (po-pi))/(ro**2 - ri**2)
-       B = ((ri**2 * pi) * (ro**2 * po))/(ro**2 - ri**2)
-       term1 = (r*(1+nu))/E
-       term2 = (1-(2*nu))*B
-       term3 = A/(r**2)
-       u_r = term1*(term2 - term3)
-       return u_r
+        # Define the 1d mesh
+        r_points = np.linspace(ri, ro, num=20)
 
-   # Define the evaluation points
-   r = np.array([np.linspace(1,2, num=10)])
+        # Compute radial displacement
+        A = ((ri**2)*(ro**2)*(po-pi))/((ro**2)-(ri**2))
+        B = (((ri**2)*pi) - ((ro**2)*po) )/((ro**2)-(ri**2))
+        u_r = ((r_points*(1+nu))/E)*((1-(2*nu))*B - (A/(r_points**2)))
+
+        return u_r
 
 The analytical displacement against the radial cooordinate is shown by executing the following code snippet.
 
 .. jupyter-execute::
 
-    # Compute the radial displacement
-    radial_displacement_array = radial_displacement(r)
+    # Define the scalar parameters
+    E = 2100000
+    nu = 0.28
+    ri = 1
+    ro = 2
+    pi = 10
+    po = 1000
+
+    # Store input parameters in array
+    PARAMS = np.array([E, nu, ri, ro, pi, po])
+
+    # Define the 1d mesh
+    r_points = np.linspace(ri, ro, num=20)
+
+    # Compute radial displacement
+    radial_displacement_array = radial_displacement(PARAMS)
 
     # Initialize figure
     plt.figure(figsize=(5,5), dpi=300)
 
     # Plot data
-    plt.plot(r[0,:], radial_displacement_array[0,:], '-o')
+    plt.plot(r_points, radial_displacement_array, '-o')
 
     # Plot settings
     plt.xlabel('Radial cooordinate, $r$')
@@ -86,59 +98,45 @@ The Curtis-Reid, Gill-Murray and AutoDX are used to compute the partial derivati
 
 .. jupyter-execute::
 
-    # Define the analytical derivative
-    def radial_displacement_dudr(r):
-
-        # Define model parameters
-        E = 2100000
-        nu = 0.28
-        ri = 1
-        ro = 2
-        pi = 10
-        po = 1000 
-
-        # Compute radial displacement derivative
-        A = (ri**2 * ro**2 * (po-pi))/(ro**2 - ri**2)
-        B = ((ri**2 * pi) * (ro**2 * po))/(ro**2 - ri**2)
-        term1 = ((1+nu)*(1-(2*nu))*B)/(E)
-        term2 = 1/(r**2)
-        term3 = (A*(1+nu))/(E)
-        u_r = term1 + (term2*term3)
-        return u_r
-
-    # Compute analytical derivative array
-    dudr_true = radial_displacement_dudr(r)
-
-    # Compute derivative array with Curtis-Reid, Gill-Murray and AutoDX method
-    print('Running the Curtis-Reid Method...')
-    h_opt_CR, deriv_CR = sp.curtis_reid(radial_displacement, r, verbose=True)
-    print(f'Optimal step size: {h_opt_CR}')
-
-    print('Running the Gill-Murray Method...')
-    h_opt_GM, deriv_GM = sp.gill_murray(radial_displacement, r, verbose=True)
-    print(f'Optimal step size: {h_opt_GM}')
-
+    # Compute optimal step sizes are derivatives with AutoDX
     print('Running the AutoDX Method...')
-    h_opt_ADX, deriv_ADX = sp.auto_dx(radial_displacement, r, verbose=True, eps=1e0)
-    print(f'Optimal step size: {h_opt_ADX}')
+    h_opt_ADX, deriv_ADX = sp.auto_dx(radial_displacement, PARAMS, verbose=True, max_function_calls=1e5)
+
+Now let's see what the AutoDX algorithm returned
+
+.. jupyter-execute::
+    
+    print(f'Optimal step sizes: {h_opt_ADX}')
+    print(f'Derivatives: {deriv_ADX}')
+
+Now let's visualize the derivative plots
+
+.. jupyter-execute::
 
     # Initialize figure
-    plt.figure(figsize=(5,5), dpi=300)
+    fig, ax = plt.subplots(6, 1, figsize=(8,17), dpi=300)
+
+    # Select parameter ID
+    param_ids = np.array([0, 1, 2, 3, 4, 5])
+    deriv_param_labels = [r"$\frac{\partial u_{r}}{\partial E}$",
+                          r"$\frac{\partial u_{r}}{\partial \nu}$",
+                          r"$\frac{\partial u_{r}}{\partial r_{i}}$",
+                          r"$\frac{\partial u_{r}}{\partial r_{o}}$",
+                          r"$\frac{\partial u_{r}}{\partial p_{i}}$",
+                          r"$\frac{\partial u_{r}}{\partial p_{o}}$"]
 
     # Plot data
-    plt.plot(r[0,:], dudr_true[0,:], 'k', label='Analytical')
-    plt.plot(r[0,:], deriv_CR[0,:], '^', label='Curtis-Reid')
-    plt.plot(r[0,:], deriv_GM[0,:], 'x', label='Gill-Murray')
-    plt.plot(r[0,:], deriv_ADX[0,:], 'd', label='AutoDX')
+    for param_id in param_ids:
+
+        # First y-axis (left)
+        ax[param_id].plot(r_points, deriv_ADX[param_id, :], 'bo-')
+        ax[param_id].set_xlabel('Radial cooordinate, $r$')
+        ax[param_id].set_ylabel(f'{deriv_param_labels[param_id]}', fontsize=16)
+        ax[param_id].tick_params(axis="y", labelcolor="blue")
 
     # Plot settings
-    plt.xlabel('Radial cooordinate, $r$')
-    plt.ylabel(r'$\frac{\partial u_{r}(r)}{\partial r}$', fontsize=18)
     plt.tight_layout()
-    plt.legend()
     plt.show()
-
-Although the trend is not exactly a flat line, the magnitude of the derivative profile using all 3 methods does not change signficantly. 
 
 Results
 -------
