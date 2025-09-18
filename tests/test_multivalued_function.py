@@ -18,7 +18,7 @@ def test_curtis_reid():
 
 # Test Gill-Murray algorithm. Make sure optimal step size is obtained and not 0
 def test_gill_murray():
-    h_opt = sp.gill_murray(simple_func, X, verbose=True, h_option="mean")
+    h_opt = sp.gill_murray(simple_func, X, verbose=True)
     print(f'Optimal step size: {h_opt}')
     assert h_opt != 0
 
