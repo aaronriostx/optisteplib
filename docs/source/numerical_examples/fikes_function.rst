@@ -20,7 +20,7 @@ First, let's import the required libraries and define Fike's function and evalua
    def Fike_func(x):
        return np.exp(x)/np.sqrt(np.sin(x)**3 + np.cos(x)**3)
 
-   x = np.array([[1]])
+   x = np.array([1])
 
 Now, we want to call the available optimal step size algorithms and return the optimal step size and derivative. For this example, we will use the Curtis-Reid, Gill-Murray and AutoDX
 algorithms. Let's start with the Curtis-Reid method first.
@@ -80,8 +80,8 @@ Now we define an arbitrary step size selection array, evaluate the first-order f
    # Compute finite differences at different step sizes
    for idx, h in enumerate(step_size_array.flatten()):
       h = np.array([h])
-      forward_fd_array[0][idx] = sp.forward_fd_diff(Fike_func, x, h)
-      central_fd_array[0][idx] = sp.central_fd_diff(Fike_func, x, h)
+      forward_fd_array[0][idx] = sp.jacobian(Fike_func, x, h, method="forward")
+      central_fd_array[0][idx] = sp.jacobian(Fike_func, x, h, method="central")
 
    # Compute the true derivative for reference
    true_dfdx = dFike_dx(x)
@@ -124,9 +124,9 @@ the Gill-Murray returns one for a forward difference derivative. For this exampl
    plt.loglog(step_size_array[0,:], relative_error_central[0,:], 'r', label='Central', alpha=0.3)
 
    # Plot the errors and the corresponding optimal step sizes
-   plt.plot(h_opt_GM, relative_error_GM, 'ks', markersize=14, label='Gill-Murray (forward)')
-   plt.plot(h_opt_CR, relative_error_CR, 'ro', markersize=14, label='Curtis-Reid (central)')
-   plt.plot(h_opt_ADX, relative_error_ADX, 'r^', markersize=14, label='AutoDX (central)')
+   plt.plot(h_opt_GM, relative_error_GM, 'kx', markersize=8, label='Gill-Murray (forward)')
+   plt.plot(h_opt_CR, relative_error_CR, 'ro', markersize=8, label='Curtis-Reid (central)')
+   plt.plot(h_opt_ADX, relative_error_ADX, 'rx', markersize=8, label='AutoDX (central)')
 
    # Plot settings
    plt.xlabel('Step size, h')

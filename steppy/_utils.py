@@ -21,12 +21,3 @@ def call_counter(func):
 
     wrapper.reset_calls = reset
     return wrapper
-
-# @call_counter
-# def my_function():
-#     # Function logic goes here
-
-# # Example usage
-# my_function()
-# my_function()
-# print(f'The function was called {my_function.call_counter} times.')

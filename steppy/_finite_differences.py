@@ -148,6 +148,143 @@ def central_difference_2nd_order(func, x, hs):
 
     return phi
 
+def jacobian(func, x, h, method="central"):
+    """
+    Compute Jacobian of f: R^m -> R^n using finite differences.
+
+    Parameters
+    ----------
+    func : callable
+        Function f(x) returning a vector (R^n).
+    x : ndarray, shape (m,)
+        Input vector.
+    h : ndarray, shape (m,)
+        Step sizes for each input variable.
+    method : str
+        "forward", "backward", or "central"
+
+    Returns
+    -------
+    J : ndarray, shape (m, n)
+        Jacobian matrix.
+    """
+    x = np.asarray(x, dtype=float)
+    h = np.asarray(h, dtype=float)
+
+    f0 = func(x)
+    n = f0.size   # number of outputs
+    m = x.size    # number of inputs
+    J = np.zeros((m, n))
+
+    for i in range(m):
+        if method == "forward":
+            x_step = x.copy()
+            x_step[i] += h[i]
+            J[i, :] = (func(x_step) - f0) / h[i]
+
+        elif method == "backward":
+            x_step = x.copy()
+            x_step[i] -= h[i]
+            J[i, :] = (f0 - func(x_step)) / h[i]
+
+        elif method == "central":
+            x_forward = x.copy()
+            x_backward = x.copy()
+            x_forward[i] += h[i]
+            x_backward[i] -= h[i]
+            J[i, :] = (func(x_forward) - func(x_backward)) / (2*h[i])
+
+        else:
+            raise ValueError("method must be 'forward', 'backward', or 'central'")
+
+    return J
+
+def hessian(f, x, h, method="central"):
+    """
+    Compute Hessian(s) of a function f: R^m -> R^n.
+    
+    Parameters
+    ----------
+    f : callable
+        Function f(x) that returns scalar or vector (shape (n,)).
+    x : ndarray, shape (m,)
+        Input vector.
+    h : ndarray, shape (m,)
+        Step sizes for each input.
+    method : str
+        "forward", "backward", or "central".
+    
+    Returns
+    -------
+    H : ndarray
+        If f returns scalar: shape (m, m).
+        If f returns vector: shape (n, m, m).
+    """
+    x = np.asarray(x, dtype=float)
+    h = np.asarray(h, dtype=float)
+    f0 = np.atleast_1d(f(x))  # ensure vector output
+    n = f0.size
+    m = len(x)
+
+    # allocate Hessian(s)
+    if n == 1:
+        H = np.zeros((m, m))
+    else:
+        H = np.zeros((n, m, m))
+
+    # loop over variables
+    for i in range(m):
+        # Diagonal second derivatives
+        if method == "forward":
+            x1 = x.copy(); x1[i] += h[i]
+            x2 = x.copy(); x2[i] += 2*h[i]
+            diff = (np.atleast_1d(f(x2)) - 2*np.atleast_1d(f(x1)) + f0) / (h[i]**2)
+        elif method == "backward":
+            x1 = x.copy(); x1[i] -= h[i]
+            x2 = x.copy(); x2[i] -= 2*h[i]
+            diff = (f0 - 2*np.atleast_1d(f(x1)) + np.atleast_1d(f(x2))) / (h[i]**2)
+        elif method == "central":
+            x1 = x.copy(); x1[i] += h[i]
+            x2 = x.copy(); x2[i] -= h[i]
+            diff = (np.atleast_1d(f(x1)) - 2*f0 + np.atleast_1d(f(x2))) / (h[i]**2)
+        else:
+            raise ValueError("method must be 'forward', 'backward', or 'central'")
+        
+        if n == 1:
+            H[i, i] = diff
+        else:
+            H[:, i, i] = diff
+
+        # Mixed partials (symmetric)
+        for j in range(i+1, m):
+            if method == "central":
+                x_pp = x.copy(); x_pp[i] += h[i]; x_pp[j] += h[j]
+                x_pm = x.copy(); x_pm[i] += h[i]; x_pm[j] -= h[j]
+                x_mp = x.copy(); x_mp[i] -= h[i]; x_mp[j] += h[j]
+                x_mm = x.copy(); x_mm[i] -= h[i]; x_mm[j] -= h[j]
+                diff = (np.atleast_1d(f(x_pp)) - np.atleast_1d(f(x_pm))
+                        - np.atleast_1d(f(x_mp)) + np.atleast_1d(f(x_mm))) / (4*h[i]*h[j])
+            elif method == "forward":
+                x_pp = x.copy(); x_pp[i] += h[i]; x_pp[j] += h[j]
+                x_pi = x.copy(); x_pi[i] += h[i]
+                x_pj = x.copy(); x_pj[j] += h[j]
+                diff = (np.atleast_1d(f(x_pp)) - np.atleast_1d(f(x_pi))
+                        - np.atleast_1d(f(x_pj)) + f0) / (h[i]*h[j])
+            elif method == "backward":
+                x_mm = x.copy(); x_mm[i] -= h[i]; x_mm[j] -= h[j]
+                x_mi = x.copy(); x_mi[i] -= h[i]
+                x_mj = x.copy(); x_mj[j] -= h[j]
+                diff = (np.atleast_1d(f(x_mm)) - np.atleast_1d(f(x_mi))
+                        - np.atleast_1d(f(x_mj)) + f0) / (h[i]*h[j])
+
+            if n == 1:
+                H[i, j] = H[j, i] = diff
+            else:
+                H[:, i, j] = H[:, j, i] = diff
+    
+    return H
+
+
 # Fornberg finite difference weights
 def weights_fornberg(z, x, m):
     """

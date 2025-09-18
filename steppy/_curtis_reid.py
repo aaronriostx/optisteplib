@@ -8,28 +8,18 @@ import pandas as pd
 from ._finite_differences import *
 from ._utils import call_counter
 
-def initial_step_size_CR(x, machine_epsilon, h_option):
+def initial_step_size_CR(x, machine_epsilon):
 
     # Compute initial step size
     h0 = x*(machine_epsilon**(1/3))
-
-    # Get a single step size based off of h_option
-    if h_option == "min":
-        h0 = np.min(h0)
-    elif h_option == "max":
-        h0 = np.max(h0)
-    elif h_option == "mean":
-        h0 = np.mean(h0)
-    else:
-        raise Exception("Please choose a valid h_option ('min', 'max', 'mean')") 
     
-    return np.array([h0])
+    return h0
 
 def truncation_error_estimate(forward_fd, central_fd):
     return np.abs(central_fd - forward_fd)
 
 def rounding_error_estimate(func, x, machine_epsilon, h):
-    return 0.5*np.abs(func(x))*machine_epsilon/h
+    return 0.5*np.abs(func(x))*machine_epsilon/(h[:, None])
 
 def error_ratio(epsilon_t, epsilon_r):
     return np.abs(epsilon_t/epsilon_r)
@@ -42,7 +32,7 @@ def update_step_size(h_i, u_i, u_target):
 
 def curtis_reid(f, x, h_range=None, target_ratio=100, 
                 machine_epsilon=np.finfo(float).eps, max_iters=100,
-                max_function_calls=100, p_norm_order=np.inf, h_option="mean", verbose=False):
+                max_function_calls=100, p_norm_order=2, verbose=False):
     """Runs the Curtis-Reid algorithm to determine optimal step size for first derivative of a function
 
     User-defined function is used and evaluated at the evaluation point. The algorithm
@@ -57,23 +47,27 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     :param float machine_epsilon: (Optional) Floating-point decimal precision (Default: 2**(-53))
     :param int max_iters: (Optional) Number of maximum iterations to find optimal step size (Default: 100)
     :param int max_function_calls: (Optional) Maximum number of function calls for the algorithm (Default: 100).
-    :param int p_norm_order: Order of the error p-norm. Defaults to L-infinity norm (Default: np.inf)
-    :param string h_option: Used for multiple evaluation points. Can use the "min, "max", or "mean" option to determine initial step size (Default: "mean")
+    :param int p_norm_order: Order of the error p-norm. Defaults to L2 norm (Default: 2)
     :param boolean verbose: (Optional) Prints algorithm progression to console (Default: False)
 
     :returns: h_opt, first_order_FD_central_derivative
     """
-    
+
+    # Compute the number of perturbed variables
+    nvars = x.size
+
     # Compute a single initial step size
-    h0 = initial_step_size_CR(x, machine_epsilon, h_option)
+    h0 = initial_step_size_CR(x, machine_epsilon)
     if h_range == None:
-        h_range = h0*np.array([1e-3, 1e3])
+        h_range = np.array([1e-3*h0, 1e3*h0])
 
     # Initialize current error ratio and step size
     current_error_ratio = 0
     h_i = h0
+    h_i = np.atleast_1d(h_i)
     h_min = h_range[0]
     h_max = h_range[1]
+    h_opt = np.zeros(h_i.size)
     iters = 0
 
     # Wrap function with call counter
@@ -86,40 +80,63 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     while (iters < max_iters):
         
         # Compute the finite differences
-        forward_fd = forward_fd_diff(f, x, h_i)
-        central_fd = central_fd_diff(f, x, h_i)
+        forward_fd = jacobian(f, x, h_i, method="forward")
+        central_fd = jacobian(f, x, h_i, method="central")
 
-        # Compute the truncation error
-        epsilon_t = truncation_error_estimate(forward_fd, central_fd)
+        # Compute the truncation error norm
+        epsilon_t = np.linalg.norm(truncation_error_estimate(forward_fd, central_fd), ord=p_norm_order, axis=1)
 
-        # Compute the roundoff error
-        epsilon_r = rounding_error_estimate(f, x, machine_epsilon, h_i)
+        # Compute the roundoff error norm
+        epsilon_r = np.linalg.norm(rounding_error_estimate(f, x, machine_epsilon, h_i), ord=p_norm_order, axis=1)
 
-        # Update current ratio
-        current_error_ratio = np.linalg.norm(error_ratio(epsilon_t, epsilon_r), ord=p_norm_order)
+        # Update the current global error ratio
+        current_error_ratio = error_ratio(epsilon_t, epsilon_r) # Returns a 1xm array where m is nvars
 
         # Print the algorithm progression
         if verbose:
-            print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Error ratio norm: {current_error_ratio:^3,.3e} | Step size: {h_i} ')
+            print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Global error ratio: {current_error_ratio} | Step size: {h_i} ')
         
-        # Condition
-        if (lower_tol < current_error_ratio < upper_tol):
-            break
-        else:
-            # Update the step size
-            h_i_plus_1 = update_step_size(h_i, current_error_ratio, target_ratio)
+        # Store the step size if it is within the bounds
+        for idx, err_ratio in enumerate(current_error_ratio):
+            if (lower_tol < err_ratio < upper_tol):
+                h_opt[idx] = h_i[idx]
+        
+        # Check if all the error ratios are within bounds and if optimal step sizes are nonzero and exit
+        if np.all(current_error_ratio > lower_tol) and np.all(current_error_ratio < upper_tol) and np.all(h_opt != 0):
+            break 
 
-            if h_i_plus_1 == h_i:
-                break
-            else:
-                if h_i_plus_1 >= h_max:
-                    h_i_plus_1 = h_max
-                    break
-                elif h_i_plus_1 <= h_min:
-                    h_i_plus_1 = h_min
-                    break
+        # Check if all the step sizes didn't change and break
+        elif np.allclose(h_opt, h_i):
+            break
+
+        else:
+            # Find indices where h_opt == 0
+            zero_indices = np.where(h_opt == 0)[0]
+
+            # Update step sizes where h_opt == 0
+            h_i_plus_1 = h_opt
+            for idx in zero_indices:
+
+                # Update the step sizes where h_opt is nonzero
+                h_i_plus_1[idx] = update_step_size(h_i[idx], current_error_ratio[idx], target_ratio)
+
+            # If the step sizes are the same as the last tested step size, then break
+            for idx, h in enumerate(h_i_plus_1):
+                
+                if h == h_i[idx]:
+
+                    # Store the step size
+                    h_opt[idx] = h
+
                 else:
-                    pass
+                    
+                    # If the step size is beyond the specified limits, save the step sizes and break
+                    if h >= h_max[idx]:
+                        h_opt[idx] = h_max[idx]
+
+                    elif h <= h_min[idx]:
+                        h_opt[idx] = h_min[idx]
+
                     
             # Update before looping        
             h_i = h_i_plus_1
@@ -132,8 +149,6 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
 
             if verbose == True:
                 print(f'Maximum number of function calls surpassed. Exiting with last tested step size: {h_i}')
-            
-            # Exit algorithm
             break
 
     return h_i, central_fd
