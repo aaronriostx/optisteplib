@@ -8,7 +8,7 @@ import pandas as pd
 from ._finite_differences import *
 from ._utils import call_counter
 
-def initial_hs(f, x, error_bound, h_option):
+def initial_hs(f, x, error_bound):
     """Computes the initial step size for the 2nd order FD derivative (phi).
 
     This function takes in the user-defined single variable function,
@@ -18,7 +18,6 @@ def initial_hs(f, x, error_bound, h_option):
     :param callable f: The user-defined single variable function (i.e f(x))
     :param float x: The evaluation point for the 2nd order FD derivative operation
     :param float error_bound: User-defined error bound, typically prescribed as the machine precision.
-    :param string h_option: Used for multiple evaluation points. Can use the "min, "max", or "mean" option to determine initial step size (Default: "mean")
 
 
     :returns: Initial step size value for the 2nd order FD derivative (phi)
@@ -30,17 +29,7 @@ def initial_hs(f, x, error_bound, h_option):
     # Compute hs using double precision evaluation
     hs = 2*(1 + np.abs(x))*np.sqrt(error_bound/(1+np.abs(y)))
 
-    # Get a single step size based off of h_option
-    if h_option == "min":
-        hs = np.min(hs)
-    elif h_option == "max":
-        hs = np.max(hs)
-    elif h_option == "mean":
-        hs = np.mean(hs)
-    else:
-        raise Exception("Please choose a valid h_option ('min', 'max', 'mean')") 
-
-    return np.array([hs])
+    return hs
 
 def conditional_error(error_bound, hs, phi, p_norm_order):
     """Computes the conditional error from user-defined error bound, current step size and
@@ -62,13 +51,12 @@ def conditional_error(error_bound, hs, phi, p_norm_order):
 
     return error_norm
 
-def optimal_step_size(error_bound, phi, h_option):
+def optimal_step_size(error_bound, phi):
     """Computes the optimal step size for the forward finite difference (FFD) approximation
     of the first derivative.
 
     :param float error_bound: User-defined error bound, typically prescribed as the machine precision.
     :param float phi: The 2nd-order central difference approximation (phi)
-    :param string h_option: Used for multiple evaluation points. Can use the "min, "max", or "mean" option to determine initial step size (Default: "mean")
 
     :returns: Float value for the optimized step size for the FFD approximation
     """
@@ -76,16 +64,7 @@ def optimal_step_size(error_bound, phi, h_option):
     # Compute optimal step size from partial 2nd-order derivative vector, phi
     h_opt = 2*np.sqrt(error_bound/np.abs(phi))
 
-    # Get a single step size based off of h_option
-    if h_option == "min":
-        h_opt = np.min(h_opt)
-    elif h_option == "max":
-        h_opt = np.max(h_opt)
-    elif h_option == "mean":
-        h_opt = np.mean(h_opt)
-    else:
-        raise Exception("Please choose a valid h_option ('min', 'max', 'mean')") 
-    return np.array([h_opt])
+    return h_opt
 
 def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10, 
                 error_bound=sys.float_info.epsilon, max_iters=100,
@@ -117,7 +96,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
     f = call_counter(f)
 
     # Compute initial step size
-    hs_initial = initial_hs(f, x, error_bound, h_option)
+    hs_initial = initial_hs(f, x, error_bound)
 
     # Compute initial phi
     phi = hessian(f, x, hs_initial, method="central")
@@ -126,7 +105,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
     cond_error_current = conditional_error(error_bound, hs_initial, phi, p_norm_order)
 
     # Compute initial step size based off initial parameters
-    h_optimal_initial = optimal_step_size(error_bound, phi, h_option)
+    h_optimal_initial = optimal_step_size(error_bound, phi)
 
     # Setup optimization loop
     while cond_error_current < lower_c_bound or cond_error_current > upper_c_bound:
@@ -144,7 +123,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
         cond_error_current = conditional_error(error_bound, hs, phi, p_norm_order)
 
         # Compute optimal step size based off current evaluations
-        h_i = optimal_step_size(error_bound, phi, h_option)
+        h_i = optimal_step_size(error_bound, phi)
 
         # Print information to console
         if verbose == True:
