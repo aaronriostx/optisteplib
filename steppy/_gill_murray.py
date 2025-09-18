@@ -89,7 +89,7 @@ def optimal_step_size(error_bound, phi, h_option):
 
 def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10, 
                 error_bound=sys.float_info.epsilon, max_iters=100,
-                max_function_calls=100, p_norm_order=2, h_option="mean", verbose=False):
+                max_function_calls=100, p_norm_order=2, verbose=False):
     
     """Runs the Gill-Murray algorithm to determine optimal step size for first derivative of a function
 
@@ -105,7 +105,6 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
     :param int max_iters: Maximum iterations of the optimization loop (Default: 100)
     :param int max_function_calls: (Optional) Maximum number of function calls for the algorithm (Default: 100).
     :param int p_norm_order: Order of the error p-norm. Defaults to L2 norm (Default: 2)
-    :param string h_option: Used for multiple evaluation points. Can use the "min, "max", or "mean" option to determine initial step size (Default: "mean")
     :param boolean verbose: (Optional) Prints algorithm progression to console (Default: False)
 
     :returns: h_opt, first_order_FD_forward_derivative
