@@ -28,8 +28,15 @@ def initial_hs(f, x, error_bound):
 
     # Compute hs using double precision evaluation
     hs = 2*(1 + np.abs(x))*np.sqrt(error_bound/(1+np.abs(y)))
+    hs = np.atleast_2d(hs)
 
-    return hs
+    # Compute mean along rows
+    hs_mean = np.mean(hs, axis=1)
+
+    # Make sure that it has at least 1 dim 
+    print(f'hs_mean: {hs_mean}')
+
+    return hs_mean
 
 def conditional_error(error_bound, hs, phi, p_norm_order):
     """Computes the conditional error from user-defined error bound, current step size and
@@ -42,12 +49,27 @@ def conditional_error(error_bound, hs, phi, p_norm_order):
 
     :returns: Float value for the conditional error to be optimized.
     """
+    # Compute the denominator
+    denominator = (hs**2*np.abs(phi))
 
-    # Compute conditional error array
-    conditional_error = (4*error_bound)/(hs**2*np.abs(phi))
+    # Compute conditional error array and replace np.inf with 0
+    conditional_error = (4*error_bound)/denominator
+    conditional_error[conditional_error == np.inf] = 0
+
+    # Make sure there is at least 1 dimension
+    if conditional_error.ndim == 2:   # shape (3,3)
+        conditional_error = conditional_error[None, :, :]
+
+    # Get only the main components from the hessian
+    nvars = hs.size
+    nresponses = conditional_error.size
+
+    conditional_error_main_derivs = np.zeros((nvars, nresponses))
+    for i in range(nvars):
+        conditional_error_main_derivs[i] = conditional_error[:, i, i]
 
     # Compute the error p-norm
-    error_norm = np.linalg.norm(conditional_error.flatten(), ord=p_norm_order)
+    error_norm = np.linalg.norm(conditional_error_main_derivs, ord=p_norm_order, axis=1)
 
     return error_norm
 
@@ -61,8 +83,27 @@ def optimal_step_size(error_bound, phi):
     :returns: Float value for the optimized step size for the FFD approximation
     """
 
+    # Make sure there is at least 1 dimension
+    if phi.ndim == 2:
+        phi = phi[None, :, :]
+
+    # Extract only main derivative values
+    nvars = phi.shape[0]
+    nresponses = phi.shape[1]
+
+    phi_main_only = np.zeros((nresponses, nvars))
+
+    for i in range(nresponses):
+        phi_main_only[i] = phi[:, i, i]
+
     # Compute optimal step size from partial 2nd-order derivative vector, phi
-    h_opt = 2*np.sqrt(error_bound/np.abs(phi))
+    h_opt = 2*np.sqrt(error_bound/np.abs(phi_main_only))
+
+    # Replace infs with 0s
+    h_opt[h_opt == np.inf] = 0
+
+    # Take the max of each array
+    h_opt = np.max(h_opt, axis=1)
 
     return h_opt
 
@@ -88,6 +129,8 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
 
     :returns: h_opt, first_order_FD_forward_derivative
     """
+    # Compute the number of perturbed variables
+    nvars = x.size
 
     # Initialize state variables
     iters = 0
@@ -96,30 +139,39 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
     f = call_counter(f)
 
     # Compute initial step size
-    hs_initial = initial_hs(f, x, error_bound)
+    hs = initial_hs(f, x, error_bound)
 
     # Compute initial phi
-    phi = hessian(f, x, hs_initial, method="central")
+    phi = hessian(f, x, hs, method="central")
 
     # Compute initial conditional error
-    cond_error_current = conditional_error(error_bound, hs_initial, phi, p_norm_order)
-
-    # Compute initial step size based off initial parameters
-    h_optimal_initial = optimal_step_size(error_bound, phi)
+    cond_error_current = conditional_error(error_bound, hs, phi, p_norm_order)
 
     # Setup optimization loop
-    while cond_error_current < lower_c_bound or cond_error_current > upper_c_bound:
+    while (iters < max_iters):
 
-        # Update hs and phi if conditional error is out of bounds
-        if cond_error_current > upper_c_bound:
-            hs = hs_initial*10
-            phi = hessian(f, x, hs, method="central")
+        # Check if all conditional errors are within bounds
+        if np.all(cond_error_current <= upper_c_bound) and np.all(cond_error_current >= lower_c_bound):
 
-        elif cond_error_current < lower_c_bound:
-            hs = hs_initial/10
-            phi = hessian(f, x, hs, method="central")
+            # Compute the optimal step size and exit
+            h_i = optimal_step_size(error_bound, phi)
+            break
+    
+        # Check each component of the conditional error array
+        for idx, cond_error in enumerate(cond_error_current):
 
-        # Compute conditional error with updated values
+            # Update the step size if cond error is below lower bound
+            if (cond_error < lower_c_bound):
+                hs[idx] = hs[idx]/10
+            
+            # Update the step size if cond error is above upper bound
+            elif (cond_error > upper_c_bound):
+                hs[idx] = hs[idx]*10
+        
+        # Compute phi with updated step sizes
+        phi = hessian(f, x, hs, method="central")
+
+        # Compute conditional error
         cond_error_current = conditional_error(error_bound, hs, phi, p_norm_order)
 
         # Compute optimal step size based off current evaluations
@@ -146,9 +198,9 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
             break
 
         # Safety check: If cond. error is inf and h is inf, resort to the rule-of-thumb estimate
-        elif (cond_error_current == np.inf) and (h_i == np.inf):
+        elif np.all(cond_error_current == np.inf) and np.all(h_i == np.inf):
             print('Condition error is infinite due to Phi=0. Resorting to rule-of-thumb estimate')
-            h_i = np.array([np.sqrt(error_bound)])
+            h_i = np.sqrt(error_bound)*np.ones(nvars)
             break
     
     # Compute the derivative with optimal step size
