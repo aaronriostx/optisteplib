@@ -26,15 +26,13 @@ def initial_hs(f, x, error_bound):
     # Evaluate function at evaluation point
     y = f(x)
 
+
     # Compute hs using double precision evaluation
-    hs = 2*(1 + np.abs(x))*np.sqrt(error_bound/(1+np.abs(y)))
+    hs = 2*(1 + np.abs(x))*np.sqrt(error_bound/(1+np.abs(np.mean(y))))
     hs = np.atleast_2d(hs)
 
     # Compute mean along rows
-    hs_mean = np.mean(hs, axis=1)
-
-    # Make sure that it has at least 1 dim 
-    print(f'hs_mean: {hs_mean}')
+    hs_mean = np.mean(hs, axis=0)
 
     return hs_mean
 
@@ -62,7 +60,7 @@ def conditional_error(error_bound, hs, phi, p_norm_order):
 
     # Get only the main components from the hessian
     nvars = hs.size
-    nresponses = conditional_error.size
+    nresponses = conditional_error.shape[0]
 
     conditional_error_main_derivs = np.zeros((nvars, nresponses))
     for i in range(nvars):
