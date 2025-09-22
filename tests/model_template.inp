@@ -1,0 +1,5 @@
+*MATERIAL, NAME=STEEL
+*ELASTIC
+@E@, @nu@
+*CLOAD
+NSET=LOAD, 3, @load@

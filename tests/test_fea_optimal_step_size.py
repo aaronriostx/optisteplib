@@ -1,0 +1,39 @@
+import subprocess
+
+import numpy as np
+import steppy as sp
+
+# Wrap model workflow in python function
+def test_model(PARAMS, parameter_labels, model_template_file="model_template.inp", model_output_file="model_run.inp"):
+
+    # Substitute parameters
+    sp.substitute_params(model_template_file, model_output_file, labels, PARAMS)
+
+    # Run abaqus simulation
+    subprocess.run(["abaqus", "inp=model_run", "job=my_model_run", "interactive"])
+
+    return 0
+
+
+# Number of simulations
+nsims = 5
+
+# Define paths
+model_template_file = "model_template.inp"
+model_output_file = "model_output.inp"
+
+# Define parameter labels and values
+labels = ["E", "nu", "load"]
+PARAMS_nominal= np.array([210000, 0.3, 1000])
+
+# Define step size array
+step_sizes = np.array([1e-1, 1e-2, 1e-3, 1e-4, 1e-5])
+
+# Lopp through simulations
+for sim in range(nsims):
+
+    # Update parameter array
+    PARAMS = PARAMS_nominal + PARAMS_nominal*step_sizes[sim]
+
+    # Call the model
+    test_model(PARAMS, labels)
