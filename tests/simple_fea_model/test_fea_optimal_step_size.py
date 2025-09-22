@@ -6,7 +6,11 @@ import steppy as sp
 
 def extract_results(h5_file):
     # Read h5 file
+    h5_file = h5.File('my_model_run_sim_1.h5', 'r')
+    
+    # Extract S22
     return
+
 # Wrap model workflow in python function
 def test_model(PARAMS, parameter_labels, model_template_file="model_template.inp", model_output_file="model_run.inp"):
     
