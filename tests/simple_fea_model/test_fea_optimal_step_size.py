@@ -10,7 +10,7 @@ def test_model(PARAMS, parameter_labels, model_template_file="model_template.inp
     sp.substitute_params(model_template_file, model_output_file, labels, PARAMS)
 
     # Run abaqus simulation
-    subprocess.run(["abaqus", "inp=model_run", "job=my_model_run", "interactive"])
+    subprocess.run(["abaqus", "inp=model_run", "job=my_model_run"])
 
     return 0
 
