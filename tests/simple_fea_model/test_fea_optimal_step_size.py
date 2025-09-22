@@ -1,8 +1,12 @@
 import subprocess
 
+import h5py as h5
 import numpy as np
 import steppy as sp
 
+def extract_results(h5_file):
+    # Read h5 file
+    return
 # Wrap model workflow in python function
 def test_model(PARAMS, parameter_labels, model_template_file="model_template.inp", model_output_file="model_run.inp"):
     

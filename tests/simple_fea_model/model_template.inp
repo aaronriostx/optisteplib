@@ -50,4 +50,7 @@ BLOCK-1.RIGHT-NODES, 3, 3
 1., 1., 1e-05, 1.
 *Cload
 BLOCK-1.TOP-NODES, 2, -@P@
+** FIELD OUTPUT: F-Output-1
+** 
+*Output, field, variable=S
 *End Step
