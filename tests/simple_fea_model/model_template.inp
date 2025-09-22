@@ -49,17 +49,17 @@ BLOCK-1.RIGHT-NODES, 3, 3
 **
 *Step, name=Compression, nlgeom=YES
 *Static
-1., 1., 1e-05, 1.
+1., 1., 1e-05, 1e-02
 *Cload
 BLOCK-1.TOP-NODES, 2, -@P@
 *OUTPUT, HISTORY, FREQUENCY=1
 *element OUTPUT, elset=BLOCK-1.EALL, directions=YES
 E, S
-*node OUTPUT, nset=BLOCK-1.NODES
+*node OUTPUT, nset=BLOCK-1.ALL-NODES
 U
 *OUTPUT, FIELD, FREQUENCY=1
 *element OUTPUT, elset=BLOCK-1.EALL, directions=YES
 E, S
-*node OUTPUT, nset=BLOCK-1.NODES
+*node OUTPUT, nset=BLOCK-1.ALL-NODES
 U
 *End Step
