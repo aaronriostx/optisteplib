@@ -15,6 +15,8 @@ Compression test with parameters
 8, @L@, @W@, @H@
 *Element, type=C3D8R
 1, 1,2,4,3,5,6,8,7
+*Elset, elset=EALL
+1
 *End Part
 **
 *Assembly, name=Assembly
