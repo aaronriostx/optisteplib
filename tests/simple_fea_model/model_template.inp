@@ -41,6 +41,10 @@ Compression test with parameters
 *Boundary
 BLOCK-1.BOTTOM-NODES, 2, 2
 *Boundary
+BLOCK-1.TOP-NODES, 1, 1
+*Boundary
+BLOCK-1.TOP-NODES, 3, 3
+*Boundary
 BLOCK-1.LEFT-NODES, 1, 1
 *Boundary
 BLOCK-1.RIGHT-NODES, 3, 3
