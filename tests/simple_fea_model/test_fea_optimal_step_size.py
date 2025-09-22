@@ -3,8 +3,6 @@ import subprocess
 import numpy as np
 import steppy as sp
 
-from waves.scons_extensions import abaqus_extract
-
 # Wrap model workflow in python function
 def test_model(PARAMS, parameter_labels, model_template_file="model_template.inp", model_output_file="model_run.inp"):
     
@@ -20,7 +18,7 @@ def test_model(PARAMS, parameter_labels, model_template_file="model_template.inp
     print("Running abaqus simulation...")
     subprocess.run(["abaqus", "inp=model_run", f"job={job_name}"])
 
-    # ODB extract
+    # ODB extract from WAVES
     subprocess.run(["odb_extract", f"{job_name}.odb"])
 
     return 0
