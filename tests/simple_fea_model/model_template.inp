@@ -39,15 +39,15 @@ Compression test with parameters
 @E@, @nu@
 **
 *Boundary
-BOTTOM-NODES, 2, 2
+Assembly.BOTTOM-NODES, 2, 2
 *Boundary
-LEFT-NODES, 1, 1
+Assembly.LEFT-NODES, 1, 1
 *Boundary
-RIGHT-NODES, 3, 3
+Assembly.RIGHT-NODES, 3, 3
 **
 *Step, name=Compression, nlgeom=YES
 *Static
 1., 1., 1e-05, 1.
 *Cload
-TOP-NODES, 3, -@P@
+Assembly.TOP-NODES, 3, -@P@
 *End Step
