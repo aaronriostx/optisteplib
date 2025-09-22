@@ -7,6 +7,8 @@ import steppy as sp
 def test_model(PARAMS, parameter_labels, model_template_file="model_template.inp", model_output_file="model_run.inp"):
 
     # Substitute parameters
+    print("Updating parameters...")
+    print(f"PARAMS: {PARAMS}")
     sp.substitute_params(model_template_file, model_output_file, labels, PARAMS)
 
     # Run abaqus simulation
