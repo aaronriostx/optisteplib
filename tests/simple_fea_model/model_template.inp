@@ -55,7 +55,7 @@ BLOCK-1.TOP-NODES, 2, -@P@
 **
 *Restart, write, frequency=0
 **
-*Output, field, variable=PRESELECT
+*Output, field, variable=S22
 **
 *Output, history, variable=PRESELECT
 **
