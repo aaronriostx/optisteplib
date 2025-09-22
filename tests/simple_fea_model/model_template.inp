@@ -52,11 +52,15 @@ BLOCK-1.RIGHT-NODES, 3, 3
 .005, 1.00, 0.000001, 0.5
 *Cload
 BLOCK-1.TOP-NODES, 2, -@P@
+**
+*Restart, write, frequency=0
+**
 *OUTPUT, HISTORY, frequency=5
 *element OUTPUT, elset=BLOCK-1.EALL, directions=YES
 E, S
 *node OUTPUT, nset=BLOCK-1.ALL-NODES
 U
+**
 *OUTPUT, FIELD, frequency=3
 *element OUTPUT, elset=BLOCK-1.EALL, directions=YES
 E, S
