@@ -49,5 +49,5 @@ BLOCK-1.RIGHT-NODES, 3, 3
 *Static
 1., 1., 1e-05, 1.
 *Cload
-BLOCK-1.TOP-NODES, 3, -@P@
+BLOCK-1.TOP-NODES, 2, -@P@
 *End Step
