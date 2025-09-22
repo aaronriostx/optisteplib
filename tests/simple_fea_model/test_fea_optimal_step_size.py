@@ -11,7 +11,7 @@ def test_model(PARAMS, parameter_labels, model_template_file="model_template.inp
 
     # Run abaqus simulation
     print("Running abaqus simulation...")
-    subprocess.run(["abaqus", "inp=model_run", "job=my_model_run"])
+    subprocess.run(["abaqus", "inp=model_run", f"job=my_model_run_sim_{sim}"])
 
     return 0
 
