@@ -21,7 +21,7 @@ def test_model(PARAMS, parameter_labels, model_template_file="model_template.inp
     subprocess.run(["abaqus", "inp=model_run", f"job={job_name}"])
 
     # ODB extract
-    abaqus_extract(f"{job_name}.odb")
+    subprocess.run(["odb_extract", f"{job_name}.odb"])
 
     return 0
 
