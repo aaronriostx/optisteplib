@@ -33,3 +33,4 @@ dependencies:
   - sympy
   - waves
   - xarray
+  - yaml
