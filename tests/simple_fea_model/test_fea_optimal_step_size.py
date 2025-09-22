@@ -9,7 +9,7 @@ def test_model(PARAMS, parameter_labels, model_template_file="model_template.inp
     # Substitute parameters
     print("Updating parameters...")
     print(f"PARAMS: {PARAMS}")
-    sp.substitute_params(model_template_file, model_output_file, labels, PARAMS)
+    sp.substitute_params(model_template_file, model_output_file, parameter_labels, PARAMS)
 
     # Run abaqus simulation
     print("Running abaqus simulation...")
