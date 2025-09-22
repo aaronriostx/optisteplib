@@ -55,8 +55,10 @@ BLOCK-1.TOP-NODES, 2, -@P@
 **
 *Restart, write, frequency=0
 **
-*Output, field, variable=S22
-**
-*Output, history, variable=PRESELECT
+*Output, field, frequency=10
+*element OUTPUT, elset=BLOCK-1.EALL, directions=YES
+E, S
+*node OUTPUT, nset=BLOCK-1.ALL-NODES
+U
 **
 *End Step
