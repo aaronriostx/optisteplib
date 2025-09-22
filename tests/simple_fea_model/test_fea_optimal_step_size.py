@@ -4,13 +4,6 @@ import h5py as h5
 import numpy as np
 import steppy as sp
 
-def extract_results(h5_file):
-    # Read h5 file
-    h5_file = h5.File('my_model_run_sim_1.h5', 'r')
-    
-    # Extract S22
-    return
-
 # Wrap model workflow in python function
 def test_model(PARAMS, parameter_labels, model_template_file="model_template.inp", model_output_file="model_run.inp"):
     
@@ -24,12 +17,21 @@ def test_model(PARAMS, parameter_labels, model_template_file="model_template.inp
 
     # Run abaqus simulation
     print("Running abaqus simulation...")
-    subprocess.run(["abaqus", "inp=model_run", f"job={job_name}"])
+    subprocess.run(["abaqus", "inp=model_run", f"job={job_name}", "interactive"])
 
-    # ODB extract from WAVES
-    subprocess.run(["odb_extract", f"{job_name}.odb"])
+    # Post-process results from ODB
+    print("Running abaqus post-process...")
+    abaqus_python_script = "extract_field_outputs.py"
+    subprocess.run([f"abaqus cae -noGui {abaqus_python_script} -- --odb_file '{job_name}.odb' --QOI_index 1 --step_name 'Compression' --output_file '{job_name}.npz' "], shell=True)
 
-    return 0
+    # Load the NPZ
+    npz_data = np.load(f"{job_name}.npz")
+
+    # Return the data
+    output_data = npz_data['QOI_data']
+    print(output_data)
+
+    return output_data
 
 
 # Number of simulations
