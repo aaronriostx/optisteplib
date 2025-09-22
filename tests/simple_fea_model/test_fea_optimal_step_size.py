@@ -27,7 +27,7 @@ model_output_file = "model_output.inp"
 
 # Define parameter labels and values
 labels = ["L", "W", "H", "E", "nu", "P"]
-PARAMS_nominal= np.array([10, 10, 20, 210000, 0.3, 1000])
+PARAMS_nominal= np.array([10, 10, 10, 210000, 0.3, 1000])
 
 # Define step size array
 step_sizes = np.array([1e-1, 1e-2, 1e-3, 1e-4, 1e-5])
