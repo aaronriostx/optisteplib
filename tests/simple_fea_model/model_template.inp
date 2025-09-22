@@ -29,11 +29,11 @@ Compression test with parameters
 @E@, @nu@
 **
 *Boundary
-BLOCK-1.1, 1, 3   ** fix bottom node in x,y,z
+BLOCK-1.1, 1, 3
 **
 *Step, name=Compression, nlgeom=YES
 *Static
 1., 1., 1e-05, 1.
 *Cload
-BLOCK-1.5, 3, -@P@   ** compress top node in z-direction
+BLOCK-1.5, 3, -@P@
 *End Step
