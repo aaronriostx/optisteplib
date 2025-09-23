@@ -34,7 +34,7 @@ def test_model(PARAMS, parameter_labels=None, model_template_file="model_templat
 
     # Run abaqus simulation
     print("Running abaqus simulation...")
-    subprocess.run(["abaqus", "inp=model_run", f"job={job_name}", "interactive"])
+    subprocess.run(["abaqus", "inp=model_run", f"job={job_name}", "double=both", "interactive"])
 
     # Post-process results from ODB
     print("Running abaqus post-process...")
@@ -64,6 +64,6 @@ param_labels = ["L", "W", "H", "E", "nu", "P"]
 PARAMS_nominal= np.array([10, 10, 10, 210000, 0.3, -1000])
 
 # Call optimal step size method
-h_opt, deriv = sp.gill_murray(test_model, PARAMS_nominal, verbose=True, max_function_calls=100, error_bound=1e-5, parameter_labels=param_labels)
+h_opt, deriv = sp.curtis_reid(test_model, PARAMS_nominal, verbose=True, max_function_calls=100, machine_epsilon=1e-5, parameter_labels=param_labels)
 print(f"h_opt: {h_opt}")
 print(f"derivatives: {deriv}")
