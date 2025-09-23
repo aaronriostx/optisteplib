@@ -64,4 +64,6 @@ param_labels = ["L", "W", "H", "E", "nu", "P"]
 PARAMS_nominal= np.array([10, 10, 10, 210000, 0.3, 1000])
 
 # Call optimal step size method
-h_opt, deriv = sp.curtis_reid(test_model, PARAMS_nominal, verbose=True, max_function_calls=50, parameter_labels=param_labels)
+h_opt, deriv = sp.auto_dx(test_model, PARAMS_nominal, verbose=True, max_function_calls=100, desired_TE_error=1e-5, method="forward", eps=1e-1, parameter_labels=param_labels)
+print(f"h_opt: {h_opt}")
+print(f"derivatives: {deriv}")
