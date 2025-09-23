@@ -8,7 +8,7 @@ import pandas as pd
 from ._finite_differences import *
 from ._utils import call_counter
 
-def initial_hs(f, x, error_bound):
+def initial_hs(f, x, error_bound, *args, **kwargs):
     """Computes the initial step size for the 2nd order FD derivative (phi).
 
     This function takes in the user-defined single variable function,
@@ -24,7 +24,7 @@ def initial_hs(f, x, error_bound):
     """
 
     # Evaluate function at evaluation point
-    y = f(x)
+    y = f(x, *args, **kwargs)
 
 
     # Compute hs using double precision evaluation
@@ -107,7 +107,7 @@ def optimal_step_size(error_bound, phi):
 
 def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10, 
                 error_bound=sys.float_info.epsilon, max_iters=100,
-                max_function_calls=100, p_norm_order=2, verbose=False):
+                max_function_calls=100, p_norm_order=2, verbose=False, *args, **kwargs):
     
     """Runs the Gill-Murray algorithm to determine optimal step size for first derivative of a function
 
@@ -137,10 +137,10 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
     f = call_counter(f)
 
     # Compute initial step size
-    hs = initial_hs(f, x, error_bound)
+    hs = initial_hs(f, x, error_bound, *args, **kwargs)
 
     # Compute initial phi
-    phi = hessian(f, x, hs, method="central")
+    phi = hessian(f, x, hs, method="central", *args, **kwargs)
 
     # Compute initial conditional error
     cond_error_current = conditional_error(error_bound, hs, phi, p_norm_order)
@@ -167,7 +167,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
                 hs[idx] = hs[idx]*10
         
         # Compute phi with updated step sizes
-        phi = hessian(f, x, hs, method="central")
+        phi = hessian(f, x, hs, method="central", *args, **kwargs)
 
         # Compute conditional error
         cond_error_current = conditional_error(error_bound, hs, phi, p_norm_order)
@@ -202,7 +202,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
             break
     
     # Compute the derivative with optimal step size
-    deriv_opt = jacobian(f, x, h_i, method="forward")
+    deriv_opt = jacobian(f, x, h_i, method="forward", *args, **kwargs)
 
     # Return optimal step size
     return h_i, deriv_opt

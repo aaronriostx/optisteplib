@@ -148,7 +148,7 @@ def central_difference_2nd_order(func, x, hs):
 
     return phi
 
-def jacobian(func, x, h, method="central"):
+def jacobian(func, x, h, method="central", *args, **kwargs):
     """
     Compute Jacobian of f: R^m -> R^n using finite differences.
 
@@ -171,7 +171,7 @@ def jacobian(func, x, h, method="central"):
     x = np.asarray(x, dtype=float)
     h = np.asarray(h, dtype=float)
 
-    f0 = func(x)
+    f0 = func(x, *args, **kwargs)
     n = f0.size   # number of outputs
     m = x.size    # number of inputs
     J = np.zeros((m, n))
@@ -180,26 +180,26 @@ def jacobian(func, x, h, method="central"):
         if method == "forward":
             x_step = x.copy()
             x_step[i] += h[i]
-            J[i, :] = (func(x_step) - f0) / h[i]
+            J[i, :] = (func(x_step, *args, **kwargs) - f0) / h[i]
 
         elif method == "backward":
             x_step = x.copy()
             x_step[i] -= h[i]
-            J[i, :] = (f0 - func(x_step)) / h[i]
+            J[i, :] = (f0 - func(x_step, *args, **kwargs)) / h[i]
 
         elif method == "central":
             x_forward = x.copy()
             x_backward = x.copy()
             x_forward[i] += h[i]
             x_backward[i] -= h[i]
-            J[i, :] = (func(x_forward) - func(x_backward)) / (2*h[i])
+            J[i, :] = (func(x_forward, *args, **kwargs) - func(x_backward, *args, **kwargs)) / (2*h[i])
 
         else:
             raise ValueError("method must be 'forward', 'backward', or 'central'")
 
     return J
 
-def hessian(f, x, h, method="central"):
+def hessian(f, x, h, method="central", *args, **kwargs):
     """
     Compute Hessian(s) of a function f: R^m -> R^n.
     
@@ -222,7 +222,7 @@ def hessian(f, x, h, method="central"):
     """
     x = np.asarray(x, dtype=float)
     h = np.asarray(h, dtype=float)
-    f0 = np.atleast_1d(f(x))  # ensure vector output
+    f0 = np.atleast_1d(f(x, *args, **kwargs))  # ensure vector output
     n = f0.size
     m = len(x)
 
@@ -238,15 +238,15 @@ def hessian(f, x, h, method="central"):
         if method == "forward":
             x1 = x.copy(); x1[i] += h[i]
             x2 = x.copy(); x2[i] += 2*h[i]
-            diff = (np.atleast_1d(f(x2)) - 2*np.atleast_1d(f(x1)) + f0) / (h[i]**2)
+            diff = (np.atleast_1d(f(x2, *args, **kwargs)) - 2*np.atleast_1d(f(x1, *args, **kwargs)) + f0) / (h[i]**2)
         elif method == "backward":
             x1 = x.copy(); x1[i] -= h[i]
             x2 = x.copy(); x2[i] -= 2*h[i]
-            diff = (f0 - 2*np.atleast_1d(f(x1)) + np.atleast_1d(f(x2))) / (h[i]**2)
+            diff = (f0 - 2*np.atleast_1d(f(x1, *args, **kwargs)) + np.atleast_1d(f(x2, *args, **kwargs))) / (h[i]**2)
         elif method == "central":
             x1 = x.copy(); x1[i] += h[i]
             x2 = x.copy(); x2[i] -= h[i]
-            diff = (np.atleast_1d(f(x1)) - 2*f0 + np.atleast_1d(f(x2))) / (h[i]**2)
+            diff = (np.atleast_1d(f(x1, *args, **kwargs)) - 2*f0 + np.atleast_1d(f(x2, *args, **kwargs))) / (h[i]**2)
         else:
             raise ValueError("method must be 'forward', 'backward', or 'central'")
         
@@ -268,14 +268,14 @@ def hessian(f, x, h, method="central"):
                 x_pp = x.copy(); x_pp[i] += h[i]; x_pp[j] += h[j]
                 x_pi = x.copy(); x_pi[i] += h[i]
                 x_pj = x.copy(); x_pj[j] += h[j]
-                diff = (np.atleast_1d(f(x_pp)) - np.atleast_1d(f(x_pi))
-                        - np.atleast_1d(f(x_pj)) + f0) / (h[i]*h[j])
+                diff = (np.atleast_1d(f(x_pp, *args, **kwargs)) - np.atleast_1d(f(x_pi, *args, **kwargs))
+                        - np.atleast_1d(f(x_pj, *args, **kwargs)) + f0) / (h[i]*h[j])
             elif method == "backward":
                 x_mm = x.copy(); x_mm[i] -= h[i]; x_mm[j] -= h[j]
                 x_mi = x.copy(); x_mi[i] -= h[i]
                 x_mj = x.copy(); x_mj[j] -= h[j]
-                diff = (np.atleast_1d(f(x_mm)) - np.atleast_1d(f(x_mi))
-                        - np.atleast_1d(f(x_mj)) + f0) / (h[i]*h[j])
+                diff = (np.atleast_1d(f(x_mm, *args, **kwargs)) - np.atleast_1d(f(x_mi, *args, **kwargs))
+                        - np.atleast_1d(f(x_mj, *args, **kwargs)) + f0) / (h[i]*h[j])
 
             if n == 1:
                 H[i, j] = H[j, i] = diff

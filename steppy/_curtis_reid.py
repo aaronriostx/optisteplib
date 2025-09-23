@@ -32,7 +32,7 @@ def update_step_size(h_i, u_i, u_target):
 
 def curtis_reid(f, x, h_range=None, target_ratio=100, 
                 machine_epsilon=np.finfo(float).eps, max_iters=100,
-                max_function_calls=100, p_norm_order=2, verbose=False):
+                max_function_calls=100, p_norm_order=2, verbose=False, *args, **kwargs):
     """Runs the Curtis-Reid algorithm to determine optimal step size for first derivative of a function
 
     User-defined function is used and evaluated at the evaluation point. The algorithm
@@ -80,8 +80,8 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     while (iters < max_iters):
         
         # Compute the finite differences
-        forward_fd = jacobian(f, x, h_i, method="forward")
-        central_fd = jacobian(f, x, h_i, method="central")
+        forward_fd = jacobian(f, x, h_i, method="forward", *args, **kwargs)
+        central_fd = jacobian(f, x, h_i, method="central", *args, **kwargs)
 
         # Compute the truncation error norm
         epsilon_t = np.linalg.norm(truncation_error_estimate(forward_fd, central_fd), ord=p_norm_order, axis=1)

@@ -95,9 +95,9 @@ def correct_optimal_step_size(h, t, d):
     h_opt = correction_factor*h
     return h_opt
 
-def auto_dx(f, x, method='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
+def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
          TE_tol=0.01, max_iters=100, max_function_calls=100, desired_TE_error=None,
-         p_norm_order=2, verbose=False, h_limit=2**(-52), h_opt_correction=False):
+         p_norm_order=2, verbose=False, h_limit=2**(-52), h_opt_correction=False, *args, **kwargs):
     """
     Implements an iterative AutoDX-like algorithm to compute the optimize step size,
     and corresponding truncation error estimate for a given function 'f'.
@@ -107,8 +107,6 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
     :param string method: (Optional) Finite difference sampling method (Default: 'central')
     :param float, eps: (Optional) Small positive constant used to compute the initial step size (Default: 1e-3).
     :param float t: (Optional) Step size reduction ratio. Typically an inverse power of 2 (Default: 0.5).
-    :param tuple argvals: Arguments for function f (Default: ()).
-    :param dict kwargs: Keyword arguments for function f (Default: {}).
     :param float TE_tol: (Optional) Tolerance for truncation error slope (Default: 0.01).
     :param int max_iters: (Optional) Maximum number of iterations for the algorithm (Default: 100).
     :param int max_function_calls: (Optional) Maximum number of function calls for the algorithm (Default: 100).
@@ -160,8 +158,8 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
             break
 
         # Compute finite difference derivatives and update function calls
-        FD1 = jacobian(f, x, h0, method=method)
-        FD2 = jacobian(f, x, h1, method=method)
+        FD1 = jacobian(f, x, h0, method=method, *args, **kwargs)
+        FD2 = jacobian(f, x, h1, method=method, *args, **kwargs)
 
         # Compute the truncation error and condition error estimate. (TE=Cn*h**n)
         TE, Cn = t_error_estimate(FD1, FD2, h0, t, n)
@@ -208,7 +206,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
             print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
 
             # Recompute jacobian matrix with optimal step sizes
-            FD_final = jacobian(f, x, h_opt, method=method)
+            FD_final = jacobian(f, x, h_opt, method=method, *args, **kwargs)
 
             return h_opt, FD_final
 
