@@ -86,7 +86,7 @@ The parial derivatives with respect to each input parameter is derived and evalu
     \frac{\partial \sigma _{22}}{\partial \nu} = 0
 
 .. math::
-    \frac{\partial \sigma _{22}}{\partial P} = \frac{4}{LW} = 0.004
+    \frac{\partial \sigma _{22}}{\partial P} = \frac{4}{LW} = 0.04
 
 
 .. code-block::
