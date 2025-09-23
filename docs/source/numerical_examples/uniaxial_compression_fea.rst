@@ -62,26 +62,38 @@ After the python script runs to completion, the first-order partial derivative, 
 input parameter passed into the ``test_model`` function.
 
 The analytical first-order partial derivatives can be derived by considering the constitutive relation between the axial stress, :math:`\sigma_{22}`, and axial strain, :math:`\varepsilon_{22}`.
+A factor of 4 is multiplied the applied load, :math:`P` in this case since a concentrated load of :math:`P` is applied to 4 nodes, see ``nset=TOP-NODES`` in the ``model_template.inp`` file.
+The theoretical axial stress we expect is ``-40`` with the corresponding input parameters
 
 .. math::
-    \sigma_{22} = E\varepsilon_{22} = \frac{P}{LW}
+    \sigma_{22} = E\varepsilon_{22} = \frac{4P}{LW}
 
 The parial derivatives with respect to each input parameter is derived and evaluated using the nominal parameters shown in the ``PARAMS_nominal`` array.
 
 .. math::
-    \frac{\partial \sigma _{22}}{\partial L} = -\frac{P}{L^{2}W} = -(-1000)/((10)^{2}10) = 1
+    \frac{\partial \sigma _{22}}{\partial L} = -\frac{4P}{L^{2}W} = -(-4000)/((10)^{2}10) = 4
 
 .. math::
-    \frac{\partial \sigma _{22}}{\partial W} = -\frac{P}{LW^{2}} = -(-1000)/((10)^{2}10) = 1
+    \frac{\partial \sigma _{22}}{\partial W} = -\frac{4P}{LW^{2}} = -(-4000)/((10)^{2}10) = 4
 
 .. math::
     \frac{\partial \sigma _{22}}{\partial H} = 0
 
 .. math::
-    \frac{\partial \sigma _{22}}{\partial E} = E = 210000
+    \frac{\partial \sigma _{22}}{\partial E} = \varepsilon_{22} = \frac{-40}{210000} = -0.000190476190476
 
 .. math::
     \frac{\partial \sigma _{22}}{\partial \nu} = 0
 
 .. math::
-    \frac{\partial \sigma _{22}}{\partial P} = \frac{1}{LW} = 0.001
+    \frac{\partial \sigma _{22}}{\partial P} = \frac{4}{LW} = 0.004
+
+
+.. code-block::
+    
+    Iteration:  1  | Number of function calls: 42  | Global error ratio: [9.28508036e+01 9.28508036e+01 0.00000000e+00 1.11592645e+00 0.00000000e+00 1.06048494e+04]
+    | Step size: [ 2.15443469e-01  2.15443469e-01  2.15443469e+00  4.52431285e+04 6.46330407e-02 -2.15443469e+04]
+    
+    h_opt: [ 2.15443469e-01  2.15443469e-01  2.15443469e+00  4.52431285e+04 6.46330407e-02 -2.15443469e+04]
+
+    derivatives: [[ 4.00094992e+00] [ 4.00094992e+00] [ 0.00000000e+00] [-2.28073443e-08] [ 1.52273804e-02] [ 3.99912512e-02]]
