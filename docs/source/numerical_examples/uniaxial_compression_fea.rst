@@ -91,9 +91,12 @@ The parial derivatives with respect to each input parameter is derived and evalu
 
 .. code-block::
     
-    Iteration:  1  | Number of function calls: 42  | Global error ratio: [9.28508036e+01 9.28508036e+01 0.00000000e+00 1.11592645e+00 0.00000000e+00 1.06048494e+04]
-    | Step size: [ 2.15443469e-01  2.15443469e-01  2.15443469e+00  4.52431285e+04 6.46330407e-02 -2.15443469e+04]
-    
-    h_opt: [ 2.15443469e-01  2.15443469e-01  2.15443469e+00  4.52431285e+04 6.46330407e-02 -2.15443469e+04]
+    h_opt: [6.2500e-02 6.2500e-02 6.2500e-02 1.0240e+03 7.8125e-03 8.0000e+00]
+    derivatives: [[ 3.99923706e+00]
+    [ 3.99923706e+00]
+    [ 0.00000000e+00]
+    [-2.23517418e-08]
+    [ 1.51367188e-02]
+    [ 3.99909019e-02]]
 
-    derivatives: [[ 4.00094992e+00] [ 4.00094992e+00] [ 0.00000000e+00] [-2.28073443e-08] [ 1.52273804e-02] [ 3.99912512e-02]]
+Since the number of maximum function calls was surpassed, the algorithm exited without finding the true minimum error for each derivative. However, this gives us an intuition of how the derivatives get computed.
