@@ -5,8 +5,10 @@ import h5py as h5
 import numpy as np
 import steppy as sp
 
+from datetime import datetime
+
 # Wrap model workflow in python function
-def test_model(PARAMS, parameter_labels, model_template_file="model_template.inp", model_output_file="model_run.inp", build_directory="build"):
+def test_model(PARAMS, parameter_labels=None, model_template_file="model_template.inp", model_output_file="model_run.inp", build_directory="build"):
 
     # Make build directory if it does not exist
     if not os.path.isdir(build_directory):
@@ -16,15 +18,14 @@ def test_model(PARAMS, parameter_labels, model_template_file="model_template.inp
     os.chdir(f"{build_directory}/")
 
     # Make subdirectory for a specific simulation run
-    job_name = f"sim_{sim}"
-    os.makedirs(job_name)
-    os.chdir(f"{job_name}/")
+    now = datetime.now()
+    timestamp_str = now.strftime("%Y-%m-%d_%H-%M-%S")
+    job_name = f"sim_test"
+    os.makedirs(f"sim_{timestamp_str}")
+    os.chdir(f"sim_{timestamp_str}/")
 
     # Copy template file to simulation run directory
     subprocess.call([f"cp ../../{model_template_file} ./"], shell=True)
-
-    # Define job name
-    job_name = f"sim_{sim}"
 
     # Substitute parameters
     print("Updating parameters...")
@@ -54,25 +55,13 @@ def test_model(PARAMS, parameter_labels, model_template_file="model_template.inp
     return output_data
 
 
-# Number of simulations
-nsims = 3
-
 # Define paths
 model_template_file = "model_template.inp"
 model_output_file = "model_output.inp"
 
 # Define parameter labels and values
-labels = ["L", "W", "H", "E", "nu", "P"]
+param_labels = ["L", "W", "H", "E", "nu", "P"]
 PARAMS_nominal= np.array([10, 10, 10, 210000, 0.3, 1000])
 
-# Define step size array
-step_sizes = np.array([1e-1, 1e-2, 1e-3])
-
-# Lopp through simulations
-for sim in range(nsims):
-
-    # Update parameter array
-    PARAMS = PARAMS_nominal + PARAMS_nominal*step_sizes[sim]
-
-    # Call the model
-    test_model(PARAMS, labels)
+# Call optimal step size method
+h_opt, deriv = sp.curtis_reid(test_model, PARAMS_nominal, verbose=True, max_function_calls=50, parameter_labels=param_labels)
