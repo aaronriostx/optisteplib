@@ -7,3 +7,4 @@ Numerical examples
 
    fikes_function
    analytical_thick_walled_cylinder
+   uniaxial_compression_fea

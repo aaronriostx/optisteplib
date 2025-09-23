@@ -135,8 +135,3 @@ Now let's visualize the derivative plots
     # Plot settings
     plt.tight_layout()
     plt.show()
-
-Results
--------
-
-Here are the results

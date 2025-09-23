@@ -61,7 +61,7 @@ model_output_file = "model_output.inp"
 
 # Define parameter labels and values
 param_labels = ["L", "W", "H", "E", "nu", "P"]
-PARAMS_nominal= np.array([10, 10, 10, 210000, 0.3, 1000])
+PARAMS_nominal= np.array([10, 10, 10, 210000, 0.3, -1000])
 
 # Call optimal step size method
 h_opt, deriv = sp.gill_murray(test_model, PARAMS_nominal, verbose=True, max_function_calls=100, error_bound=1e-5, parameter_labels=param_labels)
