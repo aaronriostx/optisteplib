@@ -1,0 +1,68 @@
+import os
+import subprocess
+
+import h5py as h5
+import numpy as np
+import steppy as sp
+
+from datetime import datetime
+
+# Define default parameters
+E = 2100000
+nu = 0.28
+pi = 10
+po = 1000
+PARAMS_nominal = np.array([E, nu, po, po])
+
+# Define labels for parameter substitution
+parameter_labels = ["E", "nu", "pi", "po"]
+
+# Define list of input and sub-input files
+input_file_list = ["INPUT.inp", 
+                   "thick_walled_cylinder_mesh.inp",
+                   "thick_walled_cylinder_section_assignment.inp",
+                   "thick_walled_cylinder_sets.inp",
+                   "materials.inp",
+                   "step.inp",
+                   "boundary_conditions.inp",
+                   "loads.inp",
+                   "output_requests.inp"]
+
+user_subroutine_file = "umat_le.f90"
+env_file = "abaqus_v6.env"
+
+# Wrap the model
+def twc_model(PARAMS, parameter_labels=parameter_labels,
+              input_file_list=input_file_list, user_subroutine_file=user_subroutine_file, 
+              env_file=env_file, build_directory="build"):
+
+    # Make build directory if it does not exist
+    if not os.path.isdir(build_directory):
+        os.makedirs(build_directory)
+
+    # Move to build directory
+    os.chdir(f"{build_directory}/")
+
+    # Make subdirectory for a specific simulation run
+    now = datetime.now()
+    timestamp_str = now.strftime("%Y-%m-%d_%H-%M-%S")
+    job_name = f"twc_test"
+    os.makedirs(f"twc_{timestamp_str}")
+    os.chdir(f"twc_{timestamp_str}/")
+
+    # Copy input files to simulation run directory
+    subprocess.call([f"cp ../../input_files/* ./"], shell=True)
+
+    # Substitute parameters in input files (overwrite the original file in the simulation directory)
+    for input_file in input_file_list:
+        sp.substitute_params(input_file, input_file, parameter_labels, PARAMS)
+    
+    # Copy user-subroutine and environment file
+    subprocess.call([f"cp ../../{user_subroutine_file} ./"], shell=True)
+    subprocess.call([f"cp ../../{env_file} ./"], shell=True)
+
+    # Run the simulation
+    subprocess.run(["abaqus", "inp=INPUT", f"job={job_name}", "double=both", "interactive"])
+
+# Call the function with default parameters
+twc_model(PARAMS_nominal)
