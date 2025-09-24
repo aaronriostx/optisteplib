@@ -83,6 +83,9 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
     # Return the radial displacement data. Get the last frame, the radial displacement and selected nodes
     output_data = npz_data['U'][-1][:, 0][NOI_index_array]
 
+    # Return to parent directory
+    os.chdir("../../")
+
     return output_data
 
 # Call the function with default parameters
