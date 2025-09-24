@@ -69,7 +69,7 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
     subprocess.call([f"cp ../../{env_file} ./"], shell=True)
 
     # Run the simulation
-    subprocess.run(["abaqus", "inp=INPUT", f"job={job_name}", "double=both", "output_precision=full", f"user={user_subroutine_file}", "interactive"])
+    subprocess.run(["abaqus", "inp=INPUT", f"job={job_name}", "double=both", "output_precision=full", f"user={user_subroutine_file}", "cpus=4", "interactive"])
 
     # Copy the post-processing script
     subprocess.call([f"cp ../../{post_processing_script} ./"], shell=True)
@@ -81,9 +81,8 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
     # Load the NPZ
     npz_data = np.load(f"{job_name}.npz")
 
-    # Return the data. Get the last frame, the radial displacement and selected nodes
+    # Return the radial displacement data. Get the last frame, the radial displacement and selected nodes
     output_data = npz_data['U'][-1][:, 0][NOI_index_array]
-    print(output_data)
 
     return output_data
 
