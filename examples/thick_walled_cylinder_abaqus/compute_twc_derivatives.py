@@ -62,7 +62,7 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
     subprocess.call([f"cp ../../{env_file} ./"], shell=True)
 
     # Run the simulation
-    subprocess.run(["abaqus", "inp=INPUT", f"job={job_name}", "double=both", "interactive"])
+    subprocess.run(["abaqus", "inp=INPUT", f"job={job_name}", "double=both", f"user={user_subroutine_file}", "interactive"])
 
 # Call the function with default parameters
 twc_model(PARAMS_nominal)
