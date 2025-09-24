@@ -72,7 +72,7 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
 
     # Extract data to .npz file
     print("Running abaqus post-process...")
-    subprocess.run([f"abaqus cae -noGui {abaqus_python_script} -- --odb_file '{job_name}.odb' --output_npz_filename '{job_name}.npz' "], shell=True)
+    subprocess.run([f"abaqus cae -noGui {post_processing_script} -- --odb_file '{job_name}.odb' --output_npz_filename '{job_name}.npz' "], shell=True)
 
     # Load the NPZ
     npz_data = np.load(f"{job_name}.npz")
