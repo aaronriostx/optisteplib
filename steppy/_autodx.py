@@ -124,7 +124,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
     valid_truncation_flag = np.zeros(x.size, dtype=bool)
     d = 1 # Order of derivative
     TE_prev = 0
-
+ 
     # Compute the number of perturbed variables
     nvars = x.size
 
@@ -142,8 +142,11 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
         n = 2
     elif (method=='forward') or (method=='backward'):
         n = 1
+    
+    # Compute derivatives with initial step size
+    FD1 = jacobian(f, x, h0, method=method, *args, **kwargs)
 
-    # Loop based on number of iterations
+    # Start loop based on number of iterations
     while (iters <= max_iters):
 
         # Compute the next step size for each perturbed variable
@@ -158,7 +161,6 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
             break
 
         # Compute finite difference derivatives and update function calls
-        FD1 = jacobian(f, x, h0, method=method, *args, **kwargs)
         FD2 = jacobian(f, x, h1, method=method, *args, **kwargs)
 
         # Compute the truncation error and condition error estimate. (TE=Cn*h**n)
@@ -245,6 +247,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
         else:
             # Update the step size and go back to beginnning
             h0 = h1
+            FD1 = FD2
 
         # Update iters and TE error variables
         iters += 1
