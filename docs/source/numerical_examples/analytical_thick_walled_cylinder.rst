@@ -62,8 +62,8 @@ The analytical displacement against the radial cooordinate is shown by executing
     # Define the scalar parameters
     E = 2100000
     nu = 0.28
-    ri = 1
-    ro = 2
+    ri = 10
+    ro = 20
     pi = 10
     po = 1000
 
