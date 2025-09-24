@@ -130,7 +130,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
     nvars = x.size
     if perturbation_flags == None:
         perturbation_flags = np.ones((x.size))
-        
+
     # Wrap function with call counter
     f = call_counter(f)
 
@@ -213,39 +213,47 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
             # Recompute jacobian matrix with optimal step sizes
             FD_final = jacobian(f, x, h_opt, method=method, *args, **kwargs)
 
+            # Exit algorithm
             return h_opt, FD_final
 
         # If the desired truncation error is reached, then exit out
         elif np.all(valid_truncation_flag == True) and (desired_TE_error != None) and np.all(TE_norm <= desired_TE_error):
 
+            # Find indicies where h_opt == 0 and replace with last tested step size
+            zero_indicies = np.where(h_opt == 0)[0]
+            h_opt[zero_indicies] = h1[zero_indicies]
+
             # The current step size is optimal. A correction factor is applied
             if h_opt_correction == True:
-                h_opt = correct_optimal_step_size(h1, t, d)
-            else:
-                h_opt = h1
+                h_opt = correct_optimal_step_size(h_opt, t, d)
 
             print('All truncation error norms are below desired error tolerance.')
 
-            if verbose == True:
-                print(f'Optimal step size: {h_opt}')
+            # Recompute jacobian matrix with optimal step sizes
+            FD_final = jacobian(f, x, h_opt, method=method, *args, **kwargs)
 
             # Exit algorithm
-            break
+            return h_opt, FD_final
         
         # Check if number of function calls are passed limit
         elif (f.calls >= max_function_calls):
 
+            # Find indicies where h_opt == 0 and replace with last tested step size
+            zero_indicies = np.where(h_opt == 0)[0]
+            h_opt[zero_indicies] = h1[zero_indicies]
+
             # The current step size is optimal. A correction factor is applied
             if h_opt_correction == True:
-                h_opt = correct_optimal_step_size(h1, t, d)
-            else:
-                h_opt = h1
+                h_opt = correct_optimal_step_size(h_opt, t, d)
             
             if verbose == True:
                 print(f'Maximum number of function calls surpassed. Exiting with last tested step size: {h_opt}')
-            
+
+            # Recompute jacobian matrix with optimal step sizes
+            FD_final = jacobian(f, x, h_opt, method=method, *args, **kwargs)
+
             # Exit algorithm
-            break
+            return h_opt, FD_final
             
         else:
             # Update the step size and go back to beginnning
