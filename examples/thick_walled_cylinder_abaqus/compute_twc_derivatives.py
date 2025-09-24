@@ -13,6 +13,10 @@ nu = 0.28
 pi = 10
 po = 1000
 
+# TODO: apply mesh perturbations
+ri = 10
+ro = 20
+
 # Define labels for parameter substitution
 parameter_labels = ["E", "nu", "pi", "po"]
 
@@ -93,3 +97,7 @@ PARAMS_nominal = np.array([E, nu, pi, po])
 h_opt, deriv = sp.auto_dx(twc_model, PARAMS_nominal, verbose=True, desired_TE_error=1e-5, eps=1e-1)
 print(f"h_opt: {h_opt}")
 print(f"derivatives: {deriv}")
+
+# Save data to a .npz file
+output_npz_filename = "twc_derivatives.npz"
+np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
