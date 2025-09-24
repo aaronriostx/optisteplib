@@ -12,7 +12,6 @@ E = 2100000
 nu = 0.28
 pi = 10
 po = 1000
-PARAMS_nominal = np.array([E, nu, po, po])
 
 # Define labels for parameter substitution
 parameter_labels = ["E", "nu", "pi", "po"]
@@ -87,4 +86,7 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
     return output_data
 
 # Call the function with default parameters
-twc_model(PARAMS_nominal)
+PARAMS_nominal = np.array([E, nu, pi, po])
+h_opt, deriv = sp.auto_dx(twc_model, PARAMS_nominal, verbose=True, desired_TE_error=1e-5, eps=1e-1)
+print(f"h_opt: {h_opt}")
+print(f"derivatives: {deriv}")
