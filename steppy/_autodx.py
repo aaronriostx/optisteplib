@@ -97,15 +97,15 @@ def correct_optimal_step_size(h, t, d):
 
 def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
          TE_tol=0.01, max_iters=100, max_function_calls=100, desired_TE_error=None,
-         p_norm_order=2, verbose=False, h_limit=2**(-52), h_opt_correction=False, *args, **kwargs):
+         p_norm_order=2, verbose=False, h_limit=2**(-52), h_opt_correction=False, perturbation_flags=None, *args, **kwargs):
     """
     Implements an iterative AutoDX-like algorithm to compute the optimize step size,
     and corresponding truncation error estimate for a given function 'f'.
 
     :param callable f: The function to differentiate.
-    :param float or array-like,  x: Input value(s) at which the derivative is evaluated.
+    :param float or array-like  x: Input value(s) at which the derivative is evaluated.
     :param string method: (Optional) Finite difference sampling method (Default: 'central')
-    :param float, eps: (Optional) Small positive constant used to compute the initial step size (Default: 1e-3).
+    :param float eps: (Optional) Small positive constant used to compute the initial step size (Default: 1e-3).
     :param float t: (Optional) Step size reduction ratio. Typically an inverse power of 2 (Default: 0.5).
     :param float TE_tol: (Optional) Tolerance for truncation error slope (Default: 0.01).
     :param int max_iters: (Optional) Maximum number of iterations for the algorithm (Default: 100).
@@ -115,6 +115,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
     :param bool verbose: (Optional) Prints algorithm progression to console (Default: False).
     :param float h_limit: (Optional) Limit to prevent step sizes smaller than a specified precision. (Default: 2**(-52))
     :param bool h_opt_correction: (Optional) Apply correction to optimal step size (Default: False)
+    :param array-like perturbation_flags: (Optional) Flags to indicate which input variables to perturb. By default, all input variables are perturbed (Default: np.ones(len(x)))
 
     :returns: h_opt, FD_derivative
     """
@@ -124,10 +125,12 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
     valid_truncation_flag = np.zeros(x.size, dtype=bool)
     d = 1 # Order of derivative
     TE_prev = 0
- 
-    # Compute the number of perturbed variables
-    nvars = x.size
 
+    # Compute the number of perturbed variables and check perturbation flags
+    nvars = x.size
+    if perturbation_flags == None:
+        perturbation_flags = np.ones((x.size))
+        
     # Wrap function with call counter
     f = call_counter(f)
 
