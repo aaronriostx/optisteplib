@@ -31,10 +31,13 @@ input_file_list = ["INPUT.inp",
 user_subroutine_file = "umat_le.f90"
 env_file = "abaqus_v6.env"
 
+# Define post_processing script to extract data
+post_processing_script = "extract_odb2npy.py"
+
 # Wrap the model
 def twc_model(PARAMS, parameter_labels=parameter_labels,
               input_file_list=input_file_list, user_subroutine_file=user_subroutine_file, 
-              env_file=env_file, build_directory="build"):
+              env_file=env_file, post_processing_script=post_processing_script, build_directory="build"):
 
     # Make build directory if it does not exist
     if not os.path.isdir(build_directory):
@@ -63,6 +66,20 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
 
     # Run the simulation
     subprocess.run(["abaqus", "inp=INPUT", f"job={job_name}", "double=both", f"user={user_subroutine_file}", "interactive"])
+
+    # Copy the post-processing script
+    subprocess.call([f"cp ../../{post_processing_script} ./"], shell=True)
+
+    # Extract data to .npz file
+    print("Running abaqus post-process...")
+    subprocess.run([f"abaqus cae -noGui {abaqus_python_script} -- --odb_file '{job_name}.odb' --output_npz_filename '{job_name}.npz' "], shell=True)
+
+    # Load the NPZ
+    npz_data = np.load(f"{job_name}.npz")
+
+    # Return the data
+    output_data = npz_data['U']
+    print(output_data.shape)
 
 # Call the function with default parameters
 twc_model(PARAMS_nominal)
