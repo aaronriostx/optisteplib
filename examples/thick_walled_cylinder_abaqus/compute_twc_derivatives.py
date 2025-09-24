@@ -65,7 +65,7 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
     subprocess.call([f"cp ../../{env_file} ./"], shell=True)
 
     # Run the simulation
-    subprocess.run(["abaqus", "inp=INPUT", f"job={job_name}", "double=both", f"user={user_subroutine_file}", "interactive"])
+    subprocess.run(["abaqus", "inp=INPUT", f"job={job_name}", "double=both", "output_precision=full", f"user={user_subroutine_file}", "interactive"])
 
     # Copy the post-processing script
     subprocess.call([f"cp ../../{post_processing_script} ./"], shell=True)
