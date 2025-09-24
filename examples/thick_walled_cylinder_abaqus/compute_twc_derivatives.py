@@ -34,10 +34,14 @@ env_file = "abaqus_v6.env"
 # Define post_processing script to extract data
 post_processing_script = "extract_odb2npy.py"
 
+# Define nodes of interest by index (NOI). These are node indices that go from inner to outer radius
+NOI_index =[11, 4520, 157, 6290, 156, 6976, 155, 6633, 154, 7418, 153, 6629,
+            152, 7993, 151, 7683, 150, 7802, 149, 7435, 10]
 # Wrap the model
 def twc_model(PARAMS, parameter_labels=parameter_labels,
               input_file_list=input_file_list, user_subroutine_file=user_subroutine_file, 
-              env_file=env_file, post_processing_script=post_processing_script, build_directory="build"):
+              env_file=env_file, post_processing_script=post_processing_script, 
+              NOI_index_array=NOI_index, build_directory="build"):
 
     # Make build directory if it does not exist
     if not os.path.isdir(build_directory):
@@ -77,9 +81,11 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
     # Load the NPZ
     npz_data = np.load(f"{job_name}.npz")
 
-    # Return the data
-    output_data = npz_data['U']
-    print(output_data.shape)
+    # Return the data. Get the last frame, the radial displacement and selected nodes
+    output_data = npz_data['U'][-1][:, 0][NOI_index_array]
+    print(output_data)
+
+    return output_data
 
 # Call the function with default parameters
 twc_model(PARAMS_nominal)
