@@ -10,7 +10,7 @@ The specimen is a 3D shape with shape parameters length, :math:`L`, width, :math
 A concentrated load, :math:`P` is applied on the top surface nodes in the -:math:`y` direction, allowing the specimen to compress and expand in the :math:`x` and 
 :math:`z` directions due to the Poisson effect.
 In this simulation, we are interested in computing the axial stress :math:`\sigma_{22}`. First, we start with setting up an input file that allows
-one to substitute parameters. See ``model_template.inp`` Abaqus input file from the ``tests/simple_fea_model/`` directory below:
+one to substitute parameters. See ``model_template.inp`` Abaqus input file from the ``examples/simple_fea_model/`` directory below:
 
 .. literalinclude:: ../../../examples/simple_fea_model/model_template.inp
     :language: python
@@ -47,12 +47,12 @@ For example, once we request a compute node on a HPC cluster, we have to load th
     $ ml abaqus 
     $ conda activate steppylib-env
 
-Now we can execute the code snippets shown in the previous section. For convenience, we can change directories to ``steppylib/tests/simple_fea_model/`` to run
+Now we can execute the code snippets shown in the previous section. For convenience, we can change directories to ``steppylib/examples/simple_fea_model/`` to run
 this example.
 
 .. code-block:: bash
     
-    $ cd <path-to-steppylib>/tests/simple_fea_model
+    $ cd <path-to-steppylib>/examples/simple_fea_model
     $ python test_fea_optimal_step_size.py
 
 Verification of first-order derivatives
