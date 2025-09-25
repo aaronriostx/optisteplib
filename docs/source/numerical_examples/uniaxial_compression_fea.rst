@@ -12,7 +12,7 @@ A concentrated load, :math:`P` is applied on the top surface nodes in the -:math
 In this simulation, we are interested in computing the axial stress :math:`\sigma_{22}`. First, we start with setting up an input file that allows
 one to substitute parameters. See ``model_template.inp`` Abaqus input file from the ``tests/simple_fea_model/`` directory below:
 
-.. literalinclude:: ../../../tests/simple_fea_model/model_template.inp
+.. literalinclude:: ../../../examples/simple_fea_model/model_template.inp
     :language: python
 
 Here we can see that the input parameters are wrapped with ``@`` symbols i.e. ``@L@, @W@, @H@``. This is one convenient way to substitute parameter values.
@@ -20,7 +20,7 @@ Now, we define a function that passes these parameters in a NumPy array. The fun
 ODB file from a custom Abaqus python script. The function is setup to return a NumPy array for the quantities of interest (QOI).
 Here is an example of how a function would be defined to differentiate an Abaqus model.
 
-.. literalinclude:: ../../../tests/simple_fea_model/test_fea_optimal_step_size.py
+.. literalinclude:: ../../../examples/simple_fea_model/test_fea_optimal_step_size.py
     :language: python
     :lines: 1-55
 
@@ -30,7 +30,7 @@ In addition, optional arguments can be specified when the ``test_model`` functio
 The input parameters (and optional parameters) are defined. Similar to past numerical examples, an optimal step size selection method is used to
 differentiate the function.
 
-.. literalinclude:: ../../../tests/simple_fea_model/test_fea_optimal_step_size.py
+.. literalinclude:: ../../../examples/simple_fea_model/test_fea_optimal_step_size.py
     :language: python
     :lines: 58-69
 
