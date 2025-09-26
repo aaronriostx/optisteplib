@@ -88,7 +88,8 @@ The analytical displacement against the radial cooordinate is shown by executing
     plt.tight_layout()
     plt.show()
 
-
+Computing derivatives with optimal step size methods
+----------------------------------------------------
 
 .. jupyter-execute::
 
@@ -133,5 +134,47 @@ Now let's visualize the derivative plots
         ax[param_id].legend()
 
     # Plot settings
+    plt.tight_layout()
+    plt.show()
+
+Post-processing for parameter ranking
+-------------------------------------
+
+Now that we have extracted the partial derivatives of radial displacement, we can compute a normalized sensitivity, :math:`S_{X_{i}}^{u_{r}}`.
+
+.. math::
+    S_{X_{i}}^{u_{r}} = \frac{\partial u_{r}}{\partial X_{i}} \frac{X_{i}}{\text{max}(u_{r})}
+
+where :math:`\frac{\partial u_{r}}{\partial X_{i}}` is the partial derivative vector of radial displacement with respect to the perturbed input parameter and :math:`X_{i}`, is the nominal parameter input value.
+The normalized sensitivities can be easily computed with the data provided, see below:
+
+.. jupyter-execute::
+
+    # Compute the maximum radial displacement
+    max_ur = np.max(radial_displacement_array)
+
+    # Compute the normalized sensitivities (using the derivatives computed by Curtis-Reid).
+    normalizing_factor = np.abs((PARAMS*max_ur).reshape(-1, 1))
+    sensitivities = normalizing_factor*deriv_CR
+    print(sensitivities)
+
+    # Compute the sums along each column
+    sums = np.sum(sensitivities, axis=0)
+
+    # Compute the contributions
+    contributions = sensitivities/sums
+
+    # Initialize figure
+    plt.figure(figsize=(10, 4), dpi=300)
+
+    # Loop through each row and plot stacked bar chart
+    bottom = np.zeros(sensitivities.shape[1])
+    for row in sensitivities:
+        plt.bar(r_points, row, bottom=bottom)
+        bottom += row
+    
+    # Plot settings
+    plt.xlabel('Radial cooordinate, $r$')
+    plt.ylabel('Sensitivity')
     plt.tight_layout()
     plt.show()
