@@ -41,12 +41,12 @@ exclude_patterns = []
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
 html_theme = "sphinx_book_theme"
-html_logo = "_static/StepPyLib-1000x300.png"
+html_logo = "_static/OptiStepLib-1000x300.png"
 html_theme_options = {
     "logo": {"text": release},
     "content_footer_items": ["last-updated"],
     "navigation_depth": 4,
-    "repository_url": "https://github.com/aaronriostx/steppylib",
+    "repository_url": "https://github.com/aaronriostx/optisteplib",
     "repository_branch": "dev",
     "path_to_docs": "docs/source/",
     "use_source_button": True,
