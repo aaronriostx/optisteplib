@@ -40,6 +40,7 @@ post_processing_script = "extract_odb2npy.py"
 # Define nodes of interest by index (NOI). These are node indices that go from inner to outer radius
 NOI_index =[11, 4520, 157, 6290, 156, 6976, 155, 6633, 154, 7418, 153, 6629,
             152, 7993, 151, 7683, 150, 7802, 149, 7435, 10]
+
 # Wrap the model
 def twc_model(PARAMS, parameter_labels=parameter_labels,
               input_file_list=input_file_list, user_subroutine_file=user_subroutine_file, 
@@ -84,7 +85,7 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
     # Load the NPZ
     npz_data = np.load(f"{job_name}.npz")
 
-    # Return the radial displacement data. Get the last frame, the radial displacement and selected nodes
+    # Return the radial displacement data. Get the last frame, the radial displacement at the selected nodes
     output_data = npz_data['U'][-1][:, 0][NOI_index_array]
 
     # Return to parent directory
@@ -92,12 +93,30 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
 
     return output_data
 
-# Call the function with default parameters
+# Setup some arguments
+max_f_calls = 100
+error_bound = 1e-5
+eps = 1e-1
+# Call the optimal step size algorithms and export each result to npz
 PARAMS_nominal = np.array([E, nu, pi, po])
-h_opt, deriv = sp.auto_dx(twc_model, PARAMS_nominal, verbose=True, desired_TE_error=1e-5, eps=1e-1)
-print(f"h_opt: {h_opt}")
-print(f"derivatives: {deriv}")
 
-# Save data to a .npz file
-output_npz_filename = "twc_derivatives.npz"
+h_opt, deriv = sp.curtis_reid(twc_model, PARAMS_nominal, 
+                              verbose=True, max_function_calls=max_f_calls, machine_epsilon=error_bound)
+print(f"Curtis-Reid h_opt: {h_opt}")
+print(f"Curtis-Reid derivatives: {deriv}")
+output_npz_filename = "twc_derivatives_curtis_reid.npz"
+np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
+
+h_opt, deriv = sp.gill_murray(twc_model, PARAMS_nominal, 
+                              verbose=True, max_function_calls=max_f_calls, error_bound=error_bound)
+print(f"Gill-Murray h_opt: {h_opt}")
+print(f"Gill-Murray derivatives: {deriv}")
+output_npz_filename = "twc_derivatives_gill_murray.npz"
+np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
+
+h_opt, deriv = sp.auto_dx(twc_model, PARAMS_nominal,
+                          verbose=True, max_function_calls=max_f_calls, desired_TE_error=error_bound, eps=eps)
+print(f"AutoDX h_opt: {h_opt}")
+print(f"AutoDX derivatives: {deriv}")
+output_npz_filename = "twc_derivatives_auto_dx.npz"
 np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
