@@ -98,13 +98,13 @@ Computing derivatives with optimal step size methods
     # Compute optimal step sizes are derivatives with Curtis-Reid and AutoDX
 
     print('Running the Curtis-Reid Method...')
-    h_opt_CR, deriv_CR = sp.curtis_reid(radial_displacement, PARAMS, verbose=True, max_function_calls=1e5)
+    h_opt_CR, deriv_CR = opti.curtis_reid(radial_displacement, PARAMS, verbose=True, max_function_calls=1e5)
 
     print('Running the Gill-Murray Method...')
-    h_opt_GM, deriv_GM = sp.gill_murray(radial_displacement, PARAMS, verbose=True, max_function_calls=1e5)
+    h_opt_GM, deriv_GM = opti.gill_murray(radial_displacement, PARAMS, verbose=True, max_function_calls=1e5)
 
     print('Running the AutoDX Method...')
-    h_opt_ADX, deriv_ADX = sp.auto_dx(radial_displacement, PARAMS, verbose=True, max_function_calls=1e5)
+    h_opt_ADX, deriv_ADX = opti.auto_dx(radial_displacement, PARAMS, verbose=True, max_function_calls=1e5)
 
 Now let's visualize the derivative plots
 
