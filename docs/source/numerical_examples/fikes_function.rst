@@ -6,7 +6,7 @@ Consider the following function
 .. math::
     f(x) = \frac{e^{x}}{\sqrt{\sin^{3}(x) + \cos^{3}(x) }}
 
-We will explore step size selection algorithms implemented by ``steppy`` to approximate the first-order finite difference derivative evaluated at :math:`x=1`.
+We will explore step size selection algorithms implemented by ``optistep`` to approximate the first-order finite difference derivative evaluated at :math:`x=1`.
 
 First, let's import the required libraries and define Fike's function and evaluation point.
 
