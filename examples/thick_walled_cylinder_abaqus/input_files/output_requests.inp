@@ -1,0 +1,18 @@
+** 
+*Restart, write, frequency=0
+** 
+** FIELD OUTPUT: output1
+** 
+** *Output, field
+** *Node Output
+** COORD, U
+** *Element Output, directions=YES
+** EVOL, IVOL, COORD
+** 
+** FIELD OUTPUT: F-Output-1
+** 
+*Output, field, variable=PRESELECT
+** 
+** HISTORY OUTPUT: H-Output-1
+** 
+*Output, history, variable=PRESELECT

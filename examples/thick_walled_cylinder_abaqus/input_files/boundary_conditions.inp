@@ -1,0 +1,11 @@
+** 
+** Name: fixedz Type: Displacement/Rotation
+*Boundary
+dixednodes-z, 3, 3
+** Name: symmx Type: Displacement/Rotation
+*Boundary
+symmx-face, 1, 1
+** Name: symmy Type: Displacement/Rotation
+*Boundary
+symmy-face, 2, 2
+** 

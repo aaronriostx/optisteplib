@@ -42,6 +42,14 @@ po = 1000
 # Store input parameters in array
 PARAMS = np.array([E, nu, ri, ro, pi, po])
 
+h_opt, deriv = sp.curtis_reid(radial_displacement, PARAMS)
+print(f'Optimal step size: {h_opt}')
+print(f'Derivative: {deriv}')
+
 h_opt, deriv = sp.gill_murray(radial_displacement, PARAMS)
+print(f'Optimal step size: {h_opt}')
+print(f'Derivative: {deriv}')
+
+h_opt, deriv = sp.auto_dx(radial_displacement, PARAMS)
 print(f'Optimal step size: {h_opt}')
 print(f'Derivative: {deriv}')

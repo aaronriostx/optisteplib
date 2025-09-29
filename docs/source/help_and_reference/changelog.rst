@@ -13,6 +13,8 @@
 .. _PR-12: https://github.com/aaronriostx/steppylib/pull/12
 .. _Issue-14: https://github.com/aaronriostx/steppylib/issues/14
 .. _PR-16: https://github.com/aaronriostx/steppylib/pull/16
+.. _Issue-17: https://github.com/aaronriostx/steppylib/issues/17
+.. _PR-18: https://github.com/aaronriostx/steppylib/pull/18
 
 #########
 Changelog
@@ -32,6 +34,7 @@ Internal Changes
 - Added AutoDX algorithm without external dependencies. Limited to first-order derivatives (Issue-7_, PR-8_)
 - Updated functions to handle scalar and multivalued functions. Also added generalized way to track function calls (Issue-11_, PR-12_)
 - Updated Curtis-Reid, Gill-Murray and AutoDX to handle scalar, multivalued and multivariate functions (Issue-14_, PR-16_)
+- Added example showing how optimal step size selection algorithms are used for a finite element simulation (Issue-17_, PR-19_)
 
 Documentation
 =============

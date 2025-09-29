@@ -95,20 +95,18 @@ def correct_optimal_step_size(h, t, d):
     h_opt = correction_factor*h
     return h_opt
 
-def auto_dx(f, x, method='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
+def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
          TE_tol=0.01, max_iters=100, max_function_calls=100, desired_TE_error=None,
-         p_norm_order=2, verbose=False, h_limit=2**(-52), h_opt_correction=False):
+         p_norm_order=2, verbose=False, h_limit=2**(-52), h_opt_correction=False, perturbation_flags=None, *args, **kwargs):
     """
     Implements an iterative AutoDX-like algorithm to compute the optimize step size,
     and corresponding truncation error estimate for a given function 'f'.
 
     :param callable f: The function to differentiate.
-    :param float or array-like,  x: Input value(s) at which the derivative is evaluated.
+    :param float or array-like  x: Input value(s) at which the derivative is evaluated.
     :param string method: (Optional) Finite difference sampling method (Default: 'central')
-    :param float, eps: (Optional) Small positive constant used to compute the initial step size (Default: 1e-3).
+    :param float eps: (Optional) Small positive constant used to compute the initial step size (Default: 1e-3).
     :param float t: (Optional) Step size reduction ratio. Typically an inverse power of 2 (Default: 0.5).
-    :param tuple argvals: Arguments for function f (Default: ()).
-    :param dict kwargs: Keyword arguments for function f (Default: {}).
     :param float TE_tol: (Optional) Tolerance for truncation error slope (Default: 0.01).
     :param int max_iters: (Optional) Maximum number of iterations for the algorithm (Default: 100).
     :param int max_function_calls: (Optional) Maximum number of function calls for the algorithm (Default: 100).
@@ -117,6 +115,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
     :param bool verbose: (Optional) Prints algorithm progression to console (Default: False).
     :param float h_limit: (Optional) Limit to prevent step sizes smaller than a specified precision. (Default: 2**(-52))
     :param bool h_opt_correction: (Optional) Apply correction to optimal step size (Default: False)
+    :param array-like perturbation_flags: (Optional) Flags to indicate which input variables to perturb. By default, all input variables are perturbed (Default: np.ones(len(x)))
 
     :returns: h_opt, FD_derivative
     """
@@ -127,8 +126,10 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
     d = 1 # Order of derivative
     TE_prev = 0
 
-    # Compute the number of perturbed variables
+    # Compute the number of perturbed variables and check perturbation flags
     nvars = x.size
+    if perturbation_flags == None:
+        perturbation_flags = np.ones((x.size))
 
     # Wrap function with call counter
     f = call_counter(f)
@@ -144,8 +145,11 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
         n = 2
     elif (method=='forward') or (method=='backward'):
         n = 1
+    
+    # Compute derivatives with initial step size
+    FD1 = jacobian(f, x, h0, method=method, *args, **kwargs)
 
-    # Loop based on number of iterations
+    # Start loop based on number of iterations
     while (iters <= max_iters):
 
         # Compute the next step size for each perturbed variable
@@ -160,8 +164,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
             break
 
         # Compute finite difference derivatives and update function calls
-        FD1 = jacobian(f, x, h0, method=method)
-        FD2 = jacobian(f, x, h1, method=method)
+        FD2 = jacobian(f, x, h1, method=method, *args, **kwargs)
 
         # Compute the truncation error and condition error estimate. (TE=Cn*h**n)
         TE, Cn = t_error_estimate(FD1, FD2, h0, t, n)
@@ -208,45 +211,54 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5, argvals=(), kwargs={},
             print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
 
             # Recompute jacobian matrix with optimal step sizes
-            FD_final = jacobian(f, x, h_opt, method=method)
+            FD_final = jacobian(f, x, h_opt, method=method, *args, **kwargs)
 
+            # Exit algorithm
             return h_opt, FD_final
 
         # If the desired truncation error is reached, then exit out
         elif np.all(valid_truncation_flag == True) and (desired_TE_error != None) and np.all(TE_norm <= desired_TE_error):
 
+            # Find indicies where h_opt == 0 and replace with last tested step size
+            zero_indicies = np.where(h_opt == 0)[0]
+            h_opt[zero_indicies] = h1[zero_indicies]
+
             # The current step size is optimal. A correction factor is applied
             if h_opt_correction == True:
-                h_opt = correct_optimal_step_size(h1, t, d)
-            else:
-                h_opt = h1
+                h_opt = correct_optimal_step_size(h_opt, t, d)
 
             print('All truncation error norms are below desired error tolerance.')
 
-            if verbose == True:
-                print(f'Optimal step size: {h_opt}')
+            # Recompute jacobian matrix with optimal step sizes
+            FD_final = jacobian(f, x, h_opt, method=method, *args, **kwargs)
 
             # Exit algorithm
-            break
+            return h_opt, FD_final
         
         # Check if number of function calls are passed limit
         elif (f.calls >= max_function_calls):
 
+            # Find indicies where h_opt == 0 and replace with last tested step size
+            zero_indicies = np.where(h_opt == 0)[0]
+            h_opt[zero_indicies] = h1[zero_indicies]
+
             # The current step size is optimal. A correction factor is applied
             if h_opt_correction == True:
-                h_opt = correct_optimal_step_size(h1, t, d)
-            else:
-                h_opt = h1
+                h_opt = correct_optimal_step_size(h_opt, t, d)
             
             if verbose == True:
                 print(f'Maximum number of function calls surpassed. Exiting with last tested step size: {h_opt}')
-            
+
+            # Recompute jacobian matrix with optimal step sizes
+            FD_final = jacobian(f, x, h_opt, method=method, *args, **kwargs)
+
             # Exit algorithm
-            break
+            return h_opt, FD_final
             
         else:
             # Update the step size and go back to beginnning
             h0 = h1
+            FD1 = FD2
 
         # Update iters and TE error variables
         iters += 1
