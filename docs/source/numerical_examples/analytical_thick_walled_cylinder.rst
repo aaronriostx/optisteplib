@@ -137,44 +137,45 @@ Now let's visualize the derivative plots
     plt.tight_layout()
     plt.show()
 
-Post-processing for parameter ranking
--------------------------------------
+Post-processing for parameter contribution
+------------------------------------------
 
 Now that we have extracted the partial derivatives of radial displacement, we can compute a normalized sensitivity, :math:`S_{X_{i}}^{u_{r}}`.
 
 .. math::
-    S_{X_{i}}^{u_{r}} = \frac{\partial u_{r}}{\partial X_{i}} \frac{X_{i}}{\text{max}(u_{r})}
+    S_{X_{i}}^{u_{r}} = \frac{\partial u_{r}}{\partial X_{i}} \frac{X_{i}}{\text{max}(|u_{r}|)}
 
 where :math:`\frac{\partial u_{r}}{\partial X_{i}}` is the partial derivative vector of radial displacement with respect to the perturbed input parameter and :math:`X_{i}`, is the nominal parameter input value.
 The normalized sensitivities can be easily computed with the data provided, see below:
 
 .. jupyter-execute::
 
-    # Compute the maximum radial displacement
-    max_ur = np.max(radial_displacement_array)
+    # Set parameter labels for plot
+    param_labels = [r"$E$", r"$\nu$", r"$r_{i}$", r"$r_{o}$", r"$p_{i}$", r"$p_{o}$"]
+
+    # Compute the absolute maximum radial displacement
+    max_ur = np.max(np.abs(radial_displacement_array))
 
     # Compute the normalized sensitivities (using the derivatives computed by Curtis-Reid).
     normalizing_factor = np.abs((PARAMS*max_ur).reshape(-1, 1))
     sensitivities = normalizing_factor*deriv_CR
     print(sensitivities)
 
-    # Compute the sums along each column
-    sums = np.sum(sensitivities, axis=0)
-
-    # Compute the contributions
-    contributions = sensitivities/sums
+    # Get absolute values for plotting stacked bar
+    abs_sensitivities = np.abs(sensitivities)
 
     # Initialize figure
-    plt.figure(figsize=(10, 4), dpi=300)
+    plt.figure(figsize=(10, 5), dpi=300)
 
     # Loop through each row and plot stacked bar chart
-    bottom = np.zeros(sensitivities.shape[1])
-    for row in sensitivities:
-        plt.bar(r_points, row, bottom=bottom)
+    bottom = np.zeros(abs_sensitivities.shape[1])
+    for idx, row in enumerate(abs_sensitivities):
+        plt.bar(r_points, row, bottom=bottom, label=param_labels[idx])
         bottom += row
     
     # Plot settings
     plt.xlabel('Radial cooordinate, $r$')
-    plt.ylabel('Sensitivity')
+    plt.ylabel('Abs. Sensitivity, $|S_{X_{i}}^{u_{r}}|$')
+    plt.legend()
     plt.tight_layout()
     plt.show()
