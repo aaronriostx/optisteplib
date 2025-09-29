@@ -29,6 +29,9 @@ tstart=`date +%s%N`
 # Execute python workflow
 python compute_twc_derivatives.py
 
+# Generate the derivative profiles
+python plot_derivatives.py
+
 # Print end time stamp
 tend=`date +%s%N`
 

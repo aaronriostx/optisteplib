@@ -53,3 +53,7 @@ The execution will take a few minutes since each simulation is ran indepedently.
 * ``twc_derivatives_curtis_reid.npz``
 * ``twc_derivatives_gill_murray.npz``
 * ``twc_derivatives_auto_dx.npz``
+
+In the latest execution, the SLURM job takes ~45 minutes to find the optimal step size for the elastic modulus, Poisson's ratio and the applied pressure loads. 
+The derivative profiles are automatically generated that compares the optimal step size selection algorithms. The image file ``twc_derivative_profiles.png`` is generated
+and shows the partial derivative of radial displacements with respect to each perturbed parameter.
