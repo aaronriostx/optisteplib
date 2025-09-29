@@ -2,7 +2,7 @@ import inspect
 import os
 import sys
 import pathlib
-import optistep as sp
+import optistep as opti
 
 # Configuration file for the Sphinx documentation builder.
 #
