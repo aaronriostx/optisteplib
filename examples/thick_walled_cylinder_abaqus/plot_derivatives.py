@@ -18,15 +18,17 @@ deriv_param_labels = [r"$\frac{\partial u_{r}}{\partial E}$",
                         r"$\frac{\partial u_{r}}{\partial \nu}$",
                         r"$\frac{\partial u_{r}}{\partial p_{i}}$",
                         r"$\frac{\partial u_{r}}{\partial p_{o}}$"]
+# Temporary r data
+r_points = np.linspace(10, 20, num=20, endpoint=True)
 
 # Plot data
 for param_id in param_ids:
 
     # First y-axis
-    ax[param_id].plot(curtis_reid_derivs['derivatives'][param_id, :], 'k')
-    ax[param_id].scatter(curtis_reid_derivs['derivatives'][param_id, :], marker='o', facecolors='none', edgecolors='red', label='Curtis-Reid', zorder=2)
-    ax[param_id].scatter(gill_murray_derivs['derivatives'][param_id, :], marker='+', label='Gill-Murray', zorder=2)
-    ax[param_id].scatter(auto_dx_derivs['derivatives'][param_id, :], marker='x', label='AutoDX', zorder=2)
+    ax[param_id].plot(r_points, curtis_reid_derivs['derivatives'][param_id, :], 'k')
+    ax[param_id].scatter(r_points, curtis_reid_derivs['derivatives'][param_id, :], marker='o', facecolors='none', edgecolors='red', label='Curtis-Reid', zorder=2)
+    ax[param_id].scatter(r_points, gill_murray_derivs['derivatives'][param_id, :], marker='+', label='Gill-Murray', zorder=2)
+    ax[param_id].scatter(r_points, auto_dx_derivs['derivatives'][param_id, :], marker='x', label='AutoDX', zorder=2)
     ax[param_id].set_xlabel('Radial cooordinate, $r$')
     ax[param_id].set_ylabel(f'{deriv_param_labels[param_id]}', fontsize=16)
     ax[param_id].tick_params(axis="y")
