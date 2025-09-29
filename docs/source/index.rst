@@ -11,25 +11,25 @@ Quick Access
       :link: theory/index
       :link-type: doc
 
-      Theory of optimal step size selection algorithms implemented in StepPyLib
+      Theory of optimal step size selection algorithms implemented in OptiStepLib
 
    .. grid-item-card:: :octicon:`gear` Optimal Step Size Selection Tools
       :link: tools/index
       :link-type: doc
 
-      Modules and minimal examples for using StepPyLib optimal step size selection algorithms.
+      Modules and minimal examples for using OptiStepLib optimal step size selection algorithms.
 
    .. grid-item-card:: :octicon:`beaker` Numerical Examples
       :link: numerical_examples/index
       :link-type: doc
 
-      Numerical examples showcasing StepPyLib capabilities
+      Numerical examples showcasing OptiStepLib capabilities
 
    .. grid-item-card:: :octicon:`question` Help & References
       :link: help_and_reference/index
       :link-type: doc
 
-      Modules and minimal examples for using StepPyLib optimal step size selection algorithms.
+      Modules and minimal examples for using OptiStepLib optimal step size selection algorithms.
 
 
 .. Optimal step size selection theory
