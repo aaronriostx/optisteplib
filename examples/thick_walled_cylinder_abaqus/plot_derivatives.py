@@ -1,4 +1,5 @@
 import numpy as np
+import matplotlib.pyplot as plt
 import steppy as sp
 
 # Import .npz derivative results
