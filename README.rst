@@ -1,6 +1,6 @@
-#########
-StepPyLib
-#########
+###########
+OptiStepLib
+###########
 
 A simple, standalone Python library incorporating optimal step size selection methods
 for finite difference derivative approximations.
@@ -18,7 +18,7 @@ Cloning the repository
 
 .. code-block:: bash
 
-   $ git clone git@github.com:aaronriostx/steppylib.git
+   $ git clone git@github.com:aaronriostx/optisteplib.git
 
 Conda environment
 -----------------
@@ -29,11 +29,11 @@ Set up the dependencies of this repository using the ``environment.yml`` file.
 
 .. code-block:: bash
 
-   $ cd <path-to-steppylib>
+   $ cd <path-to-optisteplib>
    $ conda env create -f environment.yml
-   $ conda activate steppylib-env
+   $ conda activate optisteplib-env
 
-2. Add ``steppylib`` to the conda environment
+2. Add ``optisteplib`` to the conda environment
 
 .. code-block:: bash
 
@@ -48,7 +48,7 @@ The documentation of the library can be built locally.
 
 .. code-block:: bash
 
-   $ conda activate steppylib-env
+   $ conda activate optisteplib-env
 
 2. Change directory to ``docs`` directory and make a ``build`` directory.
 
