@@ -41,7 +41,7 @@ exclude_patterns = []
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
 html_theme = "sphinx_book_theme"
-html_logo = "_static/OptiStepLib-1000x300.png"
+html_logo = "_static/OptiStepLib-removebg.png"
 html_theme_options = {
     "logo": {"text": release},
     "content_footer_items": ["last-updated"],
