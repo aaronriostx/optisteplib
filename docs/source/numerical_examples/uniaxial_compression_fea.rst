@@ -99,4 +99,5 @@ The parial derivatives with respect to each input parameter is derived and evalu
     [ 1.51367188e-02]
     [ 3.99909019e-02]]
 
-Since the number of maximum function calls was surpassed, the algorithm exited without finding the true minimum error for each derivative. However, this gives us an intuition of how the derivatives get computed.
+Since the number of maximum function calls was surpassed, the algorithm exited without finding the true minimum error for each derivative.
+However, this gives us an intuition of how the derivatives get computed. 
