@@ -148,7 +148,7 @@ def central_difference_2nd_order(func, x, hs):
 
     return phi
 
-def jacobian(func, x, h, method="central", *args, **kwargs):
+def jacobian(func, x, h, f0, method="central",  *args, **kwargs):
     """
     Compute Jacobian of f: R^m -> R^n using finite differences.
 
@@ -160,6 +160,8 @@ def jacobian(func, x, h, method="central", *args, **kwargs):
         Input vector.
     h : ndarray, shape (m,)
         Step sizes for each input variable.
+    f0 : ndarray
+        Nominal function evaluation vector (R^n).
     method : str
         "forward", "backward", or "central"
 
@@ -170,10 +172,10 @@ def jacobian(func, x, h, method="central", *args, **kwargs):
     """
     x = np.asarray(x, dtype=float)
     h = np.asarray(h, dtype=float)
+    f0 = np.asarray(f0, dtype=float)
 
-    f0 = func(x, *args, **kwargs)
-    n = f0.size   # number of outputs
-    m = x.size    # number of inputs
+    m = x.size
+    n = f0.size
     J = np.zeros((m, n))
 
     for i in range(m):
@@ -199,7 +201,7 @@ def jacobian(func, x, h, method="central", *args, **kwargs):
 
     return J
 
-def hessian(f, x, h, method="central", *args, **kwargs):
+def hessian(f, x, h, f0, method="central", *args, **kwargs):
     """
     Compute Hessian(s) of a function f: R^m -> R^n.
     
@@ -211,6 +213,8 @@ def hessian(f, x, h, method="central", *args, **kwargs):
         Input vector.
     h : ndarray, shape (m,)
         Step sizes for each input.
+    f0 : ndarray
+        Nominal function evaluation vector (R^n).
     method : str
         "forward", "backward", or "central".
     
@@ -222,7 +226,7 @@ def hessian(f, x, h, method="central", *args, **kwargs):
     """
     x = np.asarray(x, dtype=float)
     h = np.asarray(h, dtype=float)
-    f0 = np.atleast_1d(f(x, *args, **kwargs))  # ensure vector output
+    f0 = np.atleast_1d(f0)
     n = f0.size
     m = len(x)
 
