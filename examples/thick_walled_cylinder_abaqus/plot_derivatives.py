@@ -19,7 +19,7 @@ deriv_param_labels = [r"$\frac{\partial u_{r}}{\partial E}$",
                         r"$\frac{\partial u_{r}}{\partial p_{i}}$",
                         r"$\frac{\partial u_{r}}{\partial p_{o}}$"]
 # Temporary r data
-r_points = np.linspace(10, 20, num=20, endpoint=True)
+r_points = np.linspace(10, 20, num=21, endpoint=True)
 
 # Plot data
 for param_id in param_ids:
