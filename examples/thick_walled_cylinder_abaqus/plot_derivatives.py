@@ -7,7 +7,7 @@ gill_murray_derivs = np.load('twc_derivatives_gill_murray.npz')
 auto_dx_derivs = np.load('twc_derivatives_auto_dx.npz')
 
 # Initialize figure
-nvars = curtis_reid_derivs.shape[0]
+nvars = curtis_reid_derivs['derivatives'].shape[0]
 
 fig, ax = plt.subplots(nvars, 1, figsize=(8,17), dpi=300)
 
@@ -22,10 +22,10 @@ deriv_param_labels = [r"$\frac{\partial u_{r}}{\partial E}$",
 for param_id in param_ids:
 
     # First y-axis
-    ax[param_id].plot(r_points, curtis_reid_derivs[param_id, :], 'k')
-    ax[param_id].scatter(r_points, curtis_reid_derivs[param_id, :], marker='o', facecolors='none', edgecolors='red', label='Curtis-Reid', zorder=2)
-    ax[param_id].scatter(r_points, gill_murray_derivs[param_id, :], marker='+', label='Gill-Murray', zorder=2)
-    ax[param_id].scatter(r_points, auto_dx_derivs[param_id, :], marker='x', label='AutoDX', zorder=2)
+    ax[param_id].plot(r_points, curtis_reid_derivs['derivatives'][param_id, :], 'k')
+    ax[param_id].scatter(r_points, curtis_reid_derivs['derivatives'][param_id, :], marker='o', facecolors='none', edgecolors='red', label='Curtis-Reid', zorder=2)
+    ax[param_id].scatter(r_points, gill_murray_derivs['derivatives'][param_id, :], marker='+', label='Gill-Murray', zorder=2)
+    ax[param_id].scatter(r_points, auto_dx_derivs['derivatives'][param_id, :], marker='x', label='AutoDX', zorder=2)
     ax[param_id].set_xlabel('Radial cooordinate, $r$')
     ax[param_id].set_ylabel(f'{deriv_param_labels[param_id]}', fontsize=16)
     ax[param_id].tick_params(axis="y")
