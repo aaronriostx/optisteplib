@@ -1,6 +1,5 @@
 import numpy as np
 import matplotlib.pyplot as plt
-import steppy as sp
 
 # Import .npz derivative results
 curtis_reid_derivs = np.load('twc_derivatives_curtis_reid.npz')

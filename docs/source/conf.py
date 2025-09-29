@@ -2,7 +2,7 @@ import inspect
 import os
 import sys
 import pathlib
-import steppy as sp
+import optistep as sp
 
 # Configuration file for the Sphinx documentation builder.
 #
@@ -12,7 +12,7 @@ import steppy as sp
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
-project = 'StepPyLib'
+project = 'OptiStepLib'
 copyright = '2025, G. Aaron Rios'
 author = 'G. Aaron Rios'
 release = '0.1.0'
