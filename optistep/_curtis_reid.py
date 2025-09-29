@@ -83,8 +83,8 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     while (iters < max_iters):
         
         # Compute the finite differences
-        forward_fd = jacobian(f, x, f0, h_i, method="forward", *args, **kwargs)
-        central_fd = jacobian(f, x, f0, h_i, method="central", *args, **kwargs)
+        forward_fd = jacobian(f, x, h_i, f0, method="forward", *args, **kwargs)
+        central_fd = jacobian(f, x, h_i, f0, method="central", *args, **kwargs)
 
         # Compute the truncation error norm
         epsilon_t = np.linalg.norm(truncation_error_estimate(forward_fd, central_fd), ord=p_norm_order, axis=1)
