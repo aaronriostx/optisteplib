@@ -3,7 +3,7 @@ import subprocess
 
 import h5py as h5
 import numpy as np
-import steppy as sp
+import optistep as opti
 
 from datetime import datetime
 
@@ -66,7 +66,7 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
 
     # Substitute parameters in input files (overwrite the original file in the simulation directory)
     for input_file in input_file_list:
-        sp.substitute_params(input_file, input_file, parameter_labels, PARAMS)
+        opti.substitute_params(input_file, input_file, parameter_labels, PARAMS)
     
     # Copy user-subroutine and environment file
     subprocess.call([f"cp ../../{user_subroutine_file} ./"], shell=True)
@@ -101,21 +101,21 @@ eps = 1e-1
 # Call the optimal step size algorithms and export each result to npz
 PARAMS_nominal = np.array([E, nu, pi, po])
 
-h_opt, deriv = sp.curtis_reid(twc_model, PARAMS_nominal, 
+h_opt, deriv = opti.curtis_reid(twc_model, PARAMS_nominal, 
                               verbose=True, max_function_calls=max_f_calls, machine_epsilon=error_bound)
 print(f"Curtis-Reid h_opt: {h_opt}")
 print(f"Curtis-Reid derivatives: {deriv}")
 output_npz_filename = "twc_derivatives_curtis_reid.npz"
 np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
 
-h_opt, deriv = sp.gill_murray(twc_model, PARAMS_nominal, 
+h_opt, deriv = opti.gill_murray(twc_model, PARAMS_nominal, 
                               verbose=True, max_function_calls=max_f_calls, error_bound=error_bound)
 print(f"Gill-Murray h_opt: {h_opt}")
 print(f"Gill-Murray derivatives: {deriv}")
 output_npz_filename = "twc_derivatives_gill_murray.npz"
 np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
 
-h_opt, deriv = sp.auto_dx(twc_model, PARAMS_nominal,
+h_opt, deriv = opti.auto_dx(twc_model, PARAMS_nominal,
                           verbose=True, max_function_calls=max_f_calls, desired_TE_error=error_bound, eps=eps)
 print(f"AutoDX h_opt: {h_opt}")
 print(f"AutoDX derivatives: {deriv}")
