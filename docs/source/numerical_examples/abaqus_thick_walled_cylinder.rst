@@ -41,7 +41,12 @@ Running the SLURM workflow
 .. attention:: The following workflow requires access to Abaqus and is recommended to be executed on a high-performance computing cluster (HPC).
     For UTSA researchers, use `ARC <https://www.utsa.edu/techsolutions/ResearchSupport/hpc.html>`_. The following instructions are tailored for ARC.
 
-After logging into the HPC (ARC in this case), we need to locate the SLURM batch script, ``compute_twc_derivs_slurm.job``
+After logging into the HPC (ARC in this case), we need to locate and run the SLURM batch script, ``compute_twc_derivs_slurm.job``.
+
+.. code-block:: bash
+
+    $ cd <path-to-steppylib>/examples/thick_walled_cylinder_abaqus/
+    $ sbatch compute_twc_derivs_slurm.job
 
 The execution will take a few minutes since each simulation is ran indepedently. In the end, three NumPy files will be generated and will be used for post-processing:
 
