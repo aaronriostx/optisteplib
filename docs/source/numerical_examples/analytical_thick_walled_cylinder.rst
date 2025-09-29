@@ -1,3 +1,5 @@
+.. _analytical-thick-walled-cylinder:
+
 Analytical Thick-walled Cylinder
 ================================
 
