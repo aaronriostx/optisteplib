@@ -17,6 +17,8 @@
 .. _PR-19: https://github.com/aaronriostx/optisteplib/pull/19
 .. _Issue-15: https://github.com/aaronriostx/optisteplib/issues/15
 .. _PR-21: https://github.com/aaronriostx/optisteplib/pull/21
+.. _Issue-19: https://github.com/aaronriostx/optisteplib/issues/19
+.. _PR-22: https://github.com/aaronriostx/optisteplib/pull/22
 
 #########
 Changelog
@@ -38,6 +40,7 @@ Internal Changes
 - Updated Curtis-Reid, Gill-Murray and AutoDX to handle scalar, multivalued and multivariate functions (Issue-14_, PR-16_)
 - Added example showing how optimal step size selection algorithms are used for a finite element simulation (Issue-17_, PR-19_)
 - Renaming the project to OptiStepLib (Issue-15_, PR-21_)
+- Updating jacobian and hessian functions to require f0 evaluation to prevent duplicate evaluations (Issue-19_, PR-22_)
 
 Documentation
 =============
