@@ -1,10 +1,10 @@
 Curtis-Reid
 ===========
 
-steppy.curtis_reid
+optistep.curtis_reid
 ------------------
 
-.. automodule:: steppy.curtis_reid
+.. automodule:: optistep.curtis_reid
     :noindex:
     :members:
     :show-inheritance:

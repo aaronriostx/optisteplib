@@ -1,10 +1,10 @@
 Gill-Murray
 ===========
 
-steppy.gill_murray
+optistep.gill_murray
 ------------------
 
-.. automodule:: steppy.gill_murray
+.. automodule:: optistep.gill_murray
     :noindex:
     :members:
     :show-inheritance:
