@@ -48,7 +48,7 @@ Let's set up the problem by first importing the necessary libraries, defining th
         po = PARAMS[5]
 
         # Define the 1d mesh
-        r_points = np.linspace(ri, ro, num=20)
+        r_points = np.linspace(10, 20, num=20)
 
         # Compute radial displacement
         A = ((ri**2)*(ro**2)*(po-pi))/((ro**2)-(ri**2))
@@ -105,7 +105,7 @@ In addition, we can compute the analtyical partial derivatives which can be used
         po = PARAMS[5]
 
         # Define the 1d mesh
-        r_points = np.linspace(ri, ro, num=20)
+        r_points = np.linspace(10, 20, num=20)
 
         A = (ri**2*ro**2*(po-pi))/(ro**2 - ri**2)
         B = (ri**2*pi - ro**2*po)/(ro**2 - ri**2)
@@ -124,7 +124,7 @@ In addition, we can compute the analtyical partial derivatives which can be used
         po = PARAMS[5]
 
         # Define the 1d mesh
-        r_points = np.linspace(ri, ro, num=20)
+        r_points = np.linspace(10, 20, num=20)
 
         A = (ri**2*ro**2*(po-pi))/(ro**2 - ri**2)
         B = (ri**2*pi - ro**2*po)/(ro**2 - ri**2)
@@ -143,7 +143,7 @@ In addition, we can compute the analtyical partial derivatives which can be used
         po = PARAMS[5]
 
         # Define the 1d mesh
-        r_points = np.linspace(ri, ro, num=20)
+        r_points = np.linspace(10, 20, num=20)
 
         D = - ri**2 + ro**2  # denominator
 
@@ -165,7 +165,7 @@ In addition, we can compute the analtyical partial derivatives which can be used
         po = PARAMS[5]
 
         # Define the 1d mesh
-        r_points = np.linspace(ri, ro, num=20)
+        r_points = np.linspace(10, 20, num=20)
 
         D = - ri**2 + ro**2  # denominator
 
@@ -187,7 +187,7 @@ In addition, we can compute the analtyical partial derivatives which can be used
         po = PARAMS[5]
 
         # Define the 1d mesh
-        r_points = np.linspace(ri, ro, num=20)
+        r_points = np.linspace(10, 20, num=20)
 
         first_term = (r_points*(1+nu))/E
         second_term = (ri**2*ro**2)/(r_points**2*(ro**2 - ri**2))
@@ -207,7 +207,7 @@ In addition, we can compute the analtyical partial derivatives which can be used
         po = PARAMS[5]
 
         # Define the 1d mesh
-        r_points = np.linspace(ri, ro, num=20)
+        r_points = np.linspace(10, 20, num=20)
 
         first_term = (r_points*(1+nu))/E
         second_term = (ri**2*ro**2)/(r_points**2*(ro**2 - ri**2))
