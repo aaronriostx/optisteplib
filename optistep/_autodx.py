@@ -145,9 +145,12 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
         n = 2
     elif (method=='forward') or (method=='backward'):
         n = 1
+
+    # Compute nominal function evaluation before looping
+    f0 = f(x, *args, **kwargs)
     
     # Compute derivatives with initial step size
-    FD1 = jacobian(f, x, h0, method=method, *args, **kwargs)
+    FD1 = jacobian(f, x, h0, f0, method=method, *args, **kwargs)
 
     # Start loop based on number of iterations
     while (iters <= max_iters):
@@ -164,7 +167,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
             break
 
         # Compute finite difference derivatives and update function calls
-        FD2 = jacobian(f, x, h1, method=method, *args, **kwargs)
+        FD2 = jacobian(f, x, h1, f0, method=method, *args, **kwargs)
 
         # Compute the truncation error and condition error estimate. (TE=Cn*h**n)
         TE, Cn = t_error_estimate(FD1, FD2, h0, t, n)
@@ -211,7 +214,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
             print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
 
             # Recompute jacobian matrix with optimal step sizes
-            FD_final = jacobian(f, x, h_opt, method=method, *args, **kwargs)
+            FD_final = jacobian(f, x, h_opt, f0, method=method, *args, **kwargs)
 
             # Exit algorithm
             return h_opt, FD_final
@@ -230,7 +233,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
             print('All truncation error norms are below desired error tolerance.')
 
             # Recompute jacobian matrix with optimal step sizes
-            FD_final = jacobian(f, x, h_opt, method=method, *args, **kwargs)
+            FD_final = jacobian(f, x, h_opt, f0, method=method, *args, **kwargs)
 
             # Exit algorithm
             return h_opt, FD_final
@@ -250,7 +253,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
                 print(f'Maximum number of function calls surpassed. Exiting with last tested step size: {h_opt}')
 
             # Recompute jacobian matrix with optimal step sizes
-            FD_final = jacobian(f, x, h_opt, method=method, *args, **kwargs)
+            FD_final = jacobian(f, x, h_opt, f0, method=method, *args, **kwargs)
 
             # Exit algorithm
             return h_opt, FD_final

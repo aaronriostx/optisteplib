@@ -136,11 +136,14 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
     # Wrap function with call counter
     f = call_counter(f)
 
+    # Compute nominal function evaluation before looping
+    f0 = f(x, *args, **kwargs)
+
     # Compute initial step size
     hs = initial_hs(f, x, error_bound, *args, **kwargs)
 
     # Compute initial phi
-    phi = hessian(f, x, hs, method="central", *args, **kwargs)
+    phi = hessian(f, x, hs, f0, method="central", *args, **kwargs)
 
     # Compute initial conditional error
     cond_error_current = conditional_error(error_bound, hs, phi, p_norm_order)
@@ -167,7 +170,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
                 hs[idx] = hs[idx]*10
         
         # Compute phi with updated step sizes
-        phi = hessian(f, x, hs, method="central", *args, **kwargs)
+        phi = hessian(f, x, hs, f0, method="central", *args, **kwargs)
 
         # Compute conditional error
         cond_error_current = conditional_error(error_bound, hs, phi, p_norm_order)
@@ -202,7 +205,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
             break
     
     # Compute the derivative with optimal step size
-    deriv_opt = jacobian(f, x, h_i, method="forward", *args, **kwargs)
+    deriv_opt = jacobian(f, x, h_i, f0, method="forward", *args, **kwargs)
 
     # Return optimal step size
     return h_i, deriv_opt

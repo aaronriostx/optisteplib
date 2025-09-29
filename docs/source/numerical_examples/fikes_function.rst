@@ -77,11 +77,14 @@ Now we define an arbitrary step size selection array, evaluate the first-order f
    forward_fd_array = np.zeros((step_size_array.shape))
    central_fd_array = np.zeros((step_size_array.shape))
 
+   # Compute nominal function evaluation
+   f0 = Fike_func(x)
+
    # Compute finite differences at different step sizes
    for idx, h in enumerate(step_size_array.flatten()):
       h = np.array([h])
-      forward_fd_array[0][idx] = opti.jacobian(Fike_func, x, h, method="forward")
-      central_fd_array[0][idx] = opti.jacobian(Fike_func, x, h, method="central")
+      forward_fd_array[0][idx] = opti.jacobian(Fike_func, x, h, f0, method="forward")
+      central_fd_array[0][idx] = opti.jacobian(Fike_func, x, h, f0, method="central")
 
    # Compute the true derivative for reference
    true_dfdx = dFike_dx(x)
