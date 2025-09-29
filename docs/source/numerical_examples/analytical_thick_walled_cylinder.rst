@@ -90,6 +90,147 @@ The analytical displacement against the radial cooordinate is shown by executing
     plt.tight_layout()
     plt.show()
 
+In addition, we can compute the analtyical partial derivatives which can be used to check how much true error we obtained using the finite differences.
+
+.. jupyter-execute::
+
+    def dudE_analytical(PARAMS):
+
+        # Define model parameters
+        E = PARAMS[0]
+        nu = PARAMS[1]
+        ri = PARAMS[2]
+        ro = PARAMS[3]
+        pi = PARAMS[4]
+        po = PARAMS[5]
+
+        # Define the 1d mesh
+        r_points = np.linspace(ri, ro, num=20)
+
+        A = (ri**2*ro**2*(po-pi))/(ro**2 - ri**2)
+        B = (ri**2*pi - ro**2*po)/(ro**2 - ri**2)
+
+        deriv = -((nu+1)/(E**2*r_points))*(B*r_points**2*(-2*nu+1) - A)
+        return deriv
+
+    def dudv_analytical(PARAMS):
+
+        # Define model parameters
+        E = PARAMS[0]
+        nu = PARAMS[1]
+        ri = PARAMS[2]
+        ro = PARAMS[3]
+        pi = PARAMS[4]
+        po = PARAMS[5]
+
+        # Define the 1d mesh
+        r_points = np.linspace(ri, ro, num=20)
+
+        A = (ri**2*ro**2*(po-pi))/(ro**2 - ri**2)
+        B = (ri**2*pi - ro**2*po)/(ro**2 - ri**2)
+
+        deriv = (-B*r_points**2 - 4*B*r_points**2*nu - A)/(E*r_points)
+        return deriv
+
+    def dudri_analytical(PARAMS):
+
+        # Define model parameters
+        E = PARAMS[0]
+        nu = PARAMS[1]
+        ri = PARAMS[2]
+        ro = PARAMS[3]
+        pi = PARAMS[4]
+        po = PARAMS[5]
+
+        # Define the 1d mesh
+        r_points = np.linspace(ri, ro, num=20)
+
+        D = - ri**2 + ro**2  # denominator
+
+        term1 = 2 * pi * ri * (1 - 2*nu) / D
+        term2 = 2 * ri * (1 - 2*nu) * (pi * ri**2 - po * ro**2) / D**2
+        term3 = -2 * ri**3 * ro**2 * (-pi + po) / (r_points**2 * D**2)
+        term4 = -2 * ri * ro**2 * (-pi + po) / (r_points**2 * D)
+
+        return r_points * (nu + 1) * (term1 + term2 + term3 + term4) / E
+
+    def dudro_analytical(PARAMS):
+
+        # Define model parameters
+        E = PARAMS[0]
+        nu = PARAMS[1]
+        ri = PARAMS[2]
+        ro = PARAMS[3]
+        pi = PARAMS[4]
+        po = PARAMS[5]
+
+        # Define the 1d mesh
+        r_points = np.linspace(ri, ro, num=20)
+
+        D = - ri**2 + ro**2  # denominator
+
+        term1 = -2 * po * ro * (1 - 2*nu) / D
+        term2 = -2 * ro * (1 - 2*nu) * (pi * ri**2 - po * ro**2) / D**2
+        term3 = 2 * ri**2 * ro**3 * (-pi + po) / (r_points**2 * D**2)
+        term4 = -2 * ri**2 * ro * (-pi + po) / (r_points**2 * D)
+
+        return r_points * (nu + 1) * (term1 + term2 + term3 + term4) / E
+
+    def dudpi_analytical(PARAMS):
+
+        # Define model parameters
+        E = PARAMS[0]
+        nu = PARAMS[1]
+        ri = PARAMS[2]
+        ro = PARAMS[3]
+        pi = PARAMS[4]
+        po = PARAMS[5]
+
+        # Define the 1d mesh
+        r_points = np.linspace(ri, ro, num=20)
+
+        first_term = (r_points*(1+nu))/E
+        second_term = (ri**2*ro**2)/(r_points**2*(ro**2 - ri**2))
+        third_term = (ri**2*(1-2*nu))/(ro**2 - ri**2)
+
+        deriv = first_term*(second_term + third_term)
+        return deriv
+
+    def dudpo_analytical(PARAMS):
+
+        # Define model parameters
+        E = PARAMS[0]
+        nu = PARAMS[1]
+        ri = PARAMS[2]
+        ro = PARAMS[3]
+        pi = PARAMS[4]
+        po = PARAMS[5]
+
+        # Define the 1d mesh
+        r_points = np.linspace(ri, ro, num=20)
+
+        first_term = (r_points*(1+nu))/E
+        second_term = (ri**2*ro**2)/(r_points**2*(ro**2 - ri**2))
+        third_term = (ro**2*(1-2*nu))/(ro**2 - ri**2)
+
+        deriv = first_term*(-second_term - third_term)
+        return deriv
+
+Now let's construct the analytical jacobian based off the analtyical partial derivative functions.
+
+.. jupyter-execute::
+
+    # Initialize analytical jacobian
+    J = np.zeros((6, 20))
+
+    # Create a list of functions
+    f_array = [dudE_analytical, dudv_analytical,
+               dudri_analytical, dudro_analytical,
+               dudpi_analytical, dudpo_analytical]
+
+    for i in range(6):
+        J[i] = f_array[i](PARAMS)
+
 Computing derivatives with optimal step size methods
 ----------------------------------------------------
 
@@ -126,7 +267,7 @@ Now let's visualize the derivative plots
     for param_id in param_ids:
 
         # First y-axis
-        ax[param_id].plot(r_points, deriv_CR[param_id, :], 'k')
+        ax[param_id].plot(r_points, J[param_id, :], 'k', label='Analytical')
         ax[param_id].scatter(r_points, deriv_CR[param_id, :], marker='o', facecolors='none', edgecolors='red', label='Curtis-Reid', zorder=2)
         ax[param_id].scatter(r_points, deriv_GM[param_id, :], marker='+', label='Gill-Murray', zorder=2)
         ax[param_id].scatter(r_points, deriv_ADX[param_id, :], marker='x', label='AutoDX', zorder=2)
