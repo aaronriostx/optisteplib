@@ -3,7 +3,7 @@ requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "steppylib"
+name = "optisteplib"
 version = "0.1.0"
 license = {text = "MIT license"}
 description = "Python library the implements optimal step size selection algorithms for finite difference derivatives"

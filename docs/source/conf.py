@@ -2,7 +2,7 @@ import inspect
 import os
 import sys
 import pathlib
-import steppy as sp
+import optistep as opti
 
 # Configuration file for the Sphinx documentation builder.
 #
@@ -12,7 +12,7 @@ import steppy as sp
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
-project = 'StepPyLib'
+project = 'OptiStepLib'
 copyright = '2025, G. Aaron Rios'
 author = 'G. Aaron Rios'
 release = '0.1.0'
@@ -41,12 +41,12 @@ exclude_patterns = []
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
 html_theme = "sphinx_book_theme"
-html_logo = "_static/StepPyLib-1000x300.png"
+html_logo = "_static/OptiStepLib-removebg.png"
 html_theme_options = {
     "logo": {"text": release},
     "content_footer_items": ["last-updated"],
     "navigation_depth": 4,
-    "repository_url": "https://github.com/aaronriostx/steppylib",
+    "repository_url": "https://github.com/aaronriostx/optisteplib",
     "repository_branch": "dev",
     "path_to_docs": "docs/source/",
     "use_source_button": True,

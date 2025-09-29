@@ -21,7 +21,7 @@ ml load anaconda3
 ml load abaqus
 
 # Load conda environment
-conda activate steppylib-env
+conda activate optisteplib-env
 
 # Print start time stamp
 tstart=`date +%s%N` 

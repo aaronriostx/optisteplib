@@ -3,7 +3,7 @@ import subprocess
 
 import h5py as h5
 import numpy as np
-import steppy as sp
+import optistep as opti
 
 from datetime import datetime
 
@@ -30,7 +30,7 @@ def test_model(PARAMS, parameter_labels=None, model_template_file="model_templat
     # Substitute parameters
     print("Updating parameters...")
     print(f"PARAMS: {PARAMS}")
-    sp.substitute_params(model_template_file, model_output_file, parameter_labels, PARAMS)
+    opti.substitute_params(model_template_file, model_output_file, parameter_labels, PARAMS)
 
     # Run abaqus simulation
     print("Running abaqus simulation...")
@@ -64,6 +64,6 @@ param_labels = ["L", "W", "H", "E", "nu", "P"]
 PARAMS_nominal= np.array([10, 10, 10, 210000, 0.3, -1000])
 
 # Call optimal step size method
-h_opt, deriv = sp.auto_dx(test_model, PARAMS_nominal, verbose=True, desired_TE_error=1e-5, eps=1e-1, parameter_labels=param_labels)
+h_opt, deriv = opti.auto_dx(test_model, PARAMS_nominal, verbose=True, desired_TE_error=1e-5, eps=1e-1, parameter_labels=param_labels)
 print(f"h_opt: {h_opt}")
 print(f"derivatives: {deriv}")
