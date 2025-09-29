@@ -13,7 +13,7 @@ First, let's import the required libraries and define Fike's function and evalua
 .. jupyter-execute::
 
    import numpy as np
-   import steppy as sp
+   import optistep as opti
    import matplotlib.pyplot as plt
    %matplotlib inline 
 
@@ -28,7 +28,7 @@ algorithms. Let's start with the Curtis-Reid method first.
 .. jupyter-execute::
 
    # Call the Curtis-Reid method
-   h_opt_CR, fd_CR = sp.curtis_reid(Fike_func, x, verbose=True)
+   h_opt_CR, fd_CR = opti.curtis_reid(Fike_func, x, verbose=True)
    print(f'Optimal step size: {h_opt_CR}')
    print(f'Finite difference derivative: {fd_CR}')
 
@@ -37,7 +37,7 @@ Let's do the same with the Gill-Murray method
 .. jupyter-execute::
 
    # Call the Gill-Murray method
-   h_opt_GM, fd_GM = sp.gill_murray(Fike_func, x, verbose=True)
+   h_opt_GM, fd_GM = opti.gill_murray(Fike_func, x, verbose=True)
    print(f'Optimal step size: {h_opt_GM}')
    print(f'Finite difference derivative: {fd_GM}')   
 
@@ -46,7 +46,7 @@ and finally the AutoDX method.
 .. jupyter-execute::
 
    # Call the AutoDX method
-   h_opt_ADX, fd_ADX = sp.auto_dx(Fike_func, x, verbose=True)
+   h_opt_ADX, fd_ADX = opti.auto_dx(Fike_func, x, verbose=True)
    print(f'Optimal step size: {h_opt_ADX}')
    print(f'Finite difference derivative: {fd_ADX}')   
 
@@ -80,8 +80,8 @@ Now we define an arbitrary step size selection array, evaluate the first-order f
    # Compute finite differences at different step sizes
    for idx, h in enumerate(step_size_array.flatten()):
       h = np.array([h])
-      forward_fd_array[0][idx] = sp.jacobian(Fike_func, x, h, method="forward")
-      central_fd_array[0][idx] = sp.jacobian(Fike_func, x, h, method="central")
+      forward_fd_array[0][idx] = opti.jacobian(Fike_func, x, h, method="forward")
+      central_fd_array[0][idx] = opti.jacobian(Fike_func, x, h, method="central")
 
    # Compute the true derivative for reference
    true_dfdx = dFike_dx(x)

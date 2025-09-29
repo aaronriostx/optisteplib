@@ -45,14 +45,14 @@ For example, once we request a compute node on a HPC cluster, we have to load th
     $ ml intel/oneapi
     $ ml anaconda3
     $ ml abaqus 
-    $ conda activate steppylib-env
+    $ conda activate optisteplib-env
 
-Now we can execute the code snippets shown in the previous section. For convenience, we can change directories to ``steppylib/examples/simple_fea_model/`` to run
+Now we can execute the code snippets shown in the previous section. For convenience, we can change directories to ``optisteplib/examples/simple_fea_model/`` to run
 this example.
 
 .. code-block:: bash
     
-    $ cd <path-to-steppylib>/examples/simple_fea_model
+    $ cd <path-to-optisteplib>/examples/simple_fea_model
     $ python test_fea_optimal_step_size.py
 
 Verification of first-order derivatives

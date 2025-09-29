@@ -32,7 +32,7 @@ Let's set up the problem by first importing the necessary libraries, defining th
 .. jupyter-execute::
 
     import numpy as np
-    import steppy as sp
+    import optistep as opti
     import matplotlib.pyplot as plt
     %matplotlib inline
    

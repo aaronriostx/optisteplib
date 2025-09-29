@@ -45,7 +45,7 @@ After logging into the HPC (ARC in this case), we need to locate and run the SLU
 
 .. code-block:: bash
 
-    $ cd <path-to-steppylib>/examples/thick_walled_cylinder_abaqus/
+    $ cd <path-to-optisteplib>/examples/thick_walled_cylinder_abaqus/
     $ sbatch compute_twc_derivs_slurm.job
 
 The execution will take a few minutes since each simulation is ran indepedently. In the end, three NumPy files will be generated and will be used for post-processing:
