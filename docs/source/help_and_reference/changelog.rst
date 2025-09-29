@@ -13,6 +13,8 @@
 .. _PR-12: https://github.com/aaronriostx/optisteplib/pull/12
 .. _Issue-14: https://github.com/aaronriostx/optisteplib/issues/14
 .. _PR-16: https://github.com/aaronriostx/optisteplib/pull/16
+.. _Issue-17: https://github.com/aaronriostx/optisteplib/issues/17
+.. _PR-19: https://github.com/aaronriostx/optisteplib/pull/19
 .. _Issue-15: https://github.com/aaronriostx/optisteplib/issues/15
 .. _PR-21: https://github.com/aaronriostx/optisteplib/pull/21
 
