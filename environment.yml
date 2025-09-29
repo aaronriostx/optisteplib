@@ -1,4 +1,4 @@
-name: steppylib-env
+name: optisteplib-env
 channels:
   - conda-forge
   - default
