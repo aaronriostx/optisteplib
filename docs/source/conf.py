@@ -30,7 +30,12 @@ extensions = [
     "sphinxarg.ext",
     "sphinx_design",
     "jupyter_sphinx",
+    "sphinxcontrib.bibtex"
 ]
+
+bibtex_bibfiles = ["help_and_reference/references.bib"]
+bibtex_default_style = "unsrt"
+bibtex_reference_style = "label"
 
 templates_path = ['_templates']
 exclude_patterns = []
