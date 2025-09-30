@@ -8,10 +8,10 @@ import pandas as pd
 from ._finite_differences import *
 from ._utils import call_counter
 
-def initial_step_size_CR(x, machine_epsilon):
+def initial_step_size_CR(x, machine_epsilon, small_eps=1e-5):
 
     # Compute initial step size
-    h0 = x*(machine_epsilon**(1/3))
+    h0 = (x + small_eps)*(machine_epsilon**(1/3))
     
     return h0
 
@@ -32,7 +32,7 @@ def update_step_size(h_i, u_i, u_target):
 
 def curtis_reid(f, x, h_range=None, target_ratio=100, 
                 machine_epsilon=np.finfo(float).eps, max_iters=100,
-                max_function_calls=100, p_norm_order=2, verbose=False, *args, **kwargs):
+                max_function_calls=100, p_norm_order=2, verbose=False, small_eps=1e-5, *args, **kwargs):
     """Runs the Curtis-Reid algorithm to determine optimal step size for first derivative of a function
 
     User-defined function is used and evaluated at the evaluation point. The algorithm
@@ -49,6 +49,7 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     :param int max_function_calls: (Optional) Maximum number of function calls for the algorithm (Default: 100).
     :param int p_norm_order: Order of the error p-norm. Defaults to L2 norm (Default: 2)
     :param boolean verbose: (Optional) Prints algorithm progression to console (Default: False)
+    :param float small_eps: (Optional) Small positive constant to accomodate input parameters that are 0. (Default: 10**(-5))
 
     :returns: h_opt, first_order_FD_central_derivative
     """
@@ -57,7 +58,7 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     nvars = x.size
 
     # Compute a single initial step size
-    h0 = initial_step_size_CR(x, machine_epsilon)
+    h0 = initial_step_size_CR(x, machine_epsilon, small_eps=small_eps)
     if h_range == None:
         h_range = np.array([1e-3*h0, 1e3*h0])
 
