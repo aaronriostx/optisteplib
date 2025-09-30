@@ -63,8 +63,13 @@ The optimal step size, :math:`h_{opt}` is computed using Mathur's closed-form eq
 .. math::
     h_{opt} = \Big[\frac{d}{n} \frac{1}{|C_{n}|} (\epsilon |F_{\epsilon}| + \delta F_{\delta}) \Big]^{1/(n+d)}
 
-The contribution of truncation and roundoff error is checked similar to Curtis-Reid method :cite:`CurtisReid1974`.
+The contribution of truncation and roundoff error is checked similar to Curtis-Reid method :cite:`CurtisReid1974`, by computing the truncation
+and roundoff error terms at the projected optimal step size.
 
+.. math::
+    u_{r} = \frac{TE(x, h_{opt})}{RE(x, h_{opt})}
+
+If :math:`u_{r}` is within acceptable bounds, then :math:`h_{opt}` and the finite difference derivative is returned.
 
 
 
