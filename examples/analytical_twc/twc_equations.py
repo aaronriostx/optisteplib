@@ -1,0 +1,143 @@
+import numpy as np
+
+def radial_displacement(PARAMS):
+
+    # Define model parameters
+    E = PARAMS[0]
+    nu = PARAMS[1]
+    ri = PARAMS[2]
+    ro = PARAMS[3]
+    pi = PARAMS[4]
+    po = PARAMS[5]
+
+    # Define the 1d mesh
+    r_points = np.linspace(10, 20, num=20)
+
+    # Compute radial displacement
+    A = ((ri**2)*(ro**2)*(po-pi))/((ro**2)-(ri**2))
+    B = (((ri**2)*pi) - ((ro**2)*po) )/((ro**2)-(ri**2))
+    u_r = ((r_points*(1+nu))/E)*((1-(2*nu))*B - (A/(r_points**2)))
+
+    return u_r
+
+def dudE_analytical(PARAMS):
+
+    # Define model parameters
+    E = PARAMS[0]
+    nu = PARAMS[1]
+    ri = PARAMS[2]
+    ro = PARAMS[3]
+    pi = PARAMS[4]
+    po = PARAMS[5]
+
+    # Define the 1d mesh
+    r_points = np.linspace(10, 20, num=20)
+
+    A = (ri**2*ro**2*(po-pi))/(ro**2 - ri**2)
+    B = (ri**2*pi - ro**2*po)/(ro**2 - ri**2)
+
+    deriv = -((nu+1)/(E**2*r_points))*(B*r_points**2*(-2*nu+1) - A)
+    return deriv
+
+def dudv_analytical(PARAMS):
+
+    # Define model parameters
+    E = PARAMS[0]
+    nu = PARAMS[1]
+    ri = PARAMS[2]
+    ro = PARAMS[3]
+    pi = PARAMS[4]
+    po = PARAMS[5]
+
+    # Define the 1d mesh
+    r_points = np.linspace(10, 20, num=20)
+
+    A = (ri**2*ro**2*(po-pi))/(ro**2 - ri**2)
+    B = (ri**2*pi - ro**2*po)/(ro**2 - ri**2)
+
+    deriv = (-B*r_points**2 - 4*B*r_points**2*nu - A)/(E*r_points)
+    return deriv
+
+def dudri_analytical(PARAMS):
+
+    # Define model parameters
+    E = PARAMS[0]
+    nu = PARAMS[1]
+    ri = PARAMS[2]
+    ro = PARAMS[3]
+    pi = PARAMS[4]
+    po = PARAMS[5]
+
+    # Define the 1d mesh
+    r_points = np.linspace(10, 20, num=20)
+
+    D = - ri**2 + ro**2  # denominator
+
+    term1 = 2 * pi * ri * (1 - 2*nu) / D
+    term2 = 2 * ri * (1 - 2*nu) * (pi * ri**2 - po * ro**2) / D**2
+    term3 = -2 * ri**3 * ro**2 * (-pi + po) / (r_points**2 * D**2)
+    term4 = -2 * ri * ro**2 * (-pi + po) / (r_points**2 * D)
+
+    return r_points * (nu + 1) * (term1 + term2 + term3 + term4) / E
+
+def dudro_analytical(PARAMS):
+
+    # Define model parameters
+    E = PARAMS[0]
+    nu = PARAMS[1]
+    ri = PARAMS[2]
+    ro = PARAMS[3]
+    pi = PARAMS[4]
+    po = PARAMS[5]
+
+    # Define the 1d mesh
+    r_points = np.linspace(10, 20, num=20)
+
+    D = - ri**2 + ro**2  # denominator
+
+    term1 = -2 * po * ro * (1 - 2*nu) / D
+    term2 = -2 * ro * (1 - 2*nu) * (pi * ri**2 - po * ro**2) / D**2
+    term3 = 2 * ri**2 * ro**3 * (-pi + po) / (r_points**2 * D**2)
+    term4 = -2 * ri**2 * ro * (-pi + po) / (r_points**2 * D)
+
+    return r_points * (nu + 1) * (term1 + term2 + term3 + term4) / E
+
+def dudpi_analytical(PARAMS):
+
+    # Define model parameters
+    E = PARAMS[0]
+    nu = PARAMS[1]
+    ri = PARAMS[2]
+    ro = PARAMS[3]
+    pi = PARAMS[4]
+    po = PARAMS[5]
+
+    # Define the 1d mesh
+    r_points = np.linspace(10, 20, num=20)
+
+    first_term = (r_points*(1+nu))/E
+    second_term = (ri**2*ro**2)/(r_points**2*(ro**2 - ri**2))
+    third_term = (ri**2*(1-2*nu))/(ro**2 - ri**2)
+
+    deriv = first_term*(second_term + third_term)
+    return deriv
+
+def dudpo_analytical(PARAMS):
+
+    # Define model parameters
+    E = PARAMS[0]
+    nu = PARAMS[1]
+    ri = PARAMS[2]
+    ro = PARAMS[3]
+    pi = PARAMS[4]
+    po = PARAMS[5]
+
+    # Define the 1d mesh
+    r_points = np.linspace(10, 20, num=20)
+
+    first_term = (r_points*(1+nu))/E
+    second_term = (ri**2*ro**2)/(r_points**2*(ro**2 - ri**2))
+    third_term = (ro**2*(1-2*nu))/(ro**2 - ri**2)
+
+    deriv = first_term*(-second_term - third_term)
+    return deriv
