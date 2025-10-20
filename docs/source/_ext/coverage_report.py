@@ -47,7 +47,7 @@ Coverage Summary
 Detailed Coverage Report
 -------------------------
 
-View the detailed interactive `HTML coverage report <../htmlcov/index.html>`_.
+View the detailed interactive `HTML coverage report <../html/coverage.html>`_.
 
 .. note::
    Coverage is automatically calculated from the test suite on each documentation build.
