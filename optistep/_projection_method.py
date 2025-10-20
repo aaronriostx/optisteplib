@@ -39,7 +39,7 @@ def roundoff_error_estimate(f0, machine_epsilon, condition_error, h, method):
     else:
         raise ValueError(f"Invalid finite difference method: '{method}'. Must be 'central' or 'forward'.")
     d = 1
-    RE = (condition_error*F_epsilon + machine_epsilon*F_delta)/(h**(d))
+    RE = (condition_error*F_epsilon + machine_epsilon*F_delta)/(h[:, None]**(d))
     
     return RE
 
@@ -124,6 +124,7 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
         TE, Cn = t_error_estimate(FD1, FD2, h0, 0.5, n)
 
         # Compute the norm of the truncation error for each row in the truncation error array
+        Cn_norm = np.linalg.norm(Cn, ord=p_norm_order, axis=1)
         TE_norm = np.linalg.norm(TE, ord=p_norm_order, axis=1)
 
         # Compute the truncation error slope
@@ -151,8 +152,11 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
                     # Compute the roundoff error estimate at the same step size
                     RE = roundoff_error_estimate(f0, machine_epsilon, condition_error, h0, method)
 
+                    # Compute the norm of the roundoff error for each row in the roundoff error array
+                    RE_norm = np.linalg.norm(RE, ord=p_norm_order, axis=1)
+
                     # Project the optimal step size location
-                    h_opt[te_idx] = projected_h_opt(Cn, RE, machine_epsilon, condition_error, h0, method)
+                    h_opt[te_idx] = projected_h_opt(Cn_norm, RE_norm, machine_epsilon, condition_error, h0, method)
 
         # Exit if all perturbed variables have an assigned optimal step size
         if np.all(h_opt != 0):

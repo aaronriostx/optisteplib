@@ -2,7 +2,7 @@ import optistep as opti
 import numpy as np
 
 def func(x):
-    return np.sin(x[0]**2)*np.exp(x[0])
+    return np.array([np.sin(x[0]**2)*np.exp(x[0]), x[0]**4])
 
 x = np.array([1])
 
