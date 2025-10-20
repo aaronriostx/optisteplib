@@ -59,3 +59,10 @@ Quick Access
    :maxdepth: 2
 
    help_and_reference/index
+
+.. Coverage Report
+.. toctree::
+   :hidden:
+   :maxdepth: 2
+
+   coverage
