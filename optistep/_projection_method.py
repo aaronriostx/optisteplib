@@ -153,6 +153,16 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
 
                     # Project the optimal step size location
                     h_opt[te_idx] = projected_h_opt(Cn, RE, machine_epsilon, condition_error, h0, method)
+
+        # Exit if all perturbed variables have an assigned optimal step size
+        if np.all(h_opt != 0):
+            print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
+
+            # Recompute jacobian matrix with optimal step sizes
+            FD_final = jacobian(f, x, h_opt, f0, method=method, *args, **kwargs)
+
+            # Exit algorithm
+            return h_opt, FD_final
         
         # Update the step size and go back to beginnning
         h0 = h1
