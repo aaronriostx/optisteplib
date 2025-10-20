@@ -23,6 +23,9 @@ release = '0.1.0'
 # Custom extensions
 sys.path.insert(0, os.path.abspath('_ext'))
 
+def setup(app):
+    app.add_css_file('custom.css')
+
 # Add any Sphinx extension module names here, as strings.
 extensions = [
     "sphinx.ext.autodoc",
@@ -64,4 +67,4 @@ html_theme_options = {
     "use_repository_button": True,
 }
 html_static_path = ["_static"]
-html_css_files = ["custom.css"]
+# html_css_files = ["custom.css"]

@@ -8,17 +8,24 @@ def run_coverage_and_generate_rst(app, config):
 
     # Get project root directory
     project_root = os.path.join(app.srcdir, '../..') # Project root (../../optisteplib/)
+
+    # Get build directory
+    build_dir = os.path.join(app.srcdir, '../build/') # Project root (../../optisteplib/)
     
     # Run pytest with coverage
     print("Running pytest with coverage...")
     try:
-        subprocess.run(
-            ["pytest", "--cov=optistep", "--cov-report=html", "--cov-report=term", "tests/"],
-            cwd=project_root, 
-            check=True,
-            capture_output=True,
-            text=True
-        )
+        result = subprocess.run(
+                    ["pytest", "--cov=optistep", "--cov-report=html", "--cov-report=term", "../../tests/"],
+                    cwd=build_dir, 
+                    check=True,
+                    capture_output=True,
+                    text=True
+                )
+
+        # Get coverage output from pytest stdout
+        coverage_output = result.stdout
+
     except subprocess.CalledProcessError as e:
         print(f"Warning: Coverage failed: {e}")
         return
@@ -39,39 +46,41 @@ def run_coverage_and_generate_rst(app, config):
         # Optionally remove the original htmlcov from project root
         shutil.rmtree(htmlcov_src)
         print(f"Removed {htmlcov_src}")
+
+    # Extract just the coverage table from output
+    # pytest --cov outputs the table at the end
+    lines = coverage_output.split('\n')
     
-    # Parse coverage results
-    result = subprocess.run(
-        ["coverage", "report"],
-        cwd=os.path.join(app.srcdir, '..'),
-        capture_output=True,
-        text=True
-    )
-    print(result.stdout)
-    coverage_output = result.stdout
+    # Find the coverage table (starts with dashes or "Name")
+    table_start = None
+    for i, line in enumerate(lines):
+        if 'Name' in line and 'Stmts' in line:
+            table_start = i
+            break
+    
+    if table_start is not None:
+        # Get the table and a few lines after
+        coverage_table = '\n'.join(lines[table_start:])
+    else:
+        coverage_table = coverage_output
     
     # Generate RST file
     rst_content = f"""
 
-OptiStepLib Coverage Report
+Coverage Report
 ===========================
-
-This coverage report is automatically generated when building the documentation.
-
-Coverage Summary
-----------------
-
-.. code-block:: text
-
-{coverage_output}
-
-Detailed Coverage Report
--------------------------
-
-View the detailed interactive `HTML coverage report <../html/coverage.html>`_.
 
 .. note::
    Coverage is automatically calculated from the test suite on each documentation build.
+
+.. raw:: html
+
+   <div style="border: 1px solid #ddd; border-radius: 8px; overflow: hidden; margin: 20px 0;">
+       <iframe src="htmlcov/index.html" 
+               style="width: 100%; height: 800px; border: none;"
+               title="Coverage Report">
+       </iframe>
+   </div>
 
 """
     
