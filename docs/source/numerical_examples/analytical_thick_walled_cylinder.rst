@@ -195,42 +195,70 @@ Furthermore, we can also visualize the total error with respect to the analytica
 Post-processing for parameter contribution
 ------------------------------------------
 
-Now that we have extracted the partial derivatives of radial displacement, we can compute a normalized sensitivity, :math:`S_{X_{i}}^{u_{r}}`.
+Assume that all of the input parameters for the model are normally distributed with 10% coefficient of variation. Assume that the
+mean for each input parameter is the nominal that was used. 
 
 .. math::
-    S_{X_{i}}^{u_{r}} = \frac{\partial u_{r}}{\partial X_{i}} \frac{X_{i}}{\text{max}(|u_{r}|)}
+    E \sim \mathcal{N}(2100000, 210000)
 
-where :math:`\frac{\partial u_{r}}{\partial X_{i}}` is the partial derivative vector of radial displacement with respect to the perturbed input parameter and :math:`X_{i}`, is the nominal parameter input value.
-The normalized sensitivities can be easily computed with the data provided, see below:
+.. math::
+    \nu \sim \mathcal{N}(0.28, 0.028)
+
+.. math::
+    r_{i} \sim \mathcal{N}(10, 1)
+
+.. math::
+    r_{o} \sim \mathcal{N}(20, 2)
+
+.. math::
+    P_{i} \sim \mathcal{N}(10, 1)
+
+.. math::
+    P_{o} \sim \mathcal{N}(1000, 100)   
+
+We can compute the first-order Sobol indices as 
+
+.. math::
+    S_{i}[u_{r}] = \frac{\Big( \frac{\partial u_{r}}{\partial x_{i}} \Big)^{2} \text{Var}(x_{i})}{\sum_{i=1}^{r} \Big( \frac{\partial u_{r}}{\partial x_{i}} \Big)^{2} \text{Var}(x_{i})}
+
+where :math:`r` is the number of perturbed input parameters (6 in this example).
+
+.. jupyter-execute::
+
+    # Assign variance of each parameter from COV
+    COV = 0.10
+    PARAMS_STD = PARAMS*COV
+
+    # Compute the variance
+    PARAMS_VAR = PARAMS_STD**2
+
+Now, we can identify parameter contribution from the computed first-order sensitivities. Let's compute the first-order Sobol indices array.
+
+.. jupyter-execute::
+
+    DENOMINATOR = np.sum((deriv_CR**2)*PARAMS_VAR[:, np.newaxis], axis=0)
+    SOBOL = np.zeros((6, 20))
+
+    for idx, sobol_i in enumerate(SOBOL):
+        SOBOL[idx, :] = (deriv_CR[idx]**2)*PARAMS_VAR[idx] / DENOMINATOR
 
 .. jupyter-execute::
 
     # Set parameter labels for plot
-    param_labels = [r"$E$", r"$\nu$", r"$r_{i}$", r"$r_{o}$", r"$p_{i}$", r"$p_{o}$"]
-
-    # Compute the absolute maximum radial displacement
-    max_ur = np.max(np.abs(radial_displacement_array))
-
-    # Compute the normalized sensitivities (using the derivatives computed by Curtis-Reid).
-    normalizing_factor = np.abs((PARAMS*max_ur).reshape(-1, 1))
-    sensitivities = normalizing_factor*deriv_CR
-    print(sensitivities)
-
-    # Get absolute values for plotting stacked bar
-    abs_sensitivities = np.abs(sensitivities)
+    param_labels = [r"$S_{E}$", r"$S_{\nu}$", r"$S_{r_{i}}$", r"$S_{r_{o}}$", r"$S_{p_{i}}$", r"$S_{p_{o}}$"]
 
     # Initialize figure
-    plt.figure(figsize=(10, 5), dpi=300)
+    plt.figure(figsize=(8, 4), dpi=300)
 
     # Loop through each row and plot stacked bar chart
-    bottom = np.zeros(abs_sensitivities.shape[1])
-    for idx, row in enumerate(abs_sensitivities):
+    bottom = np.zeros(SOBOL.shape[1])
+    for idx, row in enumerate(SOBOL):
         plt.bar(r_points, row, bottom=bottom, label=param_labels[idx])
         bottom += row
-    
+
     # Plot settings
     plt.xlabel('Radial cooordinate, $r$')
-    plt.ylabel('Abs. Sensitivity, $|S_{X_{i}}^{u_{r}}|$')
+    plt.ylabel('Cumulative value of Sobol indices')
     plt.legend()
     plt.tight_layout()
     plt.show()

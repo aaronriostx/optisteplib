@@ -67,4 +67,4 @@ html_theme_options = {
     "use_repository_button": True,
 }
 html_static_path = ["_static"]
-# html_css_files = ["custom.css"]
+html_css_files = ["custom.css"]
