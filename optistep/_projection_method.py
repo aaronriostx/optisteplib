@@ -154,9 +154,11 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
 
                     # Compute the norm of the roundoff error for each row in the roundoff error array
                     RE_norm = np.linalg.norm(RE, ord=p_norm_order, axis=1)
+                    print(f'Cn Norm: {Cn_norm}')
+                    print(f'RE Norm: {RE_norm}')
 
                     # Project the optimal step size location
-                    h_opt[te_idx] = projected_h_opt(Cn_norm, RE_norm, machine_epsilon, condition_error, h0, method)
+                    h_opt[te_idx] = projected_h_opt(Cn_norm, RE_norm, machine_epsilon, condition_error, h0, method)[te_idx] 
 
         # Exit if all perturbed variables have an assigned optimal step size
         if np.all(h_opt != 0):
