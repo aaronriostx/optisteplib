@@ -1,16 +1,20 @@
 # docs/_ext/coverage_report.py
 import subprocess
 import os
+import shutil
 
 def run_coverage_and_generate_rst(app, config):
     """Run pytest coverage and generate RST file"""
+
+    # Get project root directory
+    project_root = os.path.join(app.srcdir, '../..') # Project root (../../optisteplib/)
     
     # Run pytest with coverage
     print("Running pytest with coverage...")
     try:
         subprocess.run(
             ["pytest", "--cov=optistep", "--cov-report=html", "--cov-report=term", "tests/"],
-            cwd=os.path.join(app.srcdir, '../..'),  # Run from project root (../../optisteplib/)
+            cwd=project_root, 
             check=True,
             capture_output=True,
             text=True
@@ -19,6 +23,23 @@ def run_coverage_and_generate_rst(app, config):
         print(f"Warning: Coverage failed: {e}")
         return
     
+    # Move htmlcov to docs/_build/
+    htmlcov_src = os.path.join(project_root, 'htmlcov')
+    htmlcov_dst = os.path.join(app.outdir, 'htmlcov')
+    
+    if os.path.exists(htmlcov_src):
+        # Remove old coverage report if it exists
+        if os.path.exists(htmlcov_dst):
+            shutil.rmtree(htmlcov_dst)
+        
+        # Copy htmlcov to build directory
+        shutil.copytree(htmlcov_src, htmlcov_dst)
+        print(f"Coverage HTML report moved to {htmlcov_dst}")
+        
+        # Optionally remove the original htmlcov from project root
+        shutil.rmtree(htmlcov_src)
+        print(f"Removed {htmlcov_src}")
+    
     # Parse coverage results
     result = subprocess.run(
         ["coverage", "report"],
@@ -26,7 +47,7 @@ def run_coverage_and_generate_rst(app, config):
         capture_output=True,
         text=True
     )
-    
+    print(result.stdout)
     coverage_output = result.stdout
     
     # Generate RST file
