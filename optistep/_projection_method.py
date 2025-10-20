@@ -7,6 +7,7 @@ import pandas as pd
 
 from ._finite_differences import *
 from ._utils import call_counter
+from ._autodx import t_error_estimate, t_error_slope
 
 def initial_large_step_size(x, scale_factor, method, condition_error):
     """
@@ -27,9 +28,39 @@ def initial_large_step_size(x, scale_factor, method, condition_error):
     
     return h0
 
+def roundoff_error_estimate(f0, machine_epsilon, condition_error, h, method):
+
+    if method == 'central':
+        F_epsilon = np.abs(f0)
+        F_delta = 0.5 * np.abs(f0)
+    elif method == 'forward':
+        F_epsilon = 2 * np.abs(f0)
+        F_delta = np.abs(f0)
+    else:
+        raise ValueError(f"Invalid finite difference method: '{method}'. Must be 'central' or 'forward'.")
+    d = 1
+    RE = (condition_error*F_epsilon + machine_epsilon*F_delta)/(h**(d))
+    
+    return RE
+
+def projected_h_opt(Cn, RE, machine_epsilon, condition_error, h, method):
+
+    if method == 'central':
+        d = 1
+        n = 2
+    elif method == 'forward':
+        d = 1
+        n = 1
+    else:
+        raise ValueError(f"Invalid finite difference method: '{method}'. Must be 'central' or 'forward'.")
+
+    h_opt_proj = ((d/n) * (1/np.abs(Cn)) * (RE)*h**(d))**(1/(n+d))
+    return h_opt_proj
+
 def projection_method(f, x, method='central', h_range=None, target_ratio=100, 
-                machine_epsilon=np.finfo(float).eps, max_iters=100,
-                max_function_calls=100, p_norm_order=2, verbose=False, *args, **kwargs):
+                machine_epsilon=np.finfo(float).eps, max_iters=100, TE_tol=0.01,
+                max_function_calls=100, p_norm_order=2, scale_factor=1e3, condition_error=np.finfo(float).eps, 
+                verbose=False, h_limit=2**(-52), *args, **kwargs):
     """Runs the projection method algorithm to determine optimal step size for first derivative of a function
 
     :param callable f: The function to differentiate.
@@ -52,9 +83,83 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
     d = 1 # Order of derivative
     TE_prev = 0
 
+    # Compute the number of perturbed variables and check perturbation flags
+    nvars = x.size
+
     # Wrap function with call counter
     f = call_counter(f)
 
-    # Initialize large step size
     # Compute the initial step size
-    h0 = initial_step_size_ADX(x, eps)
+    h0 = initial_large_step_size(x, scale_factor, method, condition_error)
+
+    # Initialize optimal step size array
+    h_opt = np.zeros(h0.size)
+
+    # Compute the order of accuracy depending on user-defined parameters. Do it only once
+    if method=='central':
+        n = 2
+    elif method=='forward':
+        n = 1
+
+    # Compute nominal function evaluation before looping
+    f0 = f(x, *args, **kwargs)
+    
+    # Compute derivatives with initial step size
+    FD1 = jacobian(f, x, h0, f0, method=method, *args, **kwargs)
+
+    # Start loop based on number of iterations
+    while (iters <= max_iters):
+
+        # Compute the next step size for each perturbed variable
+        h1 = 0.5*h0
+    
+        # Check if the step sizes are not smaller than machine precision
+        if (np.any(h0 <= h_limit)) or (np.any(h1 <= h_limit)):
+            raise ValueError(f'Step sizes (h0,h1) are smaller than {h_limit}. Algorithm terminated.')
+
+        # Compute finite difference derivatives and update function calls
+        FD2 = jacobian(f, x, h1, f0, method=method, *args, **kwargs)
+
+        # Compute the truncation error and condition error estimate. (TE=Cn*h**n)
+        TE, Cn = t_error_estimate(FD1, FD2, h0, 0.5, n)
+
+        # Compute the norm of the truncation error for each row in the truncation error array
+        TE_norm = np.linalg.norm(TE, ord=p_norm_order, axis=1)
+
+        # Compute the truncation error slope
+        slope_TE = t_error_slope(TE, TE_prev, h0, h1)
+
+        # Compute the minimum slope deviation from order of accuracy, n
+        slope_deviation = np.min(np.abs(slope_TE-n), axis=1)
+        slope_deviation = np.atleast_1d(slope_deviation)
+
+        if verbose == True:
+            print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Truncation error norm: {TE_norm} | Min slope deviation: {slope_deviation}  | Step size: {h1} ')
+
+        # Check how close the truncation error slope is to n for each perturbed variable
+        truncation_flag_indices = np.where(slope_deviation <= TE_tol)[0]
+        empty_flag = np.size(truncation_flag_indices)
+        if empty_flag:
+
+            for te_idx in truncation_flag_indices:
+                
+                if np.all(slope_deviation[te_idx] <= TE_tol) and (valid_truncation_flag[te_idx] == False):
+                    print('Valid truncation region detected...')
+                    valid_truncation_flag[te_idx] = True
+                    print(f'Valid truncation flags: {valid_truncation_flag}')
+
+                    # Compute the roundoff error estimate at the same step size
+                    RE = roundoff_error_estimate(f0, machine_epsilon, condition_error, h0, method)
+
+                    # Project the optimal step size location
+                    h_opt[te_idx] = projected_h_opt(Cn, RE, machine_epsilon, condition_error, h0, method)
+        
+        # Update the step size and go back to beginnning
+        h0 = h1
+        FD1 = FD2
+
+        # Update iters and TE error variables
+        iters += 1
+        TE_prev = TE
+
+    return h_opt, FD2
