@@ -13,24 +13,26 @@ nu = 0.28
 pi = 10
 po = 1000
 
-# TODO: apply mesh perturbations
-ri = 10
-ro = 20
+# Geometry parameters
+ri = 13
+ro = 21
 
 # Define labels for parameter substitution
-parameter_labels = ["E", "nu", "pi", "po"]
+parameter_labels = ["E", "nu", "pi", "po", "ri", "ro"]
+
+# Define list of pre-processing scripts
+preprocessing_scripts = ["twc_geometry.py", 
+                         "twc_mesh.py"]
 
 # Define list of input and sub-input files
 input_file_list = ["INPUT.inp", 
-                   "thick_walled_cylinder_mesh.inp",
-                   "thick_walled_cylinder_section_assignment.inp",
-                   "thick_walled_cylinder_sets.inp",
                    "materials.inp",
                    "step.inp",
                    "boundary_conditions.inp",
                    "loads.inp",
                    "output_requests.inp"]
 
+# Define any other dependencies
 user_subroutine_file = "umat_le.f90"
 env_file = "abaqus_v6.env"
 
@@ -61,8 +63,19 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
     os.makedirs(f"twc_{timestamp_str}")
     os.chdir(f"twc_{timestamp_str}/")
 
+    # Copy preprocessing files to build directory
+    ri = PARAMS[4]
+    ro = PARAMS[5]
+    cli_args = [f"--ri {ri} --ro {ro}", 
+                f"--cae_file thick-walled-cylinder.cae"]
+
+    for i, file in enumerate(preprocessing_scripts):
+        subprocess.call([f"cp ../../part_generators/{file} ./"], shell=True)
+        subprocess.run([f"abaqus cae -noGui {file} -- {cli_args[i]}"], shell=True)
+
     # Copy input files to simulation run directory
-    subprocess.call([f"cp ../../input_files/* ./"], shell=True)
+    for file in input_file_list:
+        subprocess.call([f"cp ../../input_files/{file} ./"], shell=True)
 
     # Substitute parameters in input files (overwrite the original file in the simulation directory)
     for input_file in input_file_list:
@@ -75,18 +88,18 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
     # Run the simulation
     subprocess.run(["abaqus", "inp=INPUT", f"job={job_name}", "double=both", "output_precision=full", f"user={user_subroutine_file}", "cpus=4", "interactive"])
 
-    # Copy the post-processing script
-    subprocess.call([f"cp ../../{post_processing_script} ./"], shell=True)
+    # # Copy the post-processing script
+    # subprocess.call([f"cp ../../{post_processing_script} ./"], shell=True)
 
-    # Extract data to .npz file
-    print("Running abaqus post-process...")
-    subprocess.run([f"abaqus cae -noGui {post_processing_script} -- --odb_file '{job_name}.odb' --output_npz_filename '{job_name}.npz' "], shell=True)
+    # # Extract data to .npz file
+    # print("Running abaqus post-process...")
+    # subprocess.run([f"abaqus cae -noGui {post_processing_script} -- --odb_file '{job_name}.odb' --output_npz_filename '{job_name}.npz' "], shell=True)
 
-    # Load the NPZ
-    npz_data = np.load(f"{job_name}.npz")
+    # # Load the NPZ
+    # npz_data = np.load(f"{job_name}.npz")
 
-    # Return the radial displacement data. Get the last frame, the radial displacement at the selected nodes
-    output_data = npz_data['U'][-1][:, 0][NOI_index_array]
+    # # Return the radial displacement data. Get the last frame, the radial displacement at the selected nodes
+    # output_data = npz_data['U'][-1][:, 0][NOI_index_array]
 
     # Return to parent directory
     os.chdir("../../")
@@ -99,25 +112,27 @@ error_bound = 1e-5
 eps = 1e-1
 
 # Call the optimal step size algorithms and export each result to npz
-PARAMS_nominal = np.array([E, nu, pi, po])
+PARAMS_nominal = np.array([E, nu, pi, po, ri, ro])
 
-h_opt, deriv = opti.curtis_reid(twc_model, PARAMS_nominal, 
-                              verbose=True, max_function_calls=max_f_calls, machine_epsilon=error_bound)
-print(f"Curtis-Reid h_opt: {h_opt}")
-print(f"Curtis-Reid derivatives: {deriv}")
-output_npz_filename = "twc_derivatives_curtis_reid.npz"
-np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
+twc_model(PARAMS_nominal)
 
-h_opt, deriv = opti.gill_murray(twc_model, PARAMS_nominal, 
-                              verbose=True, max_function_calls=max_f_calls, error_bound=error_bound)
-print(f"Gill-Murray h_opt: {h_opt}")
-print(f"Gill-Murray derivatives: {deriv}")
-output_npz_filename = "twc_derivatives_gill_murray.npz"
-np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
+# h_opt, deriv = opti.curtis_reid(twc_model, PARAMS_nominal, 
+#                               verbose=True, max_function_calls=max_f_calls, machine_epsilon=error_bound)
+# print(f"Curtis-Reid h_opt: {h_opt}")
+# print(f"Curtis-Reid derivatives: {deriv}")
+# output_npz_filename = "twc_derivatives_curtis_reid.npz"
+# np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
 
-h_opt, deriv = opti.auto_dx(twc_model, PARAMS_nominal,
-                          verbose=True, max_function_calls=max_f_calls, desired_TE_error=error_bound, eps=eps)
-print(f"AutoDX h_opt: {h_opt}")
-print(f"AutoDX derivatives: {deriv}")
-output_npz_filename = "twc_derivatives_auto_dx.npz"
-np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
+# h_opt, deriv = opti.gill_murray(twc_model, PARAMS_nominal, 
+#                               verbose=True, max_function_calls=max_f_calls, error_bound=error_bound)
+# print(f"Gill-Murray h_opt: {h_opt}")
+# print(f"Gill-Murray derivatives: {deriv}")
+# output_npz_filename = "twc_derivatives_gill_murray.npz"
+# np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
+
+# h_opt, deriv = opti.auto_dx(twc_model, PARAMS_nominal,
+#                           verbose=True, max_function_calls=max_f_calls, desired_TE_error=error_bound, eps=eps)
+# print(f"AutoDX h_opt: {h_opt}")
+# print(f"AutoDX derivatives: {deriv}")
+# output_npz_filename = "twc_derivatives_auto_dx.npz"
+# np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)

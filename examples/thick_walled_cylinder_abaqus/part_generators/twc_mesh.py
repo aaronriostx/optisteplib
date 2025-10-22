@@ -1,13 +1,14 @@
 import argparse
-import sys
+import inspect
 import os
+import sys
 
 from abaqus import *
 from abaqusConstants import *
 from caeModules import *
 from driverUtils import executeOnCaeStartup
 
-def main(cae_file, global_seed, mesh_name='twc-mesh', element_type='C3D8R', model_name='thick-walled-cylinder'):
+def main(cae_file, global_seed=3.0, mesh_name='twc-mesh', element_type='C3D8R', model_name='thick-walled-cylinder'):
 
     executeOnCaeStartup()
 
@@ -89,8 +90,30 @@ def main(cae_file, global_seed, mesh_name='twc-mesh', element_type='C3D8R', mode
 
     return 0
 
-if __name__ == "__main__":
-   cae_file = sys.argv[-2]
-   global_seed = sys.argv[-1]
+def get_parser():
+    filename = inspect.getfile(lambda: None)
+    basename = os.path.basename(filename)
+    prog = "abaqus cae -noGui {} --".format(basename)
+    cli_description = "Generates the thick-walled-cylinder mesh file"
+    parser=argparse.ArgumentParser(description=cli_description, prog=prog)
 
-   main(cae_file, global_seed)
+    parser.add_argument('--cae_file', type=str, required=True,
+        help="The cae file")
+    return parser
+
+
+if __name__ == '__main__':
+    parser = get_parser()
+
+    # Abaqus does not strip the CAE options, so we have to skip the unknown options related to the CAE CLI.
+    try:
+        args, unknown = parser.parse_known_args()
+    except SystemExit as err:
+        sys.exit(err.code)
+    # Check for typos in expected arguments. Assumes all arguments use ``--option`` syntax, which is unused by Abaqus.
+    possible_typos = [argument for argument in unknown if argument.startswith("--")]
+    if len(possible_typos) > 0:
+        raise RuntimeError("Found possible typos in CLI option(s) {}".format(possible_typos))
+
+    sys.exit(main(cae_file=args.cae_file,
+                  ))
