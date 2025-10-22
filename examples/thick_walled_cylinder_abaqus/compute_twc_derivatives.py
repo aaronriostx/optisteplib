@@ -25,7 +25,8 @@ preprocessing_scripts = ["twc_geometry.py",
                          "twc_mesh.py"]
 
 # Define list of input and sub-input files
-input_file_list = ["INPUT.inp", 
+input_file_list = ["INPUT.inp",
+                   "thick_walled_cylinder_section_assignment.inp",
                    "materials.inp",
                    "step.inp",
                    "boundary_conditions.inp",
@@ -33,7 +34,6 @@ input_file_list = ["INPUT.inp",
                    "output_requests.inp"]
 
 # Define any other dependencies
-user_subroutine_file = "umat_le.f90"
 env_file = "abaqus_v6.env"
 
 # Define post_processing script to extract data
@@ -45,7 +45,7 @@ NOI_index =[11, 4520, 157, 6290, 156, 6976, 155, 6633, 154, 7418, 153, 6629,
 
 # Wrap the model
 def twc_model(PARAMS, parameter_labels=parameter_labels,
-              input_file_list=input_file_list, user_subroutine_file=user_subroutine_file, 
+              input_file_list=input_file_list, 
               env_file=env_file, post_processing_script=post_processing_script, 
               NOI_index_array=NOI_index, build_directory="build"):
 
@@ -81,12 +81,11 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
     for input_file in input_file_list:
         opti.substitute_params(input_file, input_file, parameter_labels, PARAMS)
     
-    # Copy user-subroutine and environment file
-    subprocess.call([f"cp ../../{user_subroutine_file} ./"], shell=True)
+    # Copy dependencies file
     subprocess.call([f"cp ../../{env_file} ./"], shell=True)
 
     # Run the simulation
-    subprocess.run(["abaqus", "inp=INPUT", f"job={job_name}", "double=both", "output_precision=full", f"user={user_subroutine_file}", "cpus=4", "interactive"])
+    subprocess.run(["abaqus", "inp=INPUT", f"job={job_name}", "double=both", "output_precision=full", "cpus=4", "interactive"])
 
     # # Copy the post-processing script
     # subprocess.call([f"cp ../../{post_processing_script} ./"], shell=True)

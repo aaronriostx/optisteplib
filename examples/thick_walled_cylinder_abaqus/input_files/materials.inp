@@ -1,5 +1,5 @@
 **
-*Material, name=umat
-*User material, constants=2
+*Material, name=metal
+*ELASTIC
 @E@, @nu@
 **

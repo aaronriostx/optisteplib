@@ -25,9 +25,14 @@ def main(cae_file, global_seed=3.0, mesh_name='twc-mesh', element_type='C3D8R', 
     a.Instance(name=model_name+"-1", part=p, dependent=ON)
 
     # Get all the faces and export as a set
-    faces = p.faces
-    p.Set(faces=faces, name='ALL')
+    cells = p.cells
+    p.Set(cells=cells, name='ALL')
 
+    # Define Front Face
+    f = p.faces
+    faces = f.getSequenceFromMask(mask=('[#10 ]', ), )
+    p.Set(faces=faces, name='FRONT-FACE')
+    
     # Define Bottom Surface from face
     f = p.faces
     faces = f.getSequenceFromMask(mask=('[#2 ]', ), )
@@ -42,11 +47,13 @@ def main(cae_file, global_seed=3.0, mesh_name='twc-mesh', element_type='C3D8R', 
     f = p.faces
     faces = f.getSequenceFromMask(mask=('[#4 ]', ), )
     p.Set(faces=faces, name='INTERNAL-SURFACE')
+    p.Surface(side1Faces=faces, name='INTERNAL-SURFACE')
 
     # Define External Surface from face
     f = p.faces
     faces = f.getSequenceFromMask(mask=('[#1 ]', ), )
     p.Set(faces=faces, name='EXTERNAL-SURFACE')
+    p.Surface(side1Faces=faces, name='EXTERNAL-SURFACE')
 
     # Define Bottom Edge Nodes
     e = p.edges
@@ -77,10 +84,11 @@ def main(cae_file, global_seed=3.0, mesh_name='twc-mesh', element_type='C3D8R', 
 
     keep_lines = []
     inside_part = False
+
     for line in lines:
-        if line.strip().startswith("*Part"):
+        if line.strip().startswith("*Node"):
             inside_part = True
-        if inside_part:
+        if inside_part and not line.strip().startswith("*End Part"):
             keep_lines.append(line)
         if line.strip().startswith("*End Part"):
             inside_part = False
