@@ -15,6 +15,9 @@ def main(r1, r2, model_name='thick-walled-cylinder'):
 
     sketch.setPrimaryObject(option=STANDALONE)
 
+    r1 = float(r1)
+    r2 = float(r2)
+
     # Create arc for internal radius
     x1, y1 = 0.0, 0.0
     x2, y2 = 0.0, r1
@@ -46,7 +49,7 @@ def main(r1, r2, model_name='thick-walled-cylinder'):
     return 0
 
 if __name__ == "__main__":
-   r1 = sys.argv[1]
-   r2 = sys.argv[2]
+   r1 = sys.argv[-2]
+   r2 = sys.argv[-1]
 
    main(r1, r2)
