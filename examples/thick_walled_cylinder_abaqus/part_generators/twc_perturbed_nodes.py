@@ -40,7 +40,7 @@ def outer_radius_pertubation(radius_array, ri, ro, pc):
 
     return factors
 
-def main(ri, ro, nodes_file='twc-nodes.inp', output_filename='twc_mesh.inp', pc=1.0):
+def main(ri, ro, nodes_file='twc-nodes.inp', output_filename='twc-nodes.inp', pc=1.0):
 
     # Import the mesh data from .inp file
     nodes = np.loadtxt(nodes_file, delimiter=',')
@@ -59,8 +59,8 @@ def main(ri, ro, nodes_file='twc-nodes.inp', output_filename='twc_mesh.inp', pc=
     ri_nominal = 10.0
     ro_nominal = 20.0
 
-    h_ri = np.abs(ri - ri_nominal)
-    h_ro = np.abs(ro - ro_nominal)
+    h_ri = ri - ri_nominal
+    h_ro = ro - ro_nominal
 
     # Compute scale factors
     ri_factors = inner_radius_pertubation(radius, ri, ro, pc)
@@ -75,7 +75,10 @@ def main(ri, ro, nodes_file='twc-nodes.inp', output_filename='twc_mesh.inp', pc=
         perturbed_radius = (ro_factors*h_ro) + radius
         x_coords_perturbed = perturbed_radius*np.cos(theta)
         y_coords_perturbed = perturbed_radius*np.sin(theta)
-    
+    else:
+        x_coords_perturbed = x_coords
+        y_coords_perturbed = y_coords
+
     # Arrange new node array
     new_nodes = np.array([node_ids, x_coords_perturbed, y_coords_perturbed, z_coords]).T
 
@@ -85,14 +88,11 @@ def main(ri, ro, nodes_file='twc-nodes.inp', output_filename='twc_mesh.inp', pc=
     return 0
 
 def get_parser():
-    filename = inspect.getfile(lambda: None)
-    basename = os.path.basename(filename)
-    prog = "abaqus cae -noGui {} --".format(basename)
-    cli_description = "Generates the thick-walled-cylinder mesh file"
+    script_name = pathlib.Path(__file__)
+    prog = f"python {script_name.name} "
+    cli_description = "Applies perturbation to orphan mesh and writes out an Abaqus sub-input file"
     parser=argparse.ArgumentParser(description=cli_description, prog=prog)
 
-    parser.add_argument('--cae_file', type=str, required=True,
-        help="The cae file")
     parser.add_argument('--ri', type=float, required=True,
         help="The inner radius value")
     parser.add_argument('--ro', type=float, required=True,
@@ -113,7 +113,6 @@ if __name__ == '__main__':
     if len(possible_typos) > 0:
         raise RuntimeError("Found possible typos in CLI option(s) {}".format(possible_typos))
 
-    sys.exit(main(cae_file=args.cae_file,
-                  ri=args.ri,
+    sys.exit(main(ri=args.ri,
                   ro=args.ro
                   ))
