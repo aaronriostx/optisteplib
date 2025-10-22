@@ -7,5 +7,5 @@ A.thick-walled-cylinder.TOP-SURFACE, XSYMM
 A.thick-walled-cylinder.BOTTOM-SURFACE, YSYMM
 ** 
 *Boundary
-A.thick-walled-cylinder.FRONT-FACE, ZSYMM
+A.thick-walled-cylinder.FRONT-AND-BACK-FACE, ZSYMM
 ** 

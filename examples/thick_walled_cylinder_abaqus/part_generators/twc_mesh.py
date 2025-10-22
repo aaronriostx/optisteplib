@@ -8,7 +8,7 @@ from abaqusConstants import *
 from caeModules import *
 from driverUtils import executeOnCaeStartup
 
-def main(cae_file, global_seed=3.0, mesh_name='twc-mesh', element_type='C3D8R', model_name='thick-walled-cylinder'):
+def main(cae_file, global_seed=0.5, mesh_name='twc-mesh', element_type='C3D8R', model_name='thick-walled-cylinder'):
 
     executeOnCaeStartup()
 
@@ -28,11 +28,11 @@ def main(cae_file, global_seed=3.0, mesh_name='twc-mesh', element_type='C3D8R', 
     cells = p.cells
     p.Set(cells=cells, name='ALL')
 
-    # Define Front Face
+    # Define Front and Back Faces
     f = p.faces
-    faces = f.getSequenceFromMask(mask=('[#10 ]', ), )
-    p.Set(faces=faces, name='FRONT-FACE')
-    
+    faces = f.getSequenceFromMask(mask=('[#30 ]', ), )
+    p.Set(faces=faces, name='FRONT-AND-BACK-FACE')
+
     # Define Bottom Surface from face
     f = p.faces
     faces = f.getSequenceFromMask(mask=('[#2 ]', ), )

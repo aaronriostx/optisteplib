@@ -14,8 +14,8 @@ pi = 10
 po = 1000
 
 # Geometry parameters
-ri = 13
-ro = 21
+ri = 10
+ro = 20
 
 # Define labels for parameter substitution
 parameter_labels = ["E", "nu", "pi", "po", "ri", "ro"]
@@ -39,9 +39,9 @@ env_file = "abaqus_v6.env"
 # Define post_processing script to extract data
 post_processing_script = "extract_odb2npy.py"
 
-# Define nodes of interest by index (NOI). These are node indices that go from inner to outer radius
-NOI_index =[11, 4520, 157, 6290, 156, 6976, 155, 6633, 154, 7418, 153, 6629,
-            152, 7993, 151, 7683, 150, 7802, 149, 7435, 10]
+# WARN: These are hard-coded and will change depending on global seed size
+# Reduced by 1 because of indexing
+NOI_index = 1-np.arange(1, 20161, 1008, dtype=int)
 
 # Wrap the model
 def twc_model(PARAMS, parameter_labels=parameter_labels,
@@ -87,18 +87,17 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
     # Run the simulation
     subprocess.run(["abaqus", "inp=INPUT", f"job={job_name}", "double=both", "output_precision=full", "cpus=4", "interactive"])
 
-    # # Copy the post-processing script
-    # subprocess.call([f"cp ../../{post_processing_script} ./"], shell=True)
+    # Copy the post-processing script
+    subprocess.call([f"cp ../../{post_processing_script} ./"], shell=True)
 
-    # # Extract data to .npz file
-    # print("Running abaqus post-process...")
-    # subprocess.run([f"abaqus cae -noGui {post_processing_script} -- --odb_file '{job_name}.odb' --output_npz_filename '{job_name}.npz' "], shell=True)
+    # Extract data to .npz file
+    subprocess.run([f"abaqus cae -noGui {post_processing_script} -- --odb_file '{job_name}.odb' --output_npz_filename '{job_name}.npz' "], shell=True)
 
-    # # Load the NPZ
-    # npz_data = np.load(f"{job_name}.npz")
+    # Load the NPZ
+    npz_data = np.load(f"{job_name}.npz")
 
-    # # Return the radial displacement data. Get the last frame, the radial displacement at the selected nodes
-    # output_data = npz_data['U'][-1][:, 0][NOI_index_array]
+    # Return the radial displacement data. Get the last frame, the radial displacement at the selected nodes
+    output_data = npz_data['U'][-1][:, 0][NOI_index_array]
 
     # Return to parent directory
     os.chdir("../../")
