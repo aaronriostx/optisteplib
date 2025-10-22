@@ -8,13 +8,13 @@ from abaqusConstants import *
 from caeModules import *
 from driverUtils import executeOnCaeStartup
 
-def main(cae_file, global_seed=0.5, mesh_name='twc-mesh', element_type='C3D8R', model_name='thick-walled-cylinder'):
+def main(cae_file, ri, ro, mesh_name='twc-mesh', element_type='C3D8R', model_name='thick-walled-cylinder'):
 
     executeOnCaeStartup()
 
     # Ensure datatype before processing
     cae_file = str(cae_file)
-    global_seed = float(global_seed)
+    global_seed = (ro-ri)/20
 
     # Open the CAE file
     openMdb(pathName=cae_file)
@@ -107,6 +107,10 @@ def get_parser():
 
     parser.add_argument('--cae_file', type=str, required=True,
         help="The cae file")
+    parser.add_argument('--ri', type=float, required=True,
+        help="The inner radius value")
+    parser.add_argument('--ro', type=float, required=True,
+        help="The outer radius value")
     return parser
 
 
@@ -124,4 +128,6 @@ if __name__ == '__main__':
         raise RuntimeError("Found possible typos in CLI option(s) {}".format(possible_typos))
 
     sys.exit(main(cae_file=args.cae_file,
+                  ri=args.ri,
+                  ro=args.ro
                   ))

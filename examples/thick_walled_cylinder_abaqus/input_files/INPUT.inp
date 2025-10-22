@@ -8,7 +8,15 @@
 ***********
 **
 *PART, name=thick-walled-cylinder
-*INCLUDE, input=twc-mesh.inp
+*NODE
+**
+*INCLUDE, input=twc-nodes.inp
+**
+*ELEMENT, type=C3D8R
+**
+*INCLUDE, input=twc-elements.inp
+**
+*INCLUDE, input=twc-sets.inp
 **
 *INCLUDE, input=thick_walled_cylinder_section_assignment.inp
 **
