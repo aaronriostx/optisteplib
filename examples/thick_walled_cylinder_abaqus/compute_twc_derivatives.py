@@ -10,22 +10,22 @@ from datetime import datetime
 # Define default parameters
 E = 2100000
 nu = 0.28
+ri = 10
+ro = 20
 pi = 10
 po = 1000
 
-# Geometry parameters
-ri = 10
-ro = 20
-
 # Define labels for parameter substitution
-parameter_labels = ["E", "nu", "pi", "po", "ri", "ro"]
+parameter_labels = ["E", "nu", "ri", "ro", "pi", "po"]
 
 # Define list of pre-processing scripts
-preprocessing_scripts = ["twc_geometry.py", 
-                         "twc_mesh.py"]
+preprocessing_scripts = ["twc_perturbed_nodes.py"]
 
 # Define list of input and sub-input files
 input_file_list = ["INPUT.inp",
+                   "twc-nodes.inp",   
+                   "twc-elements.inp",
+                   "twc-sets.inp",             
                    "thick_walled_cylinder_section_assignment.inp",
                    "materials.inp",
                    "step.inp",
@@ -41,7 +41,10 @@ post_processing_script = "extract_odb2npy.py"
 
 # WARN: These are hard-coded and will change depending on global seed size
 # Reduced by 1 because of indexing
-NOI_index = 1-np.arange(1, 20161, 1008, dtype=int)
+start_node_ID = 1
+end_node_ID = 20161
+step_length = 1008
+NOI_index = np.arange(start_node_ID, (end_node_ID+step_length), step_length, dtype=int)-1
 
 # Wrap the model
 def twc_model(PARAMS, parameter_labels=parameter_labels,
@@ -63,19 +66,18 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
     os.makedirs(f"twc_{timestamp_str}")
     os.chdir(f"twc_{timestamp_str}/")
 
-    # Copy preprocessing files to build directory
-    ri = PARAMS[4]
-    ro = PARAMS[5]
-    cli_args = [f"--ri {ri} --ro {ro}", 
-                f"--cae_file thick-walled-cylinder.cae"]
-
-    for i, file in enumerate(preprocessing_scripts):
-        subprocess.call([f"cp ../../part_generators/{file} ./"], shell=True)
-        subprocess.run([f"abaqus cae -noGui {file} -- {cli_args[i]}"], shell=True)
-
     # Copy input files to simulation run directory
     for file in input_file_list:
         subprocess.call([f"cp ../../input_files/{file} ./"], shell=True)
+
+    # Copy preprocessing files to build directory
+    ri = PARAMS[2]
+    ro = PARAMS[3]
+    cli_args = [f"--ri {ri} --ro {ro}"]
+
+    for i, file in enumerate(preprocessing_scripts):
+        subprocess.call([f"cp ../../part_generators/{file} ./"], shell=True)
+        subprocess.run([f"python {file} {cli_args[i]}"], shell=True)
 
     # Substitute parameters in input files (overwrite the original file in the simulation directory)
     for input_file in input_file_list:
@@ -105,21 +107,19 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
     return output_data
 
 # Setup some arguments
-max_f_calls = 100
+max_f_calls = 300
 error_bound = 1e-5
 eps = 1e-1
 
 # Call the optimal step size algorithms and export each result to npz
-PARAMS_nominal = np.array([E, nu, pi, po, ri, ro])
+PARAMS_nominal = np.array([E, nu, ri, ro, pi, po])
 
-twc_model(PARAMS_nominal)
-
-# h_opt, deriv = opti.curtis_reid(twc_model, PARAMS_nominal, 
-#                               verbose=True, max_function_calls=max_f_calls, machine_epsilon=error_bound)
-# print(f"Curtis-Reid h_opt: {h_opt}")
-# print(f"Curtis-Reid derivatives: {deriv}")
-# output_npz_filename = "twc_derivatives_curtis_reid.npz"
-# np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
+h_opt, deriv = opti.curtis_reid(twc_model, PARAMS_nominal, 
+                              verbose=True, max_function_calls=max_f_calls, machine_epsilon=error_bound)
+print(f"Curtis-Reid h_opt: {h_opt}")
+print(f"Curtis-Reid derivatives: {deriv}")
+output_npz_filename = "twc_derivatives_curtis_reid.npz"
+np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
 
 # h_opt, deriv = opti.gill_murray(twc_model, PARAMS_nominal, 
 #                               verbose=True, max_function_calls=max_f_calls, error_bound=error_bound)
