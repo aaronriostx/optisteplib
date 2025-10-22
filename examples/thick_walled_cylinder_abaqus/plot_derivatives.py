@@ -23,11 +23,11 @@ nvars = curtis_reid_derivs['derivatives'].shape[0]
 fig, ax = plt.subplots(nvars, 1, figsize=(8,17), dpi=300)
 
 # Select parameter ID
-param_ids = np.array([0, 1, 2, 3])
+param_ids = np.array([0, 1, 2, 3, 4, 5])
 deriv_param_labels = [r"$\frac{\partial u_{r}}{\partial E}$",
                         r"$\frac{\partial u_{r}}{\partial \nu}$",
                         r"$\frac{\partial u_{r}}{\partial r_{i}}$",
-                        r"$\frac{\partial u_{r}}{\partial r_{o}}$"
+                        r"$\frac{\partial u_{r}}{\partial r_{o}}$",
                         r"$\frac{\partial u_{r}}{\partial P_{i}}$",
                         r"$\frac{\partial u_{r}}{\partial P_{o}}$"]
 # Temporary r data
@@ -35,13 +35,14 @@ r_points_analytical = np.linspace(10, 20, num=20, endpoint=True)
 r_points = np.linspace(10, 20, num=21, endpoint=True)
 
 # Compute analytical partial derivatives
-J = np.zeros((4,20))
+J = np.zeros((6,20))
 
 # Create a list of functions
 f_array = [dudE_analytical, dudv_analytical,
+           dudri_analytical, dudro_analytical,
            dudpi_analytical, dudpo_analytical]
 
-for i in range(4):
+for i in range(6):
        J[i] = f_array[i](PARAMS)
 
 # Plot data
