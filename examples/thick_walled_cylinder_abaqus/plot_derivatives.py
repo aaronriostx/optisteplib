@@ -17,17 +17,18 @@ curtis_reid_derivs = np.load('twc_derivatives_curtis_reid.npz')
 # gill_murray_derivs = np.load('twc_derivatives_gill_murray.npz')
 # auto_dx_derivs = np.load('twc_derivatives_auto_dx.npz')
 
-# Initialize figure
 nvars = curtis_reid_derivs['derivatives'].shape[0]
 
-fig, ax = plt.subplots(nvars, 1, figsize=(8,17), dpi=300)
+# Initialize figure
+fig, axes = plt.subplots(2, 3, figsize=(12,6), dpi=300)
+axes = axes.flatten()
 
 # Select parameter ID
 param_ids = np.array([0, 1, 2, 3, 4, 5])
 deriv_param_labels = [r"$\frac{\partial u_{r}}{\partial E}$",
                         r"$\frac{\partial u_{r}}{\partial \nu}$",
-                        r"$\frac{\partial u_{r}}{\partial r_{i}}$",
-                        r"$\frac{\partial u_{r}}{\partial r_{o}}$",
+                        r"$\frac{D u_{r}}{D r_{i}}$",
+                        r"$\frac{D u_{r}}{D r_{o}}$",
                         r"$\frac{\partial u_{r}}{\partial P_{i}}$",
                         r"$\frac{\partial u_{r}}{\partial P_{o}}$"]
 # Temporary r data
@@ -46,18 +47,68 @@ for i in range(6):
        J[i] = f_array[i](PARAMS)
 
 # Plot data
-for param_id in param_ids:
+for i, ax in enumerate(axes):
 
     # First y-axis
-    ax[param_id].plot(r_points_analytical, J[param_id, :], 'k', label='analytical')
-    ax[param_id].scatter(r_points, curtis_reid_derivs['derivatives'][param_id, :], marker='o', facecolors='none', edgecolors='red', label='Curtis-Reid', zorder=2)
-    # ax[param_id].scatter(r_points, gill_murray_derivs['derivatives'][param_id, :], marker='+', label='Gill-Murray', zorder=2)
-    # ax[param_id].scatter(r_points, auto_dx_derivs['derivatives'][param_id, :], marker='x', label='AutoDX', zorder=2)
-    ax[param_id].set_xlabel('Radial cooordinate, $r$')
-    ax[param_id].set_ylabel(f'{deriv_param_labels[param_id]}', fontsize=16)
-    ax[param_id].tick_params(axis="y")
-    ax[param_id].legend()
+    ax.plot(r_points_analytical, J[i, :], 'k', label='analytical')
+    ax.scatter(r_points, curtis_reid_derivs['derivatives'][i, :], marker='o', facecolors='none', edgecolors='red', label='Curtis-Reid', zorder=2)
+    # ax.scatter(r_points, gill_murray_derivs['derivatives'][i, :], marker='+', label='Gill-Murray', zorder=2)
+    # ax.scatter(r_points, auto_dx_derivs['derivatives'][i, :], marker='x', label='AutoDX', zorder=2)
+    ax.set_xlabel('Radial cooordinate, $r$')
+    ax.set_ylabel(f'{deriv_param_labels[i]}', fontsize=16)
+    ax.tick_params(axis="y")
+    ax.legend()
 
 # Plot settings
 plt.tight_layout()
 plt.savefig('twc_derivative_profiles.png', dpi=300)
+
+# # Initialize figure
+# fig, axes = plt.subplots(2, 3, figsize=(12,6), dpi=300)
+# axes = axes.flatten()
+# error_y_labels = [r"$|| \mathbf{E} ||_{\mathbf{u_{r}},E}$",
+#                     r"$|| \mathbf{E} ||_{\mathbf{u_{r}},\nu}$",
+#                     r"$|| \mathbf{E} ||_{\mathbf{u_{r}},r_{i}}$",
+#                     r"$|| \mathbf{E} ||_{\mathbf{u_{r}},r_{o}}$",
+#                     r"$|| \mathbf{E} ||_{\mathbf{u_{r}},P_{i}}$",
+#                     r"$|| \mathbf{E} ||_{\mathbf{u_{r}},P_{o}}$"]
+
+# method_labels = ["central"]
+
+# # Plot data
+# for i, ax in enumerate(axes):
+
+#     # Compute L2 norm against analytical data for each method
+#     relative_error_CR = np.abs(curtis_reid_derivs['derivatives'][i, :] - J[i, :])/np.abs(J[i, :])
+#     error_norm_CR = np.linalg.norm(relative_error_CR, ord=2)
+
+#     # relative_error_GM = np.abs(deriv_GM[i, :] - J[i, :])/np.abs(J[i, :])
+#     # error_norm_GM = np.linalg.norm(relative_error_GM, ord=2)
+
+#     # relative_error_ADX = np.abs(deriv_ADX[i, :] - J[i, :])/np.abs(J[i, :])
+#     # error_norm_ADX = np.linalg.norm(relative_error_ADX, ord=2)
+
+#     # Plot it
+#     x = ['Curtis-Reid']
+#     bars_data = [error_norm_CR]
+#     colors = ['green']
+#     bars = ax.bar(x, bars_data, color=colors)
+
+#     for bar, label in zip(bars, method_labels): 
+#         height = bar.get_height()
+#         ax.text(
+#             bar.get_x() + bar.get_width() / 2,  # x: middle of the bar
+#             height/4,                        # y: halfway up the bar
+#             label,                             # text label
+#             ha='center', va='center',          # center alignment
+#             fontsize=8, color='black',        # text styling
+#             fontweight='bold'
+#                 )
+
+#     ax.set_ylabel(f'{error_y_labels[i]}', fontsize=16)
+#     ax.set_yscale('log')
+#     ax.set_ylim([10**(-16), 10**(0)])
+
+# # Plot settings
+# plt.tight_layout()
+# plt.savefig('twc_derivative_errors.png', dpi=300)
