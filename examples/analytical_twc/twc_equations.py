@@ -141,3 +141,67 @@ def dudpo_analytical(PARAMS):
 
     deriv = first_term*(-second_term - third_term)
     return deriv
+
+# Total derivative w.r.t ri
+
+def DuDri_analytical(PARAMS):
+
+    # Define model parameters
+    E = PARAMS[0]
+    nu = PARAMS[1]
+    ri = PARAMS[2]
+    ro = PARAMS[3]
+    pi = PARAMS[4]
+    po = PARAMS[5]
+
+    # Define the 1d mesh
+    r_points = np.linspace(ri, ro, num=20)
+
+    # Compute partial wrt ri
+    dudri = dudri_analytical(PARAMS)
+
+    # Compute partial wrt r
+    A = ((ri**2)*(ro**2)*(po-pi))/((ro**2)-(ri**2))
+    B = (((ri**2)*pi) - ((ro**2)*po) )/((ro**2)-(ri**2))
+
+    first_term = ((1+nu)/E)*(1 - (2*nu))*B
+    second_term = ((1+nu)/E)*A*(r_points**(-2))
+    dudr = first_term + second_term
+
+    # Assume that DrDri is 1
+    DrDri = 1
+
+    deriv = dudri + (dudr*DrDri) 
+
+    return deriv
+
+def DuDro_analytical(PARAMS):
+
+    # Define model parameters
+    E = PARAMS[0]
+    nu = PARAMS[1]
+    ri = PARAMS[2]
+    ro = PARAMS[3]
+    pi = PARAMS[4]
+    po = PARAMS[5]
+
+    # Define the 1d mesh
+    r_points = np.linspace(ri, ro, num=20)
+
+    # Compute partial wrt ro
+    dudro = dudro_analytical(PARAMS)
+
+    # Compute partial wrt r
+    A = ((ri**2)*(ro**2)*(po-pi))/((ro**2)-(ri**2))
+    B = (((ri**2)*pi) - ((ro**2)*po) )/((ro**2)-(ri**2))
+
+    first_term = ((1+nu)/E)*(1 - (2*nu))*B
+    second_term = ((1+nu)/E)*A*(r_points**(-2))
+    dudr = first_term + second_term
+
+    # Assume that DrDro is 1
+    DrDro = 1
+
+    deriv = dudro + (dudr*DrDro) 
+
+    return deriv

@@ -39,7 +39,7 @@ J = np.zeros((6,20))
 
 # Create a list of functions
 f_array = [dudE_analytical, dudv_analytical,
-           dudri_analytical, dudro_analytical,
+           DuDri_analytical, DuDro_analytical,
            dudpi_analytical, dudpo_analytical]
 
 for i in range(6):
