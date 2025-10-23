@@ -82,7 +82,7 @@ Now let's construct the analytical jacobian based off the analtyical partial der
 
     # Create a list of functions
     f_array = [dudE_analytical, dudv_analytical,
-               dudri_analytical, dudro_analytical,
+               DuDri_analytical, DuDro_analytical,
                dudpi_analytical, dudpo_analytical]
 
     for i in range(6):
@@ -116,8 +116,8 @@ Now let's visualize the derivative plots
     param_ids = np.array([0, 1, 2, 3, 4, 5])
     deriv_param_labels = [r"$\frac{\partial u_{r}}{\partial E}$",
                           r"$\frac{\partial u_{r}}{\partial \nu}$",
-                          r"$\frac{\partial u_{r}}{\partial r_{i}}$",
-                          r"$\frac{\partial u_{r}}{\partial r_{o}}$",
+                          r"$\frac{D u_{r}}{D r_{i}}$",
+                          r"$\frac{D u_{r}}{D r_{o}}$",
                           r"$\frac{\partial u_{r}}{\partial P_{i}}$",
                           r"$\frac{\partial u_{r}}{\partial P_{o}}$"]
 

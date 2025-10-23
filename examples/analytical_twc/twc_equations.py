@@ -69,7 +69,7 @@ def dudri_analytical(PARAMS):
     po = PARAMS[5]
 
     # Define the 1d mesh
-    r_points = np.linspace(ri, ro, num=20)
+    r_points = np.linspace(10, 20, num=20)
 
     D = - ri**2 + ro**2  # denominator
 
@@ -91,7 +91,7 @@ def dudro_analytical(PARAMS):
     po = PARAMS[5]
 
     # Define the 1d mesh
-    r_points = np.linspace(ri, ro, num=20)
+    r_points = np.linspace(10, 20, num=20)
 
     D = - ri**2 + ro**2  # denominator
 
@@ -169,7 +169,7 @@ def DuDri_analytical(PARAMS):
     dudr = first_term + second_term
 
     # Assume that DrDri is 1
-    DrDri = 1
+    DrDri = 1 - np.arange(0, (20), 1)/(20-1)
 
     deriv = dudri + (dudr*DrDri) 
 
@@ -200,7 +200,7 @@ def DuDro_analytical(PARAMS):
     dudr = first_term + second_term
 
     # Assume that DrDro is 1
-    DrDro = 1
+    DrDro = np.arange(0, (20), 1)/(20-1)
 
     deriv = dudro + (dudr*DrDro) 
 
