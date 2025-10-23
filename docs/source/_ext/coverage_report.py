@@ -7,10 +7,10 @@ def run_coverage_and_generate_rst(app, config):
     """Run pytest coverage and generate RST file"""
 
     # Get project root directory
-    project_root = os.path.join(app.srcdir, '../..') # Project root (../../optisteplib/)
+    project_root = os.path.join(app.srcdir, '../..') # (../../optisteplib/)
 
     # Get build directory
-    build_dir = os.path.join(app.srcdir, '../build/') # Project root (../../optisteplib/)
+    build_dir = os.path.join(app.srcdir, '../build/') # (../../optisteplib/build/)
     
     # Run pytest with coverage
     print("Running pytest with coverage...")
@@ -76,7 +76,7 @@ Coverage Report
 .. raw:: html
 
    <div style="border: 1px solid #ddd; border-radius: 8px; overflow: hidden; margin: 20px 0;">
-       <iframe src="htmlcov/index.html" 
+       <iframe src="../htmlcov/index.html" 
                style="width: 100%; height: 800px; border: none;"
                title="Coverage Report">
        </iframe>
