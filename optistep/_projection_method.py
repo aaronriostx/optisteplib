@@ -108,7 +108,7 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
     FD1 = jacobian(f, x, h0, f0, method=method, *args, **kwargs)
 
     # Start loop based on number of iterations
-    while (iters <= max_iters):
+    while (iters <= max_iters) or (f.calls < max_function_calls):
 
         # Compute the next step size for each perturbed variable
         h1 = 0.5*h0
@@ -145,24 +145,24 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
             for te_idx in truncation_flag_indices:
                 
                 if np.all(slope_deviation[te_idx] <= TE_tol) and (valid_truncation_flag[te_idx] == False):
-                    print('Valid truncation region detected...')
                     valid_truncation_flag[te_idx] = True
-                    print(f'Valid truncation flags: {valid_truncation_flag}')
+                    if verbose == True:
+                        print('Valid truncation region detected...')
+                        print(f'Valid truncation flags: {valid_truncation_flag}')
 
                     # Compute the roundoff error estimate at the same step size
                     RE = roundoff_error_estimate(f0, machine_epsilon, condition_error, h0, method)
 
                     # Compute the norm of the roundoff error for each row in the roundoff error array
                     RE_norm = np.linalg.norm(RE, ord=p_norm_order, axis=1)
-                    print(f'Cn Norm: {Cn_norm}')
-                    print(f'RE Norm: {RE_norm}')
 
                     # Project the optimal step size location
                     h_opt[te_idx] = projected_h_opt(Cn_norm, RE_norm, machine_epsilon, condition_error, h0, method)[te_idx] 
-
+        
         # Exit if all perturbed variables have an assigned optimal step size
         if np.all(h_opt != 0):
-            print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
+            if verbose == True:
+                print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
 
             # Recompute jacobian matrix with optimal step sizes
             FD_final = jacobian(f, x, h_opt, f0, method=method, *args, **kwargs)
