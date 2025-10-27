@@ -48,14 +48,28 @@ def theta_tau(PARAMS, j_terms=100):
     TRANSIENT = 2*expression
     return TRANSIENT
 
-def thermal_fin(PARAMS):
+def thermal_fin(PARAMS, time_step=1):
+
+    # Unpack params
+    k, C_p, rho, h_U, Tinf, Tw, b_fin, delta, L, t = PARAMS
     
-    # Get the total solution
-    SS = theta_SS(PARAMS)
-    TRANSIENT = theta_tau(PARAMS)
-    TOTAL_SOLUTION = SS + TRANSIENT
+    # Define the time array
+    time_array = np.arange(0, t+time_step, time_step)
+
+    # Initialize
+    total_solution = np.zeros(len(time_array))
+
+    # Compute temperature at each time step
+    for idx, t in enumerate(time_array):
+        PARAMS = [k, C_p, rho, h_U, Tinf, Tw, b_fin, delta, L, t]
+        SS = theta_SS(PARAMS)
+        TRANSIENT = theta_tau(PARAMS)
+        total_solution[idx] = SS + TRANSIENT
     
-    return TOTAL_SOLUTION
+    # Replace first entry with initial condition
+    total_solution[0] = 0 # (T0 = Tinf)
+    
+    return time_array, total_solution
 
 # Define parameters
 k = 7.1 # W/m K
@@ -69,20 +83,10 @@ delta = 4.75*(10**(-3)) # m
 L = 1 # m
 t = 450 # seconds
 
-time_step = 1 # second
-time_array = np.arange(0, t+time_step, time_step)
+# Assemble the input parameter array and solve
+PARAMS = [k, C_p, rho, h_U, Tinf, Tw, b_fin, delta, L, t]
+time_array, total_solution = thermal_fin(PARAMS)
 
-# Initialize
-total_solution = np.zeros(len(time_array))
-
-# Compute temperature at each time step
-for idx, t in enumerate(time_array):
-    PARAMS = [k, C_p, rho, h_U, Tinf, Tw, b_fin, delta, L, t]
-    solution = thermal_fin(PARAMS)
-    total_solution[idx] = solution
-
-# Initial condition
-total_solution[0] = 0 # (T0 = Tinf)
 plt.figure(figsize=(5, 5), dpi=100)
 plt.plot(time_array, total_solution)
 plt.xlabel('Time [s]')
