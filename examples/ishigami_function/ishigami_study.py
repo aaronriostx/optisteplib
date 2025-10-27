@@ -19,7 +19,7 @@ def relative_error(y, y_hat):
     return np.abs(y-y_hat)/np.abs(y)
 
 # Define evaluation points
-X = np.array([1, 100, np.pi/2])
+X = np.array([1, 0.5, np.pi/2])
 
 # Compute analytical derivatives
 deriv_true = ishigami_derivs(X)
