@@ -81,7 +81,7 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     # Compute nominal function evaluation before looping
     f0 = f(x, *args, **kwargs)
     
-    while (iters < max_iters):
+    while (iters < max_iters) or (f.calls < max_function_calls):
         
         # Compute the finite differences
         forward_fd = jacobian(f, x, h_i, f0, method="forward", *args, **kwargs)
@@ -148,12 +148,13 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
         # Update the iters
         iters = 1 + iters
 
-        # Check if number of function calls are passed limit
-        if (f.calls >= max_function_calls):
-
-            if verbose == True:
-                print(f'Maximum number of function calls surpassed. Exiting with last tested step size: {h_i}')
-            break
+    # Check which conditions were met after loop
+    if not (f.calls < max_function_calls) and (verbose == True):
+        print(f"Maximum number of function calls surpassed. Exiting with last tested step size: {h_i}")
+    elif not (iters < max_iters) and (verbose == True):
+        print(f"Maximum number of iterations surpassed. Exiting with last tested step size: {h_i}")
+    elif (verbose == True):
+        print("Target error ratio met for all perturbed variables successfully.")
 
     return h_i, central_fd
     

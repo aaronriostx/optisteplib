@@ -153,7 +153,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
     FD1 = jacobian(f, x, h0, f0, method=method, *args, **kwargs)
 
     # Start loop based on number of iterations
-    while (iters <= max_iters):
+    while (iters <= max_iters) or (f.calls < max_function_calls):
 
         # Compute the next step size for each perturbed variable
         h1 = t*h0
@@ -193,9 +193,10 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
             for te_idx in truncation_flag_indices:
                 
                 if np.all(slope_deviation[te_idx] <= TE_tol) and (valid_truncation_flag[te_idx] == False):
-                    print('Valid truncation region detected...')
                     valid_truncation_flag[te_idx] = True
-                    print(f'Valid truncation flags: {valid_truncation_flag}')
+                    if verbose==True:
+                        print('Valid truncation region detected...')
+                        print(f'Valid truncation flags: {valid_truncation_flag}')
 
         # Exit condition for roundoff error detection
         roundoff_flag_indices = np.where(slope_deviation >= TE_tol)[0]
@@ -205,13 +206,16 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
             for ro_idx in roundoff_flag_indices:
 
                 if np.any(slope_deviation[ro_idx] >= TE_tol) and (valid_truncation_flag[ro_idx] == True) and (h_opt[ro_idx] == 0):
-                    print('Roundoff region detected by slope deviation...')
                     h_opt[ro_idx] = h0[ro_idx]
-                    print(f'Updated optimal step sizes: {h_opt}')
+                    if verbose == True:
+                        print('Roundoff region detected by slope deviation...')
+                        print(f'Updated optimal step sizes: {h_opt}')
         
         # Exit if all perturbed variables have an assigned optimal step size
         if np.all(h_opt != 0):
-            print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
+
+            if verbose==True:
+                print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
 
             # Recompute jacobian matrix with optimal step sizes
             FD_final = jacobian(f, x, h_opt, f0, method=method, *args, **kwargs)
@@ -230,27 +234,8 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
             if h_opt_correction == True:
                 h_opt = correct_optimal_step_size(h_opt, t, d)
 
-            print('All truncation error norms are below desired error tolerance.')
-
-            # Recompute jacobian matrix with optimal step sizes
-            FD_final = jacobian(f, x, h_opt, f0, method=method, *args, **kwargs)
-
-            # Exit algorithm
-            return h_opt, FD_final
-        
-        # Check if number of function calls are passed limit
-        elif (f.calls >= max_function_calls):
-
-            # Find indicies where h_opt == 0 and replace with last tested step size
-            zero_indicies = np.where(h_opt == 0)[0]
-            h_opt[zero_indicies] = h1[zero_indicies]
-
-            # The current step size is optimal. A correction factor is applied
-            if h_opt_correction == True:
-                h_opt = correct_optimal_step_size(h_opt, t, d)
-            
-            if verbose == True:
-                print(f'Maximum number of function calls surpassed. Exiting with last tested step size: {h_opt}')
+            if verbose==True:
+                print('All truncation error norms are below desired error tolerance.')
 
             # Recompute jacobian matrix with optimal step sizes
             FD_final = jacobian(f, x, h_opt, f0, method=method, *args, **kwargs)
@@ -266,5 +251,25 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
         # Update iters and TE error variables
         iters += 1
         TE_prev = TE
+    
+    # Check which conditions were met after loop
+    if not (f.calls < max_function_calls) and (verbose == True):
+        print(f"Maximum number of function calls surpassed. Exiting with last tested step size: {h_opt}")
+    elif not (iters < max_iters) and (verbose == True):
+        print(f"Maximum number of iterations surpassed. Exiting with last tested step size: {h_opt}")
+    elif (verbose == True):
+        print("Optimal step sizes found for all perturbed variables successfully.")
 
-    return h_opt, FD2
+    # Find indicies where h_opt == 0 and replace with last tested step size
+    zero_indicies = np.where(h_opt == 0)[0]
+    h_opt[zero_indicies] = h1[zero_indicies]
+
+    # The current step size is optimal. A correction factor is applied
+    if h_opt_correction == True:
+        h_opt = correct_optimal_step_size(h_opt, t, d)
+
+    # Recompute jacobian matrix with optimal step sizes
+    FD_final = jacobian(f, x, h_opt, f0, method=method, *args, **kwargs)
+
+    # Exit algorithm
+    return h_opt, FD_final

@@ -149,7 +149,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
     cond_error_current = conditional_error(error_bound, hs, phi, p_norm_order)
 
     # Setup optimization loop
-    while (iters < max_iters):
+    while (iters < max_iters) or (f.calls < max_function_calls):
 
         # Check if all conditional errors are within bounds
         if np.all(cond_error_current <= upper_c_bound) and np.all(cond_error_current >= lower_c_bound):
@@ -185,27 +185,22 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
         # Update number of iterations
         iters += 1
 
-        # Check if number of iterations are passed
-        if iters >= max_iters:
-            break
-
-        # Check if number of function calls are passed limit
-        elif (f.calls >= max_function_calls):
-
-            if verbose == True:
-                print(f'Maximum number of function calls surpassed. Exiting with last tested step size: {h_i}')
-            
-            # Exit algorithm
-            break
-
         # Safety check: If cond. error is inf and h is inf, resort to the rule-of-thumb estimate
-        elif np.all(cond_error_current == np.inf) and np.all(h_i == np.inf):
+        if np.all(cond_error_current == np.inf) and np.all(h_i == np.inf):
             print('Condition error is infinite due to Phi=0. Resorting to rule-of-thumb estimate')
             h_i = np.sqrt(error_bound)*np.ones(nvars)
             break
     
     # Compute the derivative with optimal step size
     deriv_opt = jacobian(f, x, h_i, f0, method="forward", *args, **kwargs)
+
+    # Check which conditions were met after loop
+    if not (f.calls < max_function_calls) and (verbose == True):
+        print(f"Maximum number of function calls surpassed. Exiting with last tested step size: {h_i}")
+    elif not (iters < max_iters) and (verbose == True):
+        print(f"Maximum number of iterations surpassed. Exiting with last tested step size: {h_i}")
+    elif (verbose == True):
+        print("Optimal step sizes found for all perturbed variables successfully.")
 
     # Return optimal step size
     return h_i, deriv_opt
