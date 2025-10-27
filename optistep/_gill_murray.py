@@ -8,6 +8,8 @@ import pandas as pd
 from ._finite_differences import *
 from ._utils import call_counter
 
+np.seterr(divide='ignore', invalid='ignore')
+
 def initial_hs(f, x, error_bound, *args, **kwargs):
     """Computes the initial step size for the 2nd order FD derivative (phi).
 

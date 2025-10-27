@@ -9,6 +9,8 @@ from ._finite_differences import *
 from ._utils import call_counter
 from ._autodx import t_error_estimate, t_error_slope
 
+np.seterr(divide='ignore', invalid='ignore')
+
 def initial_large_step_size(x, scale_factor, method, condition_error):
     """
     Calculates the initial large step size based on the input value(s) and a scale factor.
@@ -177,5 +179,13 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
         # Update iters and TE error variables
         iters += 1
         TE_prev = TE
+
+    # Check which conditions were met after loop
+    if not (f.calls < max_function_calls) and (verbose == True):
+        print(f"Maximum number of function calls surpassed. Exiting with last tested step size: {h_opt}")
+    elif not (iters < max_iters) and (verbose == True):
+        print(f"Maximum number of iterations surpassed. Exiting with last tested step size: {h_opt}")
+    elif (verbose == True):
+        print("Optimal step sizes found for all perturbed variables successfully.")
 
     return h_opt, FD2

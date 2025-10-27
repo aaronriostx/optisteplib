@@ -8,6 +8,8 @@ import pandas as pd
 from ._finite_differences import *
 from ._utils import call_counter
 
+np.seterr(divide='ignore', invalid='ignore')
+
 def initial_step_size_CR(x, machine_epsilon, small_eps=1e-5):
 
     # Compute initial step size

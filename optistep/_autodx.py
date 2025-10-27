@@ -8,6 +8,8 @@ import numpy as np
 from ._finite_differences import *
 from ._utils import call_counter
 
+np.seterr(divide='ignore', invalid='ignore')
+
 def initial_step_size_ADX(x, eps):
     """
     Calculates the initial step size based on the input value and a small epsilon.
