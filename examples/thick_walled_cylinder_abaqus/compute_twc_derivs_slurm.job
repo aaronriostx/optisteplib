@@ -13,7 +13,7 @@
 #SBATCH -c 80                 # Number of threads used by each task.
 #SBATCH -t 24:00:00          # Maximum estimated run time (dd-hh:mm:ss)
 #SBATCH --mail-type=ALL      # Mail events to notify (END, FAIL, ALL).
-#SBATCH --mail-user gaaronrios@gmail.com # Define your email here.
+#SBATCH --mail-user=gaaronrios@gmail.com # Define your email here.
 
 # Load required modules.
 ml intel/oneapi
