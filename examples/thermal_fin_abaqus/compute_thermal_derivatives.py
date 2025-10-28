@@ -33,7 +33,7 @@ input_file_list = ["INPUT.inp",
                    "fin-sets.inp",             
                    "fin-section-assignment.inp",
                    "materials.inp",
-                   "predefined-fields.inp"
+                   "predefined-fields.inp",
                    "step.inp",
                    "boundary-conditions.inp",
                    "loads.inp",
