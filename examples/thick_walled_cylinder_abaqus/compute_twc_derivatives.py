@@ -114,23 +114,23 @@ eps = 1e-1
 # Call the optimal step size algorithms and export each result to npz
 PARAMS_nominal = np.array([E, nu, ri, ro, pi, po])
 
-h_opt, deriv = opti.curtis_reid(twc_model, PARAMS_nominal, 
-                              verbose=True, max_function_calls=max_f_calls, machine_epsilon=error_bound)
-print(f"Curtis-Reid h_opt: {h_opt}")
-print(f"Curtis-Reid derivatives: {deriv}")
-output_npz_filename = "twc_derivatives_curtis_reid.npz"
+# h_opt, deriv = opti.curtis_reid(twc_model, PARAMS_nominal, 
+#                               verbose=True, max_function_calls=max_f_calls, machine_epsilon=error_bound)
+# print(f"Curtis-Reid h_opt: {h_opt}")
+# print(f"Curtis-Reid derivatives: {deriv}")
+# output_npz_filename = "twc_derivatives_curtis_reid.npz"
+# np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
+
+h_opt, deriv = opti.gill_murray(twc_model, PARAMS_nominal, 
+                              verbose=True, max_function_calls=max_f_calls, error_bound=error_bound)
+print(f"Gill-Murray h_opt: {h_opt}")
+print(f"Gill-Murray derivatives: {deriv}")
+output_npz_filename = "twc_derivatives_gill_murray.npz"
 np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
 
-# h_opt, deriv = opti.gill_murray(twc_model, PARAMS_nominal, 
-#                               verbose=True, max_function_calls=max_f_calls, error_bound=error_bound)
-# print(f"Gill-Murray h_opt: {h_opt}")
-# print(f"Gill-Murray derivatives: {deriv}")
-# output_npz_filename = "twc_derivatives_gill_murray.npz"
-# np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
-
-# h_opt, deriv = opti.auto_dx(twc_model, PARAMS_nominal,
-#                           verbose=True, max_function_calls=max_f_calls, desired_TE_error=error_bound, eps=eps)
-# print(f"AutoDX h_opt: {h_opt}")
-# print(f"AutoDX derivatives: {deriv}")
-# output_npz_filename = "twc_derivatives_auto_dx.npz"
-# np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
+h_opt, deriv = opti.auto_dx(twc_model, PARAMS_nominal,
+                          verbose=True, max_function_calls=max_f_calls, desired_TE_error=error_bound, eps=eps)
+print(f"AutoDX h_opt: {h_opt}")
+print(f"AutoDX derivatives: {deriv}")
+output_npz_filename = "twc_derivatives_auto_dx.npz"
+np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
