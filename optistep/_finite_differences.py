@@ -217,6 +217,8 @@ def hessian(f, x, h, f0, method="central", main_only=False, *args, **kwargs):
         Nominal function evaluation vector (R^n).
     method : str
         "forward", "backward", or "central".
+    main_only : bool
+        Option to compute mixed derivatives, "True" or "False"
     
     Returns
     -------

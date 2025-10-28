@@ -123,6 +123,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
     :param float upper_c_bound: (Optional) Upper bound to threshold the conditional error (Default: 0.10)
     :param float error_bound: Error bound (Default: 2**(-53))
     :param int max_iters: Maximum iterations of the optimization loop (Default: 100)
+    :param bool main_only: (Optional) Option to compute mixed derivatives in hessian function. (Default: False)
     :param int max_function_calls: (Optional) Maximum number of function calls for the algorithm (Default: 100).
     :param int p_norm_order: Order of the error p-norm. Defaults to L2 norm (Default: 2)
     :param boolean verbose: (Optional) Prints algorithm progression to console (Default: False)
