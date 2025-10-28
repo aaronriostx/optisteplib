@@ -109,6 +109,9 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
     # Compute derivatives with initial step size
     FD1 = jacobian(f, x, h0, f0, method=method, *args, **kwargs)
 
+    # Initialize optimal derivatives to store already found optimal step sizes
+    deriv_opt = np.zeros(FD1.shape)
+
     # Start loop based on number of iterations
     while (iters <= max_iters) and (f.calls < max_function_calls):
 
@@ -160,17 +163,19 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
 
                     # Project the optimal step size location
                     h_opt[te_idx] = projected_h_opt(Cn_norm, RE_norm, machine_epsilon, condition_error, h0, method)[te_idx] 
+
+                    # Compute the corresponding derivative for the perturbed variable and store the value
+                    perturbation_flags = np.zeros(x.size)
+                    perturbation_flags[te_idx] = 1
+                    deriv_opt[te_idx, :] = jacobian(f, x, h_opt, f0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)[te_idx, :]
         
         # Exit if all perturbed variables have an assigned optimal step size
         if np.all(h_opt != 0):
             if verbose == True:
                 print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
 
-            # Recompute jacobian matrix with optimal step sizes
-            FD_final = jacobian(f, x, h_opt, f0, method=method, *args, **kwargs)
-
             # Exit algorithm
-            return h_opt, FD_final
+            return h_opt, deriv_opt
         
         # Update the step size and go back to beginnning
         h0 = h1
@@ -180,12 +185,20 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
         iters += 1
         TE_prev = TE
 
+    # Out of the while loop means that some of the perturbed variables do not have an optimal step size
+    # Replace 0 entries in h_opt and deriv_opt with last tested step sizes
+    zero_h_values_indices = np.where(h_opt == 0)[0].tolist()
+    h_opt[zero_h_values_indices] = h1[zero_h_values_indices]
+
+    zero_deriv_indices = np.all(deriv_opt == 0, axis=1)
+    deriv_opt[zero_deriv_indices] = FD2[zero_deriv_indices]
+
     # Check which conditions were met after loop
     if not (f.calls < max_function_calls) and (verbose == True):
-        print(f"Maximum number of function calls surpassed. Exiting with last tested step size: {h_opt}")
+        print(f"Maximum number of function calls surpassed. Exiting with step size: {h_opt}")
     elif not (iters < max_iters) and (verbose == True):
-        print(f"Maximum number of iterations surpassed. Exiting with last tested step size: {h_opt}")
+        print(f"Maximum number of iterations surpassed. Exiting with step size: {h_opt}")
     elif (verbose == True):
         print("Optimal step sizes found for all perturbed variables successfully.")
 
-    return h_opt, FD2
+    return h_opt, deriv_opt
