@@ -38,7 +38,7 @@ input_file_list = ["INPUT.inp",
                    "boundary-conditions.inp",
                    "loads.inp",
                    "interactions.inp",
-                   "output_requests.inp"]
+                   "output-requests.inp"]
 
 # Wrap the model
 def thermal_fin_model(PARAMS, parameter_labels=parameter_labels,
