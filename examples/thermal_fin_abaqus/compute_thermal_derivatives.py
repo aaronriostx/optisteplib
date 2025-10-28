@@ -37,7 +37,7 @@ input_file_list = ["INPUT.inp",
                    "step.inp",
                    "boundary-conditions.inp",
                    "loads.inp",
-                   "intereactions.inp",
+                   "interactions.inp",
                    "output_requests.inp"]
 
 # Wrap the model
