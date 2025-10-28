@@ -1,7 +1,7 @@
 *Material, name=Material-1
 *Conductivity
- 7.1,
+@k@,
 *Density
-4430.,
+@rho@,
 *Specific Heat
-580.,
+@C_p@,

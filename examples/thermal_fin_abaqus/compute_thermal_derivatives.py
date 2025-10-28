@@ -19,5 +19,59 @@ delta = 4.75*(10**(-3)) # m
 L = 1 # m
 t = 450 # seconds (omitted since we will not perturb this parameter)
 
+# Secondary parameters
+Qv = 735 # W/m3-K
+q_surface = Qv*(Tw - Tinf)*delta # W/m2 ~ (338.909)
+
 # Define parameter labels
 parameter_labels = ["k", "C_p", "rho", "h_U", "Tinf", "Tw", "b_fin", "delta", "L"]
+
+# Define list of input and sub-input files
+input_file_list = ["INPUT.inp",
+                   "fin-nodes.inp",   
+                   "fin-elements.inp",
+                   "fin-sets.inp",             
+                   "fin-section-assignment.inp",
+                   "materials.inp",
+                   "predefined-fields.inp"
+                   "step.inp",
+                   "boundary-conditions.inp",
+                   "loads.inp",
+                   "intereactions.inp"
+                   "output_requests.inp"]
+
+# Wrap the model
+def thermal_fin_model(PARAMS, parameter_labels=parameter_labels,
+                      input_file_list=input_file_list, 
+                      build_directory="build", job_name="thermal_fin"):
+
+    # Make build directory if it does not exist
+    if not os.path.isdir(build_directory):
+        os.makedirs(build_directory)
+
+    # Move to build directory
+    os.chdir(f"{build_directory}/")
+
+    # Make subdirectory for a specific simulation run
+    now = datetime.now()
+    timestamp_str = now.strftime("%Y-%m-%d_%H-%M-%S")
+    os.makedirs(f"thermal_fin_{timestamp_str}")
+    os.chdir(f"thermal_fin_{timestamp_str}/")
+
+    # Copy input files to simulation run directory
+    for file in input_file_list:
+        subprocess.call([f"cp ../../input_files/{file} ./"], shell=True)
+
+    # Substitute parameters in input files (overwrite the original file in the simulation directory)
+    for input_file in input_file_list:
+        opti.substitute_params(input_file, input_file, parameter_labels, PARAMS)
+
+    # Run the simulation
+    subprocess.run(["abaqus", "inp=INPUT", f"job={job_name}", "double=both", "output_precision=full", "cpus=4", "interactive"])
+
+    return 0
+
+# TEST RUN
+PARAMS_nominal = np.array([k, C_p, rho, h_U, Tinf, Tw])
+parameter_labels = ["k", "C_p", "rho", "h_U", "Tinf", "Tw"]
+thermal_fin_model(PARAMS_nominal, parameter_labels=parameter_labels)
