@@ -134,3 +134,10 @@ print(f"AutoDX h_opt: {h_opt}")
 print(f"AutoDX derivatives: {deriv}")
 output_npz_filename = "twc_derivatives_auto_dx.npz"
 np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
+
+h_opt, deriv = opti.projection_method(twc_model, PARAMS_nominal,
+                          verbose=True, max_function_calls=max_f_calls)
+print(f"Proj. Method h_opt: {h_opt}")
+print(f"Proj. Method derivatives: {deriv}")
+output_npz_filename = "twc_derivatives_projection_method.npz"
+np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
