@@ -30,7 +30,7 @@ tstart=`date +%s%N`
 python compute_twc_derivatives.py
 
 # Generate the derivative profiles
-python plot_derivatives.py
+# python plot_derivatives.py
 
 # Print end time stamp
 tend=`date +%s%N`
