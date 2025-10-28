@@ -87,9 +87,18 @@ t = 450 # seconds
 PARAMS = [k, C_p, rho, h_U, Tinf, Tw, b_fin, delta, L, t]
 time_array, total_solution = thermal_fin(PARAMS)
 
+temperature_solution = total_solution*(Tw - Tinf) + Tinf
+
 plt.figure(figsize=(5, 5), dpi=100)
 plt.plot(time_array, total_solution)
 plt.xlabel('Time [s]')
 plt.ylabel(r'$\theta=\frac{T - T_{\infty}}{T_{W} - T_{\infty}}$')
+plt.tight_layout()
+plt.show()
+
+plt.figure(figsize=(5, 5), dpi=100)
+plt.plot(time_array, temperature_solution)
+plt.xlabel('Time [s]')
+plt.ylabel(r'$T$ at fin tip')
 plt.tight_layout()
 plt.show()
