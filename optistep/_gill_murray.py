@@ -108,7 +108,7 @@ def optimal_step_size(error_bound, phi):
     return h_opt
 
 def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10, 
-                error_bound=sys.float_info.epsilon, max_iters=100,
+                error_bound=sys.float_info.epsilon, max_iters=100, main_only=True, 
                 max_function_calls=100, p_norm_order=2, verbose=False, *args, **kwargs):
     
     """Runs the Gill-Murray algorithm to determine optimal step size for first derivative of a function
@@ -145,13 +145,13 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
     hs = initial_hs(f, x, error_bound, *args, **kwargs)
 
     # Compute initial phi
-    phi = hessian(f, x, hs, f0, method="central", *args, **kwargs)
+    phi = hessian(f, x, hs, f0, method="central", main_only=main_only, *args, **kwargs)
 
     # Compute initial conditional error
     cond_error_current = conditional_error(error_bound, hs, phi, p_norm_order)
 
     # Setup optimization loop
-    while (iters < max_iters) or (f.calls < max_function_calls):
+    while (iters < max_iters) and (f.calls < max_function_calls):
 
         # Check if all conditional errors are within bounds
         if np.all(cond_error_current <= upper_c_bound) and np.all(cond_error_current >= lower_c_bound):

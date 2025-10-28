@@ -155,7 +155,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
     FD1 = jacobian(f, x, h0, f0, method=method, *args, **kwargs)
 
     # Start loop based on number of iterations
-    while (iters <= max_iters) or (f.calls < max_function_calls):
+    while (iters <= max_iters) and (f.calls < max_function_calls):
 
         # Compute the next step size for each perturbed variable
         h1 = t*h0
@@ -165,7 +165,6 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
 
             # Print error statement and exit algorithm
             print(f'Step sizes (h0,h1) are smaller than {h_limit}. Algorithm terminated.')
-
             break
 
         # Compute finite difference derivatives and update function calls
