@@ -67,9 +67,15 @@ def main(odb_file, output_npz_filename, fin_node_ID=2):
 
         # Transform to cylindrical coordinates
         frameValues[i] = step.frames[i].frameValue
+    
+    # Interpolate to get temperature history equally spaced
+    time_end = frameValues[-1]
+    time_step = 1
+    time = np.arange(0, time_end+time_step, time_step)
+    fin_node_temp_history_interp = np.interp(time, frameValues, fin_node_temp_history)
 
     # Save results to file
-    np.savez(output_npz_filename, time = frameValues, NT11=fin_node_temp_history)
+    np.savez(output_npz_filename, time=time, NT11=fin_node_temp_history_interp)
     end_time = timeit.default_timer()
 
     # Print process information to console
