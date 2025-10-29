@@ -81,7 +81,7 @@ for i, ax in enumerate(axes):
     ax.set_xticklabels(datapoints, rotation=45, fontsize=8)
     ax.set_yscale("log")
     ax.set_ylim([10**(-14), 10**(0)])
-    ax.legend(ncol=1, fontsize=8, loc="upper right")
+    ax.legend(ncol=3, fontsize=10, loc="upper center")
 
 plt.tight_layout()
-plt.show()
+plt.savefig('ishigami_errors.png', dpi=300)
