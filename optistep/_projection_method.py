@@ -62,7 +62,7 @@ def projected_h_opt(Cn, RE, machine_epsilon, condition_error, h, method):
 def projection_method(f, x, method='central', h_range=None, target_ratio=100, 
                 machine_epsilon=np.finfo(float).eps, max_iters=100, TE_tol=0.01,
                 max_function_calls=100, p_norm_order=2, scale_factor=1e3, condition_error=np.finfo(float).eps, 
-                verbose=False, h_limit=2**(-52), step_size_reduction_ratio=0.5, *args, **kwargs):
+                verbose=False, h_limit=2**(-52), step_size_reduction_ratio=0.5, perturbation_flags=None, *args, **kwargs):
     """Runs the projection method algorithm to determine optimal step size for first derivative of a function
 
     :param callable f: The function to differentiate.
@@ -81,6 +81,7 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
 
     :returns: h_opt, first_order_FD_derivative
     """
+
     # Initialize  variables
     iters = 0
     valid_truncation_flag = np.zeros(x.size, dtype=bool)
@@ -90,6 +91,13 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
     # Compute the number of perturbed variables and check perturbation flags
     nvars = x.size
 
+    # Check if perturbation_flags was passed
+    if perturbation_flags is None:
+        perturbation_flags = np.ones(nvars)
+        if verbose == True:
+            print('All passed variables flagged to be perturbed')
+    perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
+    
     # Wrap function with call counter
     f = call_counter(f)
 
@@ -108,8 +116,8 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
     # Compute nominal function evaluation before looping
     f0 = f(x, *args, **kwargs)
     
-    # Compute derivatives with initial step size
-    FD1 = jacobian(f, x, h0, f0, method=method, *args, **kwargs)
+    # Compute derivatives with initial step size with specified perturbed variables
+    FD1 = jacobian(f, x, h0, f0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
 
     # Initialize optimal derivatives to store already found optimal step sizes
     deriv_opt = np.zeros(FD1.shape)
@@ -125,7 +133,7 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
             raise ValueError(f'Step sizes (h0,h1) are smaller than {h_limit}. Algorithm terminated.')
 
         # Compute finite difference derivatives and update function calls
-        FD2 = jacobian(f, x, h1, f0, method=method, *args, **kwargs)
+        FD2 = jacobian(f, x, h1, f0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
 
         # Compute the truncation error and condition error estimate. (TE=Cn*h**n)
         TE, Cn = t_error_estimate(FD1, FD2, h0, step_size_reduction_ratio, n)
@@ -167,12 +175,16 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
                     h_opt[te_idx] = projected_h_opt(Cn_norm, RE_norm, machine_epsilon, condition_error, h0, method)[te_idx] 
 
                     # Compute the corresponding derivative for the perturbed variable and store the value
-                    perturbation_flags = np.zeros(x.size)
-                    perturbation_flags[te_idx] = 1
-                    deriv_opt[te_idx, :] = jacobian(f, x, h_opt, f0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)[te_idx, :]
+                    single_perturbed_flags = np.zeros(x.size)
+                    single_perturbed_flags[te_idx] = 1
+                    deriv_opt[te_idx, :] = jacobian(f, x, h_opt, f0, method=method, perturbation_flags=single_perturbed_flags, *args, **kwargs)[te_idx, :]
+
+                    # Update perturbation flags to stop perturbing variable that already has an optimal step size assigned
+                    perturbation_flags[te_idx] = 0
         
         # Exit if all perturbed variables have an assigned optimal step size
-        if np.all(h_opt != 0):
+        if np.all(h_opt[perturbed_indices] != 0):
+        # if np.all(h_opt != 0):
             if verbose == True:
                 print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
 
