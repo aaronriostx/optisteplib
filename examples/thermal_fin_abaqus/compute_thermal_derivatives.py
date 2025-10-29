@@ -83,7 +83,6 @@ def thermal_fin_model(PARAMS, parameter_labels=parameter_labels,
 
     # Return the temperature history from the fin node
     output_data = npz_data['NT11']
-    print(output_data)
 
     # Return to parent directory
     os.chdir("../../")
