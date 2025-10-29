@@ -16,7 +16,7 @@ PARAMS = np.array([E, nu, ri, ro, pi, po])
 curtis_reid_derivs = np.load('twc_derivatives_curtis_reid.npz')
 # gill_murray_derivs = np.load('twc_derivatives_gill_murray.npz')
 auto_dx_derivs = np.load('twc_derivatives_auto_dx.npz')
-proj_method_derivs = np.load('twc_derivatives_proj_method.npz')
+proj_method_derivs = np.load('twc_derivatives_projection_method.npz')
 
 nvars = curtis_reid_derivs['derivatives'].shape[0]
 
