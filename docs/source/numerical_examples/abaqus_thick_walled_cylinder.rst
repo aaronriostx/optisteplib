@@ -70,3 +70,9 @@ derivative profile was determined applying ``optistep`` as shown in the previous
    Verification of derivative profiles of radial displacement with respect to model parameters.
    Black line are analytical derivatives and points are obtained by using ``optistep`` for the
    finite element model.
+
+.. figure:: ../_static/twc_derivative_errors.png
+   :scale: 20 %
+   :alt: twc-derivative-errors-abaqus
+
+   L2 error norms of each derivative profile against analytical results. All error norms below 1% error
