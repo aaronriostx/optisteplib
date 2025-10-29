@@ -15,7 +15,8 @@ PARAMS = np.array([E, nu, ri, ro, pi, po])
 # Import .npz derivative results
 curtis_reid_derivs = np.load('twc_derivatives_curtis_reid.npz')
 # gill_murray_derivs = np.load('twc_derivatives_gill_murray.npz')
-# auto_dx_derivs = np.load('twc_derivatives_auto_dx.npz')
+auto_dx_derivs = np.load('twc_derivatives_auto_dx.npz')
+proj_method_derivs = np.load('twc_derivatives_proj_method.npz')
 
 nvars = curtis_reid_derivs['derivatives'].shape[0]
 
@@ -53,7 +54,8 @@ for i, ax in enumerate(axes):
     ax.plot(r_points_analytical, J[i, :], 'k', label='analytical')
     ax.scatter(r_points, curtis_reid_derivs['derivatives'][i, :], marker='o', facecolors='none', edgecolors='red', label='Curtis-Reid', zorder=2)
     # ax.scatter(r_points, gill_murray_derivs['derivatives'][i, :], marker='+', label='Gill-Murray', zorder=2)
-    # ax.scatter(r_points, auto_dx_derivs['derivatives'][i, :], marker='x', label='AutoDX', zorder=2)
+    ax.scatter(r_points, auto_dx_derivs['derivatives'][i, :], marker='x', label='AutoDX', zorder=2)
+    ax.scatter(r_points, proj_method_derivs['derivatives'][i, :], marker='d', label='Proj. Method', zorder=2)
     ax.set_xlabel('Radial cooordinate, $r$')
     ax.set_ylabel(f'{deriv_param_labels[i]}', fontsize=16)
     ax.tick_params(axis="y")
