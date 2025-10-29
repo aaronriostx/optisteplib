@@ -26,6 +26,9 @@ q_surface = Qv*(Tw - Tinf)*delta # W/m2 ~ (338.909)
 # Define parameter labels
 parameter_labels = ["k", "C_p", "rho", "h_U", "Tinf", "Tw", "b_fin", "delta", "L"]
 
+# Define list of pre-processing scripts
+preprocessing_scripts = ["fin_perturbed_nodes.py"]
+
 # Define list of input and sub-input files
 input_file_list = ["INPUT.inp",
                    "fin-nodes.inp",   
@@ -69,6 +72,14 @@ def thermal_fin_model(PARAMS, parameter_labels=parameter_labels,
     for input_file in input_file_list:
         opti.substitute_params(input_file, input_file, parameter_labels, PARAMS)
 
+    # Copy preprocessing files to build directory
+    b_fin = PARAMS[6]
+    cli_args = [f"--b_fin {b_fin}"]
+
+    for i, file in enumerate(preprocessing_scripts):
+        subprocess.call([f"cp ../../part_generators/{file} ./"], shell=True)
+        subprocess.run([f"python {file} {cli_args[i]}"], shell=True)
+
     # Run the simulation
     subprocess.run(["abaqus", "inp=INPUT", f"job={job_name}", "double=both", "output_precision=full", "cpus=4", "interactive"])
 
@@ -89,7 +100,38 @@ def thermal_fin_model(PARAMS, parameter_labels=parameter_labels,
 
     return output_data
 
-# TEST RUN
-PARAMS_nominal = np.array([k, C_p, rho, h_U, Tinf, Tw])
-parameter_labels = ["k", "C_p", "rho", "h_U", "Tinf", "Tw"]
-thermal_fin_model(PARAMS_nominal, parameter_labels=parameter_labels)
+# Run optimal step size routines
+PARAMS_nominal = np.array([k, C_p, rho, h_U, Tinf, Tw, b_fin])
+parameter_labels = ["k", "C_p", "rho", "h_U", "Tinf", "Tw", "b_fin"]
+error_bound = 1e-5
+max_f_calls = 100
+eps = 1e-1
+# thermal_fin_model(PARAMS_nominal, parameter_labels=parameter_labels)
+
+h_opt, deriv = opti.curtis_reid(thermal_fin_model, PARAMS_nominal, 
+                              verbose=True, max_function_calls=max_f_calls, machine_epsilon=error_bound, parameter_labels=parameter_labels)
+print(f"Curtis-Reid h_opt: {h_opt}")
+print(f"Curtis-Reid derivatives: {deriv}")
+output_npz_filename = "thermal_fin_derivatives_curtis_reid.npz"
+np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
+
+h_opt, deriv = opti.auto_dx(thermal_fin_model, PARAMS_nominal,
+                          verbose=True, max_function_calls=max_f_calls, desired_TE_error=error_bound, eps=eps, parameter_labels=parameter_labels)
+print(f"AutoDX h_opt: {h_opt}")
+print(f"AutoDX derivatives: {deriv}")
+output_npz_filename = "thermal_fin_derivatives_auto_dx.npz"
+np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
+
+h_opt, deriv = opti.projection_method(thermal_fin_model, PARAMS_nominal,
+                          verbose=True, max_function_calls=max_f_calls, parameter_labels=parameter_labels)
+print(f"Proj. Method h_opt: {h_opt}")
+print(f"Proj. Method derivatives: {deriv}")
+output_npz_filename = "thermal_fin_derivatives_projection_method.npz"
+np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
+
+h_opt, deriv = opti.gill_murray(thermal_fin_model, PARAMS_nominal, 
+                        verbose=True, max_function_calls=max_f_calls, parameter_labels=parameter_labels)
+print(f"Gill-Murray h_opt: {h_opt}")
+print(f"Gill-Murray derivatives: {deriv}")
+output_npz_filename = "thermal_fin_derivatives_gill_murray.npz"
+np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
