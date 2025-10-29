@@ -7,7 +7,7 @@
 #SBATCH -J thermal_fin_slurm
 #SBATCH -o out.%j.txt    # Name of 'stdout' output file.
 #SBATCH -e err.%j.txt    # Name of 'stderr' error file.
-#SBATCH -p compute1          # Partition
+#SBATCH -p compute2          # Partition
 #SBATCH -N 1                 # Total number of nodes to be requested.
 #SBATCH -n 1               # Total number of tasks to be requested.
 #SBATCH -c 80                 # Number of threads used by each task.
