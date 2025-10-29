@@ -40,6 +40,9 @@ input_file_list = ["INPUT.inp",
                    "interactions.inp",
                    "output-requests.inp"]
 
+# Define post_processing script to extract data
+post_processing_script = "extract_temperature_history_from_odb.py"
+
 # Wrap the model
 def thermal_fin_model(PARAMS, parameter_labels=parameter_labels,
                       input_file_list=input_file_list, 
@@ -69,7 +72,23 @@ def thermal_fin_model(PARAMS, parameter_labels=parameter_labels,
     # Run the simulation
     subprocess.run(["abaqus", "inp=INPUT", f"job={job_name}", "double=both", "output_precision=full", "cpus=4", "interactive"])
 
-    return 0
+    # Copy the post-processing script
+    subprocess.call([f"cp ../../{post_processing_script} ./"], shell=True)
+
+    # Extract data to .npz file
+    subprocess.run([f"abaqus cae -noGui {post_processing_script} -- --odb_file '{job_name}.odb' --output_npz_filename '{job_name}.npz' "], shell=True)
+
+    # Load the NPZ
+    npz_data = np.load(f"{job_name}.npz")
+
+    # Return the temperature history from the fin node
+    output_data = npz_data['NT11']
+    print(output_data)
+
+    # Return to parent directory
+    os.chdir("../../")
+
+    return output_data
 
 # TEST RUN
 PARAMS_nominal = np.array([k, C_p, rho, h_U, Tinf, Tw])
