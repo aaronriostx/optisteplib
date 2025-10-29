@@ -8,5 +8,7 @@ x = np.array([1, 2])
 
 h_opt, deriv = opti.projection_method(func, x, verbose=True)
 
-print(f'h_opt: {h_opt}')
-print(f'deriv: {deriv}')
+print('h_opt:')
+print(h_opt)
+print('deriv')
+print(deriv)

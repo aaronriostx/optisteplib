@@ -42,14 +42,21 @@ po = 1000
 # Store input parameters in array
 PARAMS = np.array([E, nu, ri, ro, pi, po])
 
-h_opt, deriv = opti.curtis_reid(radial_displacement, PARAMS)
+h_opt, deriv = opti.curtis_reid(radial_displacement, PARAMS, verbose=True)
 print(f'Optimal step size: {h_opt}')
 print(f'Derivative: {deriv}')
 
-h_opt, deriv = opti.gill_murray(radial_displacement, PARAMS)
+h_opt, deriv = opti.gill_murray(radial_displacement, PARAMS, verbose=True)
 print(f'Optimal step size: {h_opt}')
 print(f'Derivative: {deriv}')
 
-h_opt, deriv = opti.auto_dx(radial_displacement, PARAMS)
+h_opt, deriv = opti.auto_dx(radial_displacement, PARAMS, verbose=True)
+print(f'Optimal step size: {h_opt}')
+print(f'Derivative: {deriv}')
+
+perturbation_flags = np.zeros(len(PARAMS))
+perturbation_flags[0] = 1
+perturbation_flags[3] = 1
+h_opt, deriv = opti.projection_method(radial_displacement, PARAMS, verbose=True, perturbation_flags=perturbation_flags)
 print(f'Optimal step size: {h_opt}')
 print(f'Derivative: {deriv}')
