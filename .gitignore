@@ -9,5 +9,7 @@ docs/build/
 *err.*
 *out.*
 
+examples/**/*.png
+
 # Ignoring built coverage.rst file
 docs/source/coverage.rst
