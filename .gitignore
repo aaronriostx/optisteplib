@@ -6,6 +6,8 @@ docs/build/
 *build*
 *.npz*
 *.cae*
+*err.*
+*out.*
 
 # Ignoring built coverage.rst file
 docs/source/coverage.rst
