@@ -130,8 +130,13 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
 
     # Compute the number of perturbed variables and check perturbation flags
     nvars = x.size
-    if perturbation_flags == None:
-        perturbation_flags = np.ones((x.size))
+
+    # Check if perturbation_flags was passed
+    if perturbation_flags is None:
+        perturbation_flags = np.ones(nvars)
+        if verbose == True:
+            print('All passed variables flagged to be perturbed')
+    perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
 
     # Wrap function with call counter
     f = call_counter(f)
@@ -152,7 +157,10 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
     f0 = f(x, *args, **kwargs)
     
     # Compute derivatives with initial step size
-    FD1 = jacobian(f, x, h0, f0, method=method, *args, **kwargs)
+    FD1 = jacobian(f, x, h0, f0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
+
+    # Initialize optimal derivatives to store already found optimal step sizes
+    deriv_opt = np.zeros(FD1.shape)
 
     # Start loop based on number of iterations
     while (iters <= max_iters) and (f.calls < max_function_calls):
@@ -168,7 +176,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
             break
 
         # Compute finite difference derivatives and update function calls
-        FD2 = jacobian(f, x, h1, f0, method=method, *args, **kwargs)
+        FD2 = jacobian(f, x, h1, f0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
 
         # Compute the truncation error and condition error estimate. (TE=Cn*h**n)
         TE, Cn = t_error_estimate(FD1, FD2, h0, t, n)
@@ -219,7 +227,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
                 print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
 
             # Recompute jacobian matrix with optimal step sizes
-            FD_final = jacobian(f, x, h_opt, f0, method=method, *args, **kwargs)
+            FD_final = jacobian(f, x, h_opt, f0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
 
             # Exit algorithm
             return h_opt, FD_final
@@ -239,7 +247,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
                 print('All truncation error norms are below desired error tolerance.')
 
             # Recompute jacobian matrix with optimal step sizes
-            FD_final = jacobian(f, x, h_opt, f0, method=method, *args, **kwargs)
+            FD_final = jacobian(f, x, h_opt, f0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
 
             # Exit algorithm
             return h_opt, FD_final
@@ -270,7 +278,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
         h_opt = correct_optimal_step_size(h_opt, t, d)
 
     # Recompute jacobian matrix with optimal step sizes
-    FD_final = jacobian(f, x, h_opt, f0, method=method, *args, **kwargs)
+    FD_final = jacobian(f, x, h_opt, f0, perturbation_flags=perturbation_flags, method=method, *args, **kwargs)
 
     # Exit algorithm
     return h_opt, FD_final
