@@ -46,7 +46,7 @@ h_opt, deriv = opti.curtis_reid(radial_displacement, PARAMS, verbose=True)
 print(f'Optimal step size: {h_opt}')
 print(f'Derivative: {deriv}')
 
-h_opt, deriv = opti.gill_murray(radial_displacement, PARAMS, verbose=True)
+h_opt, deriv = opti.gill_murray(radial_displacement, PARAMS, verbose=True, max_function_calls=1e5)
 print(f'Optimal step size: {h_opt}')
 print(f'Derivative: {deriv}')
 
