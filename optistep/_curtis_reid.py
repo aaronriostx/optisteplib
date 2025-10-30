@@ -130,7 +130,6 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
         if np.all(h_opt[perturbed_indices] != 0) and np.all(deriv_opt[perturbed_indices] != 0):
             if verbose == True:
                 print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
-
             return h_opt, deriv_opt
 
         # Check if all the step sizes didn't change and break
