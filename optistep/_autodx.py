@@ -99,7 +99,7 @@ def correct_optimal_step_size(h, t, d):
 
 def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
          TE_tol=0.01, max_iters=100, max_function_calls=100, desired_TE_error=None,
-         p_norm_order=2, verbose=False, h_limit=2**(-52), h_opt_correction=False, perturbation_flags=None, *args, **kwargs):
+         p_norm_order=2, verbose=False, h_limit=2**(-52), perturbation_flags=None, *args, **kwargs):
     """
     Implements an iterative AutoDX-like algorithm to compute the optimize step size,
     and corresponding truncation error estimate for a given function 'f'.
@@ -116,7 +116,6 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
     :param int p_norm_order: Order of the error p-norm. Defaults to L2 norm (Default: 2)
     :param bool verbose: (Optional) Prints algorithm progression to console (Default: False).
     :param float h_limit: (Optional) Limit to prevent step sizes smaller than a specified precision. (Default: 2**(-52))
-    :param bool h_opt_correction: (Optional) Apply correction to optimal step size (Default: False)
     :param array-like perturbation_flags: (Optional) Flags to indicate which input variables to perturb. By default, all input variables are perturbed (Default: np.ones(len(x)))
 
     :returns: h_opt, FD_derivative
@@ -192,7 +191,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
         slope_deviation = np.atleast_1d(slope_deviation)
 
         if verbose == True:
-            print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Truncation error norm: {TE_norm} | Min slope deviation: {slope_deviation}  | Step size: {h1} ')
+            print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Truncation error norm: {TE_norm} | Min slope deviation: {slope_deviation}  | Step size: {h_opt} ')
 
         # Check how close the truncation error slope is to n for each perturbed variable
         truncation_flag_indices = np.where(slope_deviation <= TE_tol)[0]
@@ -215,42 +214,43 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
             for ro_idx in roundoff_flag_indices:
 
                 if np.any(slope_deviation[ro_idx] >= TE_tol) and (valid_truncation_flag[ro_idx] == True) and (h_opt[ro_idx] == 0):
+
+                    # Assign optimal step size
                     h_opt[ro_idx] = h0[ro_idx]
+
+                    # Assign the corresponding derivative
+                    deriv_opt[ro_idx, :] = FD1[ro_idx, :] 
+
+                    # Update perturbation flags to stop perturbing variable that already has an optimal step size assigned
+                    perturbation_flags[ro_idx] = 0
+
                     if verbose == True:
-                        print('Roundoff region detected by slope deviation...')
-                        print(f'Updated optimal step sizes: {h_opt}')
+                        print(f'Roundoff region detected by slope deviation for variable {ro_idx}')
         
         # Exit if all perturbed variables have an assigned optimal step size
-        if np.all(h_opt != 0):
+        if np.all(h_opt[perturbed_indices] != 0):
 
             if verbose==True:
                 print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
 
-            # Recompute jacobian matrix with optimal step sizes
-            FD_final = jacobian(f, x, h_opt, f0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
-
             # Exit algorithm
-            return h_opt, FD_final
+            return h_opt, deriv_opt
 
         # If the desired truncation error is reached, then exit out
-        elif np.all(valid_truncation_flag == True) and (desired_TE_error != None) and np.all(TE_norm <= desired_TE_error):
+        elif np.all(valid_truncation_flag[perturbed_indices] == True) and (desired_TE_error != None) and np.all(TE_norm[perturbed_indices] <= desired_TE_error):
 
             # Find indicies where h_opt == 0 and replace with last tested step size
-            zero_indicies = np.where(h_opt == 0)[0]
+            zero_indicies = np.where(h_opt[perturbed_indices] == 0)[0]
             h_opt[zero_indicies] = h1[zero_indicies]
 
-            # The current step size is optimal. A correction factor is applied
-            if h_opt_correction == True:
-                h_opt = correct_optimal_step_size(h_opt, t, d)
+            # Assign derivatives with desired error
+            deriv_opt[zero_indicies] = FD1[zero_indicies]
 
             if verbose==True:
                 print('All truncation error norms are below desired error tolerance.')
 
-            # Recompute jacobian matrix with optimal step sizes
-            FD_final = jacobian(f, x, h_opt, f0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
-
             # Exit algorithm
-            return h_opt, FD_final
+            return h_opt, deriv_opt
             
         else:
             # Update the step size and go back to beginnning
@@ -270,15 +270,11 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
         print("Optimal step sizes found for all perturbed variables successfully.")
 
     # Find indicies where h_opt == 0 and replace with last tested step size
-    zero_indicies = np.where(h_opt == 0)[0]
+    zero_indicies = np.where(h_opt[perturbed_indices] == 0)[0]
     h_opt[zero_indicies] = h1[zero_indicies]
 
-    # The current step size is optimal. A correction factor is applied
-    if h_opt_correction == True:
-        h_opt = correct_optimal_step_size(h_opt, t, d)
-
     # Recompute jacobian matrix with optimal step sizes
-    FD_final = jacobian(f, x, h_opt, f0, perturbation_flags=perturbation_flags, method=method, *args, **kwargs)
+    deriv_opt[perturbed_indices] = jacobian(f, x, h_opt, f0, perturbation_flags=perturbation_flags, method=method, *args, **kwargs)
 
     # Exit algorithm
     return h_opt, FD_final
