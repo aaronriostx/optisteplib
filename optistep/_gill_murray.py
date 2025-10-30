@@ -171,7 +171,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
         for idx, cond_error_i in enumerate(cond_error_current):
 
             # Check if all conditional errors are within bounds
-            if (cond_error_i <= upper_c_bound) and (cond_error_i >= lower_c_bound):
+            if (cond_error_i <= upper_c_bound) and (cond_error_i >= lower_c_bound) and (h_opt[idx] == 0):
 
                 # Assign the optimal step size
                 h_opt[idx]= optimal_step_size(error_bound, phi)[idx]
@@ -194,32 +194,25 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
                 # Update the step size if cond error is above upper bound
                 elif (cond_error_i > upper_c_bound):
                     hs[idx] = hs[idx]*10
-
-            # # Check if all condition errors are really large due to phi being really close to 0
-            # else cond_error_i:
-
-            #     # Resort to rule-of-thumb for that variable
-            #     if verbose == True:
-            #         print('Condition error is infinite due to Phi=0. Resorting to rule-of-thumb estimate')
-            #     h_opt[idx] = np.sqrt(error_bound)
-
-            #     # Assign the corresponding derivative for the perturbed variable and store the value
-            #     single_perturbed_flags = np.zeros(nvars)
-            #     single_perturbed_flags[idx] = 1
-            #     deriv_opt[idx, :] = jacobian(f, x, h_opt, f0, perturbation_flags=perturbation_flags, method="forward", *args, **kwargs)[idx, :]
-
-            #     # Update perturbation flags to stop perturbing variable that already has an optimal step size assigned
-            #     perturbation_flags[idx] = 0
+                
+                # If hs is way too large, resort to rule-of-thumb
+                if hs[idx] > x[idx]:
+                    if verbose == True:
+                        print('Phi is close to 0. Resorting to rule-of-thumb estimate')
+                    h_opt[idx] = np.sqrt(error_bound)
+                    deriv_opt[idx, :] = jacobian(f, x, h_opt, f0, perturbation_flags=perturbation_flags, method="forward", *args, **kwargs)[idx, :]
+                    perturbation_flags[idx] = 0
         
         # Compute phi with updated step sizes
         phi = hessian(f, x, hs, f0, method="central", perturbation_flags=perturbation_flags, *args, **kwargs)
 
-        # Compute conditional error
-        cond_error_current = conditional_error(error_bound, hs, phi, p_norm_order)
+        # Update conditional errors
+        filtered_indices = np.where(perturbation_flags == 1)
+        cond_error_current[filtered_indices] = conditional_error(error_bound, hs, phi, p_norm_order)[filtered_indices]
 
         # Print information to console
         if verbose == True:
-            print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Cond. error norm: {cond_error_current} | Step size: {h_opt} ')
+            print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Cond. error norm: {cond_error_current} | Assigned step size: {h_opt} ')
 
         # Exit if all perturbed variables have an assigned optimal step size
         if np.all(h_opt[perturbed_indices] != 0) and np.all(deriv_opt[perturbed_indices] != 0):
