@@ -202,23 +202,23 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
                     h_opt[idx] = np.sqrt(error_bound)
                     deriv_opt[idx, :] = jacobian(f, x, h_opt, f0, perturbation_flags=perturbation_flags, method="forward", *args, **kwargs)[idx, :]
                     perturbation_flags[idx] = 0
-        
-        # Compute phi with updated step sizes
-        phi = hessian(f, x, hs, f0, method="central", perturbation_flags=perturbation_flags, *args, **kwargs)
-
-        # Update conditional errors
-        filtered_indices = np.where(perturbation_flags == 1)
-        cond_error_current[filtered_indices] = conditional_error(error_bound, hs, phi, p_norm_order)[filtered_indices]
 
         # Print information to console
         if verbose == True:
             print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Cond. error norm: {cond_error_current} | Assigned step size: {h_opt} ')
 
         # Exit if all perturbed variables have an assigned optimal step size
-        if np.all(h_opt[perturbed_indices] != 0) and np.all(deriv_opt[perturbed_indices] != 0):
+        if np.all(h_opt[perturbed_indices] != 0):
             if verbose == True:
                 print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
             return h_opt, deriv_opt
+        
+        # Compute phi with updated step sizes
+        phi = hessian(f, x, hs, f0, method="central", perturbation_flags=perturbation_flags, main_only=main_only, *args, **kwargs)
+
+        # Update conditional errors
+        filtered_indices = np.where(perturbation_flags == 1)
+        cond_error_current[filtered_indices] = conditional_error(error_bound, hs, phi, p_norm_order)[filtered_indices]
         
         # Update number of iterations
         iters += 1
