@@ -183,49 +183,30 @@ def jacobian(func, x, h, f0, method="central",  perturbation_flags=None, *args, 
     # If perturbation_flags exists, only perturb the variables indicated and leave the rest of the rows to be equal to 0.
     if perturbation_flags is not None:
         perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
-        for i in perturbed_indices:
-            if method == "forward":
-                x_step = x.copy()
-                x_step[i] += h[i]
-                J[i, :] = (func(x_step, *args, **kwargs) - f0) / h[i]
-
-            elif method == "backward":
-                x_step = x.copy()
-                x_step[i] -= h[i]
-                J[i, :] = (f0 - func(x_step, *args, **kwargs)) / h[i]
-
-            elif method == "central":
-                x_forward = x.copy()
-                x_backward = x.copy()
-                x_forward[i] += h[i]
-                x_backward[i] -= h[i]
-                J[i, :] = (func(x_forward, *args, **kwargs) - func(x_backward, *args, **kwargs)) / (2*h[i])
-
-            else:
-                raise ValueError("method must be 'forward', 'backward', or 'central'")
-
-    # By default, loop through all perturbed variables (m)
+        indices = perturbed_indices
     else:
-        for i in range(m):
-            if method == "forward":
-                x_step = x.copy()
-                x_step[i] += h[i]
-                J[i, :] = (func(x_step, *args, **kwargs) - f0) / h[i]
+        indices = range(m)
 
-            elif method == "backward":
-                x_step = x.copy()
-                x_step[i] -= h[i]
-                J[i, :] = (f0 - func(x_step, *args, **kwargs)) / h[i]
+    for i in indices:
+        if method == "forward":
+            x_step = x.copy()
+            x_step[i] += h[i]
+            J[i, :] = (func(x_step, *args, **kwargs) - f0) / h[i]
 
-            elif method == "central":
-                x_forward = x.copy()
-                x_backward = x.copy()
-                x_forward[i] += h[i]
-                x_backward[i] -= h[i]
-                J[i, :] = (func(x_forward, *args, **kwargs) - func(x_backward, *args, **kwargs)) / (2*h[i])
+        elif method == "backward":
+            x_step = x.copy()
+            x_step[i] -= h[i]
+            J[i, :] = (f0 - func(x_step, *args, **kwargs)) / h[i]
 
-            else:
-                raise ValueError("method must be 'forward', 'backward', or 'central'")
+        elif method == "central":
+            x_forward = x.copy()
+            x_backward = x.copy()
+            x_forward[i] += h[i]
+            x_backward[i] -= h[i]
+            J[i, :] = (func(x_forward, *args, **kwargs) - func(x_backward, *args, **kwargs)) / (2*h[i])
+
+        else:
+            raise ValueError("method must be 'forward', 'backward', or 'central'")
 
     return J
 
@@ -271,125 +252,68 @@ def hessian(f, x, h, f0, method="central", perturbation_flags=None, main_only=Fa
     # Check if perturbation_flags is passed
     if perturbation_flags is not None:
         perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
-        for i in perturbed_indices:
-
-            # Diagonal second derivatives
-            if method == "forward":
-                x1 = x.copy(); x1[i] += h[i]
-                x2 = x.copy(); x2[i] += 2*h[i]
-                diff = (np.atleast_1d(f(x2, *args, **kwargs)) - 2*np.atleast_1d(f(x1, *args, **kwargs)) + f0) / (h[i]**2)
-            elif method == "backward":
-                x1 = x.copy(); x1[i] -= h[i]
-                x2 = x.copy(); x2[i] -= 2*h[i]
-                diff = (f0 - 2*np.atleast_1d(f(x1, *args, **kwargs)) + np.atleast_1d(f(x2, *args, **kwargs))) / (h[i]**2)
-            elif method == "central":
-                x1 = x.copy(); x1[i] += h[i]
-                x2 = x.copy(); x2[i] -= h[i]
-                diff = (np.atleast_1d(f(x1, *args, **kwargs)) - 2*f0 + np.atleast_1d(f(x2, *args, **kwargs))) / (h[i]**2)
-            else:
-                raise ValueError("method must be 'forward', 'backward', or 'central'")
-            
-            if n == 1:
-                H[i, i] = diff
-            else:
-                H[:, i, i] = diff
-
-            # Mixed partials (symmetric)
-            for j in range(i+1, m):
-                if method == "central":
-                    x_pp = x.copy(); x_pp[i] += h[i]; x_pp[j] += h[j]
-                    x_pm = x.copy(); x_pm[i] += h[i]; x_pm[j] -= h[j]
-                    x_mp = x.copy(); x_mp[i] -= h[i]; x_mp[j] += h[j]
-                    x_mm = x.copy(); x_mm[i] -= h[i]; x_mm[j] -= h[j]
-                    if main_only==True:
-                        diff = 0
-                    else:
-                        diff = (np.atleast_1d(f(x_pp, *args, **kwargs)) - np.atleast_1d(f(x_pm, *args, **kwargs))
-                                - np.atleast_1d(f(x_mp, *args, **kwargs)) + np.atleast_1d(f(x_mm, *args, **kwargs))) / (4*h[i]*h[j])
-                elif method == "forward":
-                    x_pp = x.copy(); x_pp[i] += h[i]; x_pp[j] += h[j]
-                    x_pi = x.copy(); x_pi[i] += h[i]
-                    x_pj = x.copy(); x_pj[j] += h[j]
-                    if main_only==True:
-                        diff = np.zeros(len(f0))
-                    else:
-                        diff = (np.atleast_1d(f(x_pp, *args, **kwargs)) - np.atleast_1d(f(x_pi, *args, **kwargs))
-                                - np.atleast_1d(f(x_pj, *args, **kwargs)) + f0) / (h[i]*h[j])
-                elif method == "backward":
-                    x_mm = x.copy(); x_mm[i] -= h[i]; x_mm[j] -= h[j]
-                    x_mi = x.copy(); x_mi[i] -= h[i]
-                    x_mj = x.copy(); x_mj[j] -= h[j]
-                    if main_only==True:
-                        diff = np.zeros(len(f0))
-                    else:
-                        diff = (np.atleast_1d(f(x_mm, *args, **kwargs)) - np.atleast_1d(f(x_mi, *args, **kwargs))
-                                - np.atleast_1d(f(x_mj, *args, **kwargs)) + f0) / (h[i]*h[j])
-
-                if n == 1:
-                    H[i, j] = H[j, i] = diff
-                else:
-                    H[:, i, j] = H[:, j, i] = diff
-
-    # By default, loop through all perturbed variables (m)
+        indices = perturbed_indices
     else:
-        for i in range(m):
-            
-            # Diagonal second derivatives
-            if method == "forward":
-                x1 = x.copy(); x1[i] += h[i]
-                x2 = x.copy(); x2[i] += 2*h[i]
-                diff = (np.atleast_1d(f(x2, *args, **kwargs)) - 2*np.atleast_1d(f(x1, *args, **kwargs)) + f0) / (h[i]**2)
-            elif method == "backward":
-                x1 = x.copy(); x1[i] -= h[i]
-                x2 = x.copy(); x2[i] -= 2*h[i]
-                diff = (f0 - 2*np.atleast_1d(f(x1, *args, **kwargs)) + np.atleast_1d(f(x2, *args, **kwargs))) / (h[i]**2)
-            elif method == "central":
-                x1 = x.copy(); x1[i] += h[i]
-                x2 = x.copy(); x2[i] -= h[i]
-                diff = (np.atleast_1d(f(x1, *args, **kwargs)) - 2*f0 + np.atleast_1d(f(x2, *args, **kwargs))) / (h[i]**2)
-            else:
-                raise ValueError("method must be 'forward', 'backward', or 'central'")
-            
-            if n == 1:
-                H[i, i] = diff
-            else:
-                H[:, i, i] = diff
+        indices = range(m)
 
-            # Mixed partials (symmetric)
-            for j in range(i+1, m):
-                if method == "central":
-                    x_pp = x.copy(); x_pp[i] += h[i]; x_pp[j] += h[j]
-                    x_pm = x.copy(); x_pm[i] += h[i]; x_pm[j] -= h[j]
-                    x_mp = x.copy(); x_mp[i] -= h[i]; x_mp[j] += h[j]
-                    x_mm = x.copy(); x_mm[i] -= h[i]; x_mm[j] -= h[j]
-                    if main_only==True:
-                        diff = 0
-                    else:
-                        diff = (np.atleast_1d(f(x_pp, *args, **kwargs)) - np.atleast_1d(f(x_pm, *args, **kwargs))
-                                - np.atleast_1d(f(x_mp, *args, **kwargs)) + np.atleast_1d(f(x_mm, *args, **kwargs))) / (4*h[i]*h[j])
-                elif method == "forward":
-                    x_pp = x.copy(); x_pp[i] += h[i]; x_pp[j] += h[j]
-                    x_pi = x.copy(); x_pi[i] += h[i]
-                    x_pj = x.copy(); x_pj[j] += h[j]
-                    if main_only==True:
-                        diff = np.zeros(len(f0))
-                    else:
-                        diff = (np.atleast_1d(f(x_pp, *args, **kwargs)) - np.atleast_1d(f(x_pi, *args, **kwargs))
-                                - np.atleast_1d(f(x_pj, *args, **kwargs)) + f0) / (h[i]*h[j])
-                elif method == "backward":
-                    x_mm = x.copy(); x_mm[i] -= h[i]; x_mm[j] -= h[j]
-                    x_mi = x.copy(); x_mi[i] -= h[i]
-                    x_mj = x.copy(); x_mj[j] -= h[j]
-                    if main_only==True:
-                        diff = np.zeros(len(f0))
-                    else:
-                        diff = (np.atleast_1d(f(x_mm, *args, **kwargs)) - np.atleast_1d(f(x_mi, *args, **kwargs))
-                                - np.atleast_1d(f(x_mj, *args, **kwargs)) + f0) / (h[i]*h[j])
+    for i in indices:
+        
+        # Diagonal second derivatives
+        if method == "forward":
+            x1 = x.copy(); x1[i] += h[i]
+            x2 = x.copy(); x2[i] += 2*h[i]
+            diff = (np.atleast_1d(f(x2, *args, **kwargs)) - 2*np.atleast_1d(f(x1, *args, **kwargs)) + f0) / (h[i]**2)
+        elif method == "backward":
+            x1 = x.copy(); x1[i] -= h[i]
+            x2 = x.copy(); x2[i] -= 2*h[i]
+            diff = (f0 - 2*np.atleast_1d(f(x1, *args, **kwargs)) + np.atleast_1d(f(x2, *args, **kwargs))) / (h[i]**2)
+        elif method == "central":
+            x1 = x.copy(); x1[i] += h[i]
+            x2 = x.copy(); x2[i] -= h[i]
+            diff = (np.atleast_1d(f(x1, *args, **kwargs)) - 2*f0 + np.atleast_1d(f(x2, *args, **kwargs))) / (h[i]**2)
+        else:
+            raise ValueError("method must be 'forward', 'backward', or 'central'")
+        
+        if n == 1:
+            H[i, i] = diff
+        else:
+            H[:, i, i] = diff
 
-                if n == 1:
-                    H[i, j] = H[j, i] = diff
+        # Mixed partials (symmetric)
+        for j in range(i+1, m):
+            if method == "central":
+                x_pp = x.copy(); x_pp[i] += h[i]; x_pp[j] += h[j]
+                x_pm = x.copy(); x_pm[i] += h[i]; x_pm[j] -= h[j]
+                x_mp = x.copy(); x_mp[i] -= h[i]; x_mp[j] += h[j]
+                x_mm = x.copy(); x_mm[i] -= h[i]; x_mm[j] -= h[j]
+                if main_only==True:
+                    diff = 0
                 else:
-                    H[:, i, j] = H[:, j, i] = diff
+                    diff = (np.atleast_1d(f(x_pp, *args, **kwargs)) - np.atleast_1d(f(x_pm, *args, **kwargs))
+                            - np.atleast_1d(f(x_mp, *args, **kwargs)) + np.atleast_1d(f(x_mm, *args, **kwargs))) / (4*h[i]*h[j])
+            elif method == "forward":
+                x_pp = x.copy(); x_pp[i] += h[i]; x_pp[j] += h[j]
+                x_pi = x.copy(); x_pi[i] += h[i]
+                x_pj = x.copy(); x_pj[j] += h[j]
+                if main_only==True:
+                    diff = np.zeros(len(f0))
+                else:
+                    diff = (np.atleast_1d(f(x_pp, *args, **kwargs)) - np.atleast_1d(f(x_pi, *args, **kwargs))
+                            - np.atleast_1d(f(x_pj, *args, **kwargs)) + f0) / (h[i]*h[j])
+            elif method == "backward":
+                x_mm = x.copy(); x_mm[i] -= h[i]; x_mm[j] -= h[j]
+                x_mi = x.copy(); x_mi[i] -= h[i]
+                x_mj = x.copy(); x_mj[j] -= h[j]
+                if main_only==True:
+                    diff = np.zeros(len(f0))
+                else:
+                    diff = (np.atleast_1d(f(x_mm, *args, **kwargs)) - np.atleast_1d(f(x_mi, *args, **kwargs))
+                            - np.atleast_1d(f(x_mj, *args, **kwargs)) + f0) / (h[i]*h[j])
+
+            if n == 1:
+                H[i, j] = H[j, i] = diff
+            else:
+                H[:, i, j] = H[:, j, i] = diff
     
     return H
 
