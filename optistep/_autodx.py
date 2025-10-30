@@ -273,8 +273,8 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
     zero_indicies = np.where(h_opt[perturbed_indices] == 0)[0]
     h_opt[zero_indicies] = h1[zero_indicies]
 
-    # Recompute jacobian matrix with optimal step sizes
-    deriv_opt[perturbed_indices] = jacobian(f, x, h_opt, f0, perturbation_flags=perturbation_flags, method=method, *args, **kwargs)
+    zero_deriv_indices = np.all(deriv_opt == 0, axis=1)
+    deriv_opt[zero_deriv_indices] = FD1[zero_deriv_indices]
 
     # Exit algorithm
-    return h_opt, FD_final
+    return h_opt, deriv_opt
