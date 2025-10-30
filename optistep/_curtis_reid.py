@@ -34,7 +34,7 @@ def update_step_size(h_i, u_i, u_target):
 
 def curtis_reid(f, x, h_range=None, target_ratio=100, 
                 machine_epsilon=np.finfo(float).eps, max_iters=100,
-                max_function_calls=100, p_norm_order=2, verbose=False, small_eps=1e-5, *args, **kwargs):
+                max_function_calls=100, p_norm_order=2, verbose=False, small_eps=1e-5, perturbation_flags=None, *args, **kwargs):
     """Runs the Curtis-Reid algorithm to determine optimal step size for first derivative of a function
 
     User-defined function is used and evaluated at the evaluation point. The algorithm
@@ -59,13 +59,19 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     # Compute the number of perturbed variables
     nvars = x.size
 
+    # Check if perturbation_flags was passed
+    if perturbation_flags is None:
+        perturbation_flags = np.ones(nvars)
+        if verbose == True:
+            print('All passed variables flagged to be perturbed')
+    perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
+
     # Compute a single initial step size
     h0 = initial_step_size_CR(x, machine_epsilon, small_eps=small_eps)
     if h_range == None:
         h_range = np.array([1e-3*h0, 1e3*h0])
 
     # Initialize current error ratio and step size
-    current_error_ratio = 0
     h_i = h0
     h_i = np.atleast_1d(h_i)
     h_min = h_range[0]
@@ -82,12 +88,17 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
 
     # Compute nominal function evaluation before looping
     f0 = f(x, *args, **kwargs)
+    f0 = np.atleast_1d(f0)
+
+    # Initialize optimal derivatives to store already found optimal step sizes
+    mresponses = len(f0)
+    deriv_opt = np.zeros((nvars, mresponses))
     
     while (iters < max_iters) and (f.calls < max_function_calls):
         
         # Compute the finite differences
-        forward_fd = jacobian(f, x, h_i, f0, method="forward", *args, **kwargs)
-        central_fd = jacobian(f, x, h_i, f0, method="central", *args, **kwargs)
+        forward_fd = jacobian(f, x, h_i, f0, method="forward", perturbation_flags=perturbation_flags, *args, **kwargs)
+        central_fd = jacobian(f, x, h_i, f0, method="central", perturbation_flags=perturbation_flags, *args, **kwargs)
 
         # Compute the truncation error norm
         epsilon_t = np.linalg.norm(truncation_error_estimate(forward_fd, central_fd), ord=p_norm_order, axis=1)
@@ -106,16 +117,28 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
         for idx, err_ratio in enumerate(current_error_ratio):
             if (lower_tol < err_ratio < upper_tol):
                 h_opt[idx] = h_i[idx]
+
+                # Assign the corresponding derivative for the perturbed variable and store the value
+                single_perturbed_flags = np.zeros(nvars)
+                single_perturbed_flags[idx] = 1
+                deriv_opt[idx, :] = central_fd[idx, :]
+
+                # Update perturbation flags to stop perturbing variable that already has an optimal step size assigned
+                perturbation_flags[idx] = 0
         
-        # Check if all the error ratios are within bounds and if optimal step sizes are nonzero and exit
-        if np.all(current_error_ratio > lower_tol) and np.all(current_error_ratio < upper_tol) and np.all(h_opt != 0):
-            break 
+        # Exit if all perturbed variables have an assigned optimal step size
+        if np.all(h_opt[perturbed_indices] != 0) and np.all(deriv_opt[perturbed_indices] != 0):
+            if verbose == True:
+                print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
+
+            return h_opt, deriv_opt
 
         # Check if all the step sizes didn't change and break
         elif np.allclose(h_opt, h_i):
-            break
+            return h_opt, deriv_opt
 
         else:
+
             # Find indices where h_opt == 0
             zero_indices = np.where(h_opt == 0)[0]
 
@@ -142,13 +165,17 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
 
                     elif h <= h_min[idx]:
                         h_opt[idx] = h_min[idx]
-
-                    
+            
+            # Compute missing derivatives after assigning h_opt
+            last_derivs = jacobian(f, x, h_opt, f0, method="central", perturbation_flags=perturbation_flags, *args, **kwargs)
+            perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
+            deriv_opt[perturbed_indices, :] = last_derivs[perturbed_indices, :]
+            
             # Update before looping        
             h_i = h_i_plus_1
         
         # Update the iters
-        iters = 1 + iters
+        iters += 1
 
     # Check which conditions were met after loop
     if not (f.calls < max_function_calls) and (verbose == True):
@@ -158,5 +185,5 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     elif (verbose == True):
         print("Target error ratio met for all perturbed variables successfully.")
 
-    return h_i, central_fd
+    return h_opt, deriv_opt
     
