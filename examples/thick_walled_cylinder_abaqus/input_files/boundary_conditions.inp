@@ -1,11 +1,11 @@
+** Name: XSYMM Type: Displacement/Rotation
+*Boundary
+A.thick-walled-cylinder.TOP-SURFACE, XSYMM
+**
+** Name: YSYMM Type: Displacement/Rotation
+*Boundary
+A.thick-walled-cylinder.BOTTOM-SURFACE, YSYMM
 ** 
-** Name: fixedz Type: Displacement/Rotation
 *Boundary
-dixednodes-z, 3, 3
-** Name: symmx Type: Displacement/Rotation
-*Boundary
-symmx-face, 1, 1
-** Name: symmy Type: Displacement/Rotation
-*Boundary
-symmy-face, 2, 2
+A.thick-walled-cylinder.FRONT-AND-BACK-FACE, ZSYMM
 ** 

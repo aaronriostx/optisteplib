@@ -1,8 +1,8 @@
 **
 ** Name: Pi   Type: Pressure
 *Dsload
-pinner, P, @pi@
+A.thick-walled-cylinder.INTERNAL-SURFACE, P, @pi@
 ** Name: Po   Type: Pressure
 *Dsload
-pout-nodes, P, @po@
+A.thick-walled-cylinder.EXTERNAL-SURFACE, P, @po@
 **

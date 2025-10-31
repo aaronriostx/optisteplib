@@ -17,6 +17,7 @@ dependencies:
   - pip
   - pyyaml
   - pytest
+  - pytest-cov
   - python=3.13.*
   - salib
   - scons>=4.6

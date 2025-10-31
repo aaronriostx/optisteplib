@@ -7,7 +7,19 @@
 ** PARTS **
 ***********
 **
-*PART, name=Part-1
+*PART, name=thick-walled-cylinder
+*NODE
+**
+*INCLUDE, input=twc-nodes.inp
+**
+*ELEMENT, type=C3D8R
+**
+*INCLUDE, input=twc-elements.inp
+**
+*INCLUDE, input=twc-sets.inp
+**
+*INCLUDE, input=thick_walled_cylinder_section_assignment.inp
+**
 *END PART
 **
 **************
@@ -16,23 +28,9 @@
 **
 *ASSEMBLY, name=A
 **
-*INSTANCE, name=Part-1-1, part=Part-1
-**
-*INCLUDE, input=thick_walled_cylinder_mesh.inp
-**
-************************
-** SECTION ASSIGNMENT **
-************************
-**
-*INCLUDE, input=thick_walled_cylinder_section_assignment.inp
+*INSTANCE, name=thick-walled-cylinder, part=thick-walled-cylinder
 **
 *END INSTANCE
-**
-******************************
-** NODE SETS & ELEMENT SETS **
-******************************
-**
-*INCLUDE, input=thick_walled_cylinder_sets.inp
 **
 *END ASSEMBLY
 **

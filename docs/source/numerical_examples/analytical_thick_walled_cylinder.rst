@@ -36,26 +36,8 @@ Let's set up the problem by first importing the necessary libraries, defining th
     import matplotlib.pyplot as plt
     %matplotlib inline
    
-    # Define the function
-    def radial_displacement(PARAMS):
-
-        # Define model parameters
-        E = PARAMS[0]
-        nu = PARAMS[1]
-        ri = PARAMS[2]
-        ro = PARAMS[3]
-        pi = PARAMS[4]
-        po = PARAMS[5]
-
-        # Define the 1d mesh
-        r_points = np.linspace(10, 20, num=20)
-
-        # Compute radial displacement
-        A = ((ri**2)*(ro**2)*(po-pi))/((ro**2)-(ri**2))
-        B = (((ri**2)*pi) - ((ro**2)*po) )/((ro**2)-(ri**2))
-        u_r = ((r_points*(1+nu))/E)*((1-(2*nu))*B - (A/(r_points**2)))
-
-        return u_r
+    # Import the twc equations
+    from examples.analytical_twc.twc_equations import *
 
 The analytical displacement against the radial cooordinate is shown by executing the following code snippet.
 
@@ -91,131 +73,6 @@ The analytical displacement against the radial cooordinate is shown by executing
     plt.show()
 
 In addition, we can compute the analtyical partial derivatives which can be used to check how much true error we obtained using the finite differences.
-
-.. jupyter-execute::
-
-    def dudE_analytical(PARAMS):
-
-        # Define model parameters
-        E = PARAMS[0]
-        nu = PARAMS[1]
-        ri = PARAMS[2]
-        ro = PARAMS[3]
-        pi = PARAMS[4]
-        po = PARAMS[5]
-
-        # Define the 1d mesh
-        r_points = np.linspace(10, 20, num=20)
-
-        A = (ri**2*ro**2*(po-pi))/(ro**2 - ri**2)
-        B = (ri**2*pi - ro**2*po)/(ro**2 - ri**2)
-
-        deriv = -((nu+1)/(E**2*r_points))*(B*r_points**2*(-2*nu+1) - A)
-        return deriv
-
-    def dudv_analytical(PARAMS):
-
-        # Define model parameters
-        E = PARAMS[0]
-        nu = PARAMS[1]
-        ri = PARAMS[2]
-        ro = PARAMS[3]
-        pi = PARAMS[4]
-        po = PARAMS[5]
-
-        # Define the 1d mesh
-        r_points = np.linspace(10, 20, num=20)
-
-        A = (ri**2*ro**2*(po-pi))/(ro**2 - ri**2)
-        B = (ri**2*pi - ro**2*po)/(ro**2 - ri**2)
-
-        deriv = (-B*r_points**2 - 4*B*r_points**2*nu - A)/(E*r_points)
-        return deriv
-
-    def dudri_analytical(PARAMS):
-
-        # Define model parameters
-        E = PARAMS[0]
-        nu = PARAMS[1]
-        ri = PARAMS[2]
-        ro = PARAMS[3]
-        pi = PARAMS[4]
-        po = PARAMS[5]
-
-        # Define the 1d mesh
-        r_points = np.linspace(10, 20, num=20)
-
-        D = - ri**2 + ro**2  # denominator
-
-        term1 = 2 * pi * ri * (1 - 2*nu) / D
-        term2 = 2 * ri * (1 - 2*nu) * (pi * ri**2 - po * ro**2) / D**2
-        term3 = -2 * ri**3 * ro**2 * (-pi + po) / (r_points**2 * D**2)
-        term4 = -2 * ri * ro**2 * (-pi + po) / (r_points**2 * D)
-
-        return r_points * (nu + 1) * (term1 + term2 + term3 + term4) / E
-
-    def dudro_analytical(PARAMS):
-
-        # Define model parameters
-        E = PARAMS[0]
-        nu = PARAMS[1]
-        ri = PARAMS[2]
-        ro = PARAMS[3]
-        pi = PARAMS[4]
-        po = PARAMS[5]
-
-        # Define the 1d mesh
-        r_points = np.linspace(10, 20, num=20)
-
-        D = - ri**2 + ro**2  # denominator
-
-        term1 = -2 * po * ro * (1 - 2*nu) / D
-        term2 = -2 * ro * (1 - 2*nu) * (pi * ri**2 - po * ro**2) / D**2
-        term3 = 2 * ri**2 * ro**3 * (-pi + po) / (r_points**2 * D**2)
-        term4 = -2 * ri**2 * ro * (-pi + po) / (r_points**2 * D)
-
-        return r_points * (nu + 1) * (term1 + term2 + term3 + term4) / E
-
-    def dudpi_analytical(PARAMS):
-
-        # Define model parameters
-        E = PARAMS[0]
-        nu = PARAMS[1]
-        ri = PARAMS[2]
-        ro = PARAMS[3]
-        pi = PARAMS[4]
-        po = PARAMS[5]
-
-        # Define the 1d mesh
-        r_points = np.linspace(10, 20, num=20)
-
-        first_term = (r_points*(1+nu))/E
-        second_term = (ri**2*ro**2)/(r_points**2*(ro**2 - ri**2))
-        third_term = (ri**2*(1-2*nu))/(ro**2 - ri**2)
-
-        deriv = first_term*(second_term + third_term)
-        return deriv
-
-    def dudpo_analytical(PARAMS):
-
-        # Define model parameters
-        E = PARAMS[0]
-        nu = PARAMS[1]
-        ri = PARAMS[2]
-        ro = PARAMS[3]
-        pi = PARAMS[4]
-        po = PARAMS[5]
-
-        # Define the 1d mesh
-        r_points = np.linspace(10, 20, num=20)
-
-        first_term = (r_points*(1+nu))/E
-        second_term = (ri**2*ro**2)/(r_points**2*(ro**2 - ri**2))
-        third_term = (ro**2*(1-2*nu))/(ro**2 - ri**2)
-
-        deriv = first_term*(-second_term - third_term)
-        return deriv
-
 Now let's construct the analytical jacobian based off the analtyical partial derivative functions.
 
 .. jupyter-execute::
@@ -225,7 +82,7 @@ Now let's construct the analytical jacobian based off the analtyical partial der
 
     # Create a list of functions
     f_array = [dudE_analytical, dudv_analytical,
-               dudri_analytical, dudro_analytical,
+               DuDri_analytical, DuDro_analytical,
                dudpi_analytical, dudpo_analytical]
 
     for i in range(6):
@@ -236,89 +93,199 @@ Computing derivatives with optimal step size methods
 
 .. jupyter-execute::
 
-    # Compute optimal step sizes are derivatives with Curtis-Reid and AutoDX
+    # Let's also track the function calls from each method
+    radial_displacement = opti.call_counter(radial_displacement)
+    f_call_array = []
+
+    # Compute optimal step sizes are derivatives with OptiStep
 
     print('Running the Curtis-Reid Method...')
+    radial_displacement.reset_calls()
     h_opt_CR, deriv_CR = opti.curtis_reid(radial_displacement, PARAMS, verbose=True, max_function_calls=1e5)
+    f_call_array.append(radial_displacement.calls)
 
     print('Running the Gill-Murray Method...')
+    radial_displacement.reset_calls()
     h_opt_GM, deriv_GM = opti.gill_murray(radial_displacement, PARAMS, verbose=True, max_function_calls=1e5)
+    f_call_array.append(radial_displacement.calls)
 
+    radial_displacement.reset_calls()
     print('Running the AutoDX Method...')
     h_opt_ADX, deriv_ADX = opti.auto_dx(radial_displacement, PARAMS, verbose=True, max_function_calls=1e5)
+    f_call_array.append(radial_displacement.calls)
+
+    radial_displacement.reset_calls()
+    print('Running the Projection Method...')
+    h_opt_PROJ, deriv_PROJ = opti.projection_method(radial_displacement, PARAMS, verbose=True, max_function_calls=1e5)
+    f_call_array.append(radial_displacement.calls)
 
 Now let's visualize the derivative plots
 
 .. jupyter-execute::
 
     # Initialize figure
-    fig, ax = plt.subplots(6, 1, figsize=(8,17), dpi=300)
+    fig, axes = plt.subplots(2, 3, figsize=(12,6), dpi=300)
+    axes = axes.flatten()
 
     # Select parameter ID
     param_ids = np.array([0, 1, 2, 3, 4, 5])
     deriv_param_labels = [r"$\frac{\partial u_{r}}{\partial E}$",
                           r"$\frac{\partial u_{r}}{\partial \nu}$",
-                          r"$\frac{\partial u_{r}}{\partial r_{i}}$",
-                          r"$\frac{\partial u_{r}}{\partial r_{o}}$",
-                          r"$\frac{\partial u_{r}}{\partial p_{i}}$",
-                          r"$\frac{\partial u_{r}}{\partial p_{o}}$"]
+                          r"$\frac{D u_{r}}{D r_{i}}$",
+                          r"$\frac{D u_{r}}{D r_{o}}$",
+                          r"$\frac{\partial u_{r}}{\partial P_{i}}$",
+                          r"$\frac{\partial u_{r}}{\partial P_{o}}$"]
 
     # Plot data
-    for param_id in param_ids:
+    for i, ax in enumerate(axes):
 
         # First y-axis
-        ax[param_id].plot(r_points, J[param_id, :], 'k', label='Analytical')
-        ax[param_id].scatter(r_points, deriv_CR[param_id, :], marker='o', facecolors='none', edgecolors='red', label='Curtis-Reid', zorder=2)
-        ax[param_id].scatter(r_points, deriv_GM[param_id, :], marker='+', label='Gill-Murray', zorder=2)
-        ax[param_id].scatter(r_points, deriv_ADX[param_id, :], marker='x', label='AutoDX', zorder=2)
-        ax[param_id].set_xlabel('Radial cooordinate, $r$')
-        ax[param_id].set_ylabel(f'{deriv_param_labels[param_id]}', fontsize=16)
-        ax[param_id].tick_params(axis="y")
-        ax[param_id].legend()
+        ax.plot(r_points, J[i, :], 'k', label='Analytical')
+        ax.scatter(r_points, deriv_CR[i, :], marker='o', facecolors='none', edgecolors='red', label='Curtis-Reid', zorder=2)
+        ax.scatter(r_points, deriv_GM[i, :], marker='+', label='Gill-Murray', zorder=2)
+        ax.scatter(r_points, deriv_ADX[i, :], marker='x', label='AutoDX', zorder=2)
+        ax.scatter(r_points, deriv_PROJ[i, :], marker='s', facecolor='none', edgecolor='purple', label='Proj. Method', zorder=2)
+        ax.set_xlabel('Radial cooordinate, $r$')
+        ax.set_ylabel(f'{deriv_param_labels[i]}', fontsize=16)
+        ax.tick_params(axis="y")
+        ax.legend()
 
     # Plot settings
     plt.tight_layout()
     plt.show()
 
+Furthermore, we can also visualize the total error with respect to the analytical derivative quantities. 
+
+.. jupyter-execute::
+
+    # Initialize figure
+    fig, axes = plt.subplots(2, 3, figsize=(12,6), dpi=300)
+    axes = axes.flatten()
+    error_y_labels = [r"$|| \mathbf{E} ||_{\mathbf{u_{r}},E}$",
+                      r"$|| \mathbf{E} ||_{\mathbf{u_{r}},\nu}$",
+                      r"$|| \mathbf{E} ||_{\mathbf{u_{r}},r_{i}}$",
+                      r"$|| \mathbf{E} ||_{\mathbf{u_{r}},r_{o}}$",
+                      r"$|| \mathbf{E} ||_{\mathbf{u_{r}},P_{i}}$",
+                      r"$|| \mathbf{E} ||_{\mathbf{u_{r}},P_{o}}$"]
+    
+    method_labels = ["central", "forward", "central", "central"]
+
+    # Plot data
+    for i, ax in enumerate(axes):
+
+        # Compute L2 norm against analytical data for each method
+        relative_error_CR = np.abs(deriv_CR[i, :] - J[i, :])/np.abs(J[i, :])
+        error_norm_CR = np.linalg.norm(relative_error_CR, ord=2)
+
+        relative_error_GM = np.abs(deriv_GM[i, :] - J[i, :])/np.abs(J[i, :])
+        error_norm_GM = np.linalg.norm(relative_error_GM, ord=2)
+
+        relative_error_ADX = np.abs(deriv_ADX[i, :] - J[i, :])/np.abs(J[i, :])
+        error_norm_ADX = np.linalg.norm(relative_error_ADX, ord=2)
+
+        relative_error_PROJ = np.abs(deriv_PROJ[i, :] - J[i, :])/np.abs(J[i, :])
+        error_norm_PROJ = np.linalg.norm(relative_error_PROJ, ord=2)
+
+        # Plot it
+        x = ['Curtis-Reid', 'Gill-Murray', 'AutoDX', 'Proj. Method']
+        bars_data = [error_norm_CR, error_norm_GM, error_norm_ADX, error_norm_PROJ]
+        colors = ['green', 'orange', 'green']
+        bars = ax.bar(x, bars_data, color=colors)
+
+        for bar, label in zip(bars, method_labels): 
+            height = bar.get_height()
+            ax.text(
+                bar.get_x() + bar.get_width() / 2,  # x: middle of the bar
+                height/4,                        # y: halfway up the bar
+                label,                             # text label
+                ha='center', va='center',          # center alignment
+                fontsize=8, color='black',        # text styling
+                fontweight='bold'
+                    )
+
+        ax.set_ylabel(f'{error_y_labels[i]}', fontsize=16)
+        ax.set_yscale('log')
+        ax.set_ylim([10**(-16), 10**(0)])
+        ax.set_xticklabels(x, rotation=45, fontsize=8)
+
+    # Plot settings
+    plt.tight_layout()
+    plt.show()
+
+To summarize, we can see how many function calls each method used to compute the accurate derivative profiles.
+
+.. jupyter-execute::
+
+    for idx, method in enumerate(x):
+        print(f'{method} function calls: {f_call_array[idx]}')
+
 Post-processing for parameter contribution
 ------------------------------------------
 
-Now that we have extracted the partial derivatives of radial displacement, we can compute a normalized sensitivity, :math:`S_{X_{i}}^{u_{r}}`.
+Assume that all of the input parameters for the model are normally distributed with 10% coefficient of variation. Assume that the
+mean for each input parameter is the nominal that was used. 
 
 .. math::
-    S_{X_{i}}^{u_{r}} = \frac{\partial u_{r}}{\partial X_{i}} \frac{X_{i}}{\text{max}(|u_{r}|)}
+    E \sim \mathcal{N}(2100000, 210000)
 
-where :math:`\frac{\partial u_{r}}{\partial X_{i}}` is the partial derivative vector of radial displacement with respect to the perturbed input parameter and :math:`X_{i}`, is the nominal parameter input value.
-The normalized sensitivities can be easily computed with the data provided, see below:
+.. math::
+    \nu \sim \mathcal{N}(0.28, 0.028)
+
+.. math::
+    r_{i} \sim \mathcal{N}(10, 1)
+
+.. math::
+    r_{o} \sim \mathcal{N}(20, 2)
+
+.. math::
+    P_{i} \sim \mathcal{N}(10, 1)
+
+.. math::
+    P_{o} \sim \mathcal{N}(1000, 100)   
+
+We can compute the first-order Sobol indices as 
+
+.. math::
+    S_{i}[u_{r}] = \frac{\Big( \frac{\partial u_{r}}{\partial x_{i}} \Big)^{2} \text{Var}(x_{i})}{\sum_{i=1}^{r} \Big( \frac{\partial u_{r}}{\partial x_{i}} \Big)^{2} \text{Var}(x_{i})}
+
+where :math:`r` is the number of perturbed input parameters (6 in this example).
+
+.. jupyter-execute::
+
+    # Assign variance of each parameter from COV
+    COV = 0.10
+    PARAMS_STD = PARAMS*COV
+
+    # Compute the variance
+    PARAMS_VAR = PARAMS_STD**2
+
+Now, we can identify parameter contribution from the computed first-order sensitivities. Let's compute the first-order Sobol indices array.
+
+.. jupyter-execute::
+
+    DENOMINATOR = np.sum((deriv_CR**2)*PARAMS_VAR[:, np.newaxis], axis=0)
+    SOBOL = np.zeros((6, 20))
+
+    for idx, sobol_i in enumerate(SOBOL):
+        SOBOL[idx, :] = (deriv_CR[idx]**2)*PARAMS_VAR[idx] / DENOMINATOR
 
 .. jupyter-execute::
 
     # Set parameter labels for plot
-    param_labels = [r"$E$", r"$\nu$", r"$r_{i}$", r"$r_{o}$", r"$p_{i}$", r"$p_{o}$"]
-
-    # Compute the absolute maximum radial displacement
-    max_ur = np.max(np.abs(radial_displacement_array))
-
-    # Compute the normalized sensitivities (using the derivatives computed by Curtis-Reid).
-    normalizing_factor = np.abs((PARAMS*max_ur).reshape(-1, 1))
-    sensitivities = normalizing_factor*deriv_CR
-    print(sensitivities)
-
-    # Get absolute values for plotting stacked bar
-    abs_sensitivities = np.abs(sensitivities)
+    param_labels = [r"$S_{E}$", r"$S_{\nu}$", r"$S_{r_{i}}$", r"$S_{r_{o}}$", r"$S_{p_{i}}$", r"$S_{p_{o}}$"]
 
     # Initialize figure
-    plt.figure(figsize=(10, 5), dpi=300)
+    plt.figure(figsize=(8, 4), dpi=300)
 
     # Loop through each row and plot stacked bar chart
-    bottom = np.zeros(abs_sensitivities.shape[1])
-    for idx, row in enumerate(abs_sensitivities):
+    bottom = np.zeros(SOBOL.shape[1])
+    for idx, row in enumerate(SOBOL):
         plt.bar(r_points, row, bottom=bottom, label=param_labels[idx])
         bottom += row
-    
+
     # Plot settings
     plt.xlabel('Radial cooordinate, $r$')
-    plt.ylabel('Abs. Sensitivity, $|S_{X_{i}}^{u_{r}}|$')
+    plt.ylabel('Cumulative value of Sobol indices')
     plt.legend()
     plt.tight_layout()
     plt.show()

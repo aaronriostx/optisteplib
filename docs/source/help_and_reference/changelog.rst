@@ -19,6 +19,8 @@
 .. _PR-21: https://github.com/aaronriostx/optisteplib/pull/21
 .. _Issue-19: https://github.com/aaronriostx/optisteplib/issues/19
 .. _PR-22: https://github.com/aaronriostx/optisteplib/pull/22
+.. _Issue-24: https://github.com/aaronriostx/optisteplib/issues/24
+.. _PR-27: https://github.com/aaronriostx/optisteplib/pull/27
 
 #########
 Changelog
@@ -41,6 +43,7 @@ Internal Changes
 - Added example showing how optimal step size selection algorithms are used for a finite element simulation (Issue-17_, PR-19_)
 - Renaming the project to OptiStepLib (Issue-15_, PR-21_)
 - Updating jacobian and hessian functions to require f0 evaluation to prevent duplicate evaluations (Issue-19_, PR-22_)
+- Adding projection method and perturbation flags feature to all optistep modules (Issue-24_, PR-27_)
 
 Documentation
 =============
@@ -49,3 +52,4 @@ Documentation
 - Added theory and module documentation for AutoDX. (Issue-7_, PR-8_)
 - Added section on error norms. Showed minimum working example with Fike's function using 3 optimal step size selection methods. (Issue-9_, PR-10_)
 - Renaming the project to OptiStepLib (Issue-15_, PR-21_)
+- Updated numerical examples in documentation with projection method (Issue-24_, PR-27_)

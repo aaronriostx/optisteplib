@@ -3,10 +3,11 @@
 import sys
 
 import numpy as np
-import pandas as pd
 
 from ._finite_differences import *
 from ._utils import call_counter
+
+np.seterr(divide='ignore', invalid='ignore')
 
 def initial_hs(f, x, error_bound, *args, **kwargs):
     """Computes the initial step size for the 2nd order FD derivative (phi).
@@ -106,8 +107,8 @@ def optimal_step_size(error_bound, phi):
     return h_opt
 
 def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10, 
-                error_bound=sys.float_info.epsilon, max_iters=100,
-                max_function_calls=100, p_norm_order=2, verbose=False, *args, **kwargs):
+                error_bound=sys.float_info.epsilon, max_iters=100, main_only=True, 
+                max_function_calls=100, p_norm_order=2, verbose=False, perturbation_flags=None, *args, **kwargs):
     
     """Runs the Gill-Murray algorithm to determine optimal step size for first derivative of a function
 
@@ -121,14 +122,23 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
     :param float upper_c_bound: (Optional) Upper bound to threshold the conditional error (Default: 0.10)
     :param float error_bound: Error bound (Default: 2**(-53))
     :param int max_iters: Maximum iterations of the optimization loop (Default: 100)
+    :param bool main_only: (Optional) Option to compute mixed derivatives in hessian function. (Default: False)
     :param int max_function_calls: (Optional) Maximum number of function calls for the algorithm (Default: 100).
     :param int p_norm_order: Order of the error p-norm. Defaults to L2 norm (Default: 2)
     :param boolean verbose: (Optional) Prints algorithm progression to console (Default: False)
+    :param array-like perturbation_flags: (Optional) Flags to indicate which input variables to perturb. By default, all input variables are perturbed (Default: np.ones(len(x)))
 
     :returns: h_opt, first_order_FD_forward_derivative
     """
     # Compute the number of perturbed variables
     nvars = x.size
+
+    # Check if perturbation_flags was passed
+    if perturbation_flags is None:
+        perturbation_flags = np.ones(nvars)
+        if verbose == True:
+            print('All passed variables flagged to be perturbed')
+    perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
 
     # Initialize state variables
     iters = 0
@@ -138,74 +148,96 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
 
     # Compute nominal function evaluation before looping
     f0 = f(x, *args, **kwargs)
+    f0 = np.atleast_1d(f0)
 
     # Compute initial step size
     hs = initial_hs(f, x, error_bound, *args, **kwargs)
 
     # Compute initial phi
-    phi = hessian(f, x, hs, f0, method="central", *args, **kwargs)
+    phi = hessian(f, x, hs, f0, method="central", perturbation_flags=perturbation_flags, main_only=main_only, *args, **kwargs)
 
     # Compute initial conditional error
     cond_error_current = conditional_error(error_bound, hs, phi, p_norm_order)
 
+    # Initialize h_opt and deriv_opt
+    h_opt = np.zeros(nvars)
+    mresponses = len(f0)
+    deriv_opt = np.zeros((nvars, mresponses))
+
     # Setup optimization loop
-    while (iters < max_iters):
-
-        # Check if all conditional errors are within bounds
-        if np.all(cond_error_current <= upper_c_bound) and np.all(cond_error_current >= lower_c_bound):
-
-            # Compute the optimal step size and exit
-            h_i = optimal_step_size(error_bound, phi)
-            break
-    
-        # Check each component of the conditional error array
-        for idx, cond_error in enumerate(cond_error_current):
-
-            # Update the step size if cond error is below lower bound
-            if (cond_error < lower_c_bound):
-                hs[idx] = hs[idx]/10
-            
-            # Update the step size if cond error is above upper bound
-            elif (cond_error > upper_c_bound):
-                hs[idx] = hs[idx]*10
+    while (iters < max_iters) and (f.calls < max_function_calls):
         
-        # Compute phi with updated step sizes
-        phi = hessian(f, x, hs, f0, method="central", *args, **kwargs)
+        # Go through each condition error
+        for idx, cond_error_i in enumerate(cond_error_current):
 
-        # Compute conditional error
-        cond_error_current = conditional_error(error_bound, hs, phi, p_norm_order)
+            # Check if all conditional errors are within bounds
+            if (cond_error_i <= upper_c_bound) and (cond_error_i >= lower_c_bound) and (h_opt[idx] == 0):
 
-        # Compute optimal step size based off current evaluations
-        h_i = optimal_step_size(error_bound, phi)
+                # Assign the optimal step size
+                h_opt[idx]= optimal_step_size(error_bound, phi)[idx]
+
+                # Assign the corresponding derivative for the perturbed variable and store the value
+                single_perturbed_flags = np.zeros(nvars)
+                single_perturbed_flags[idx] = 1
+                deriv_opt[idx, :] = jacobian(f, x, h_opt, f0, perturbation_flags=perturbation_flags, method="forward", *args, **kwargs)[idx, :]
+
+                # Update perturbation flags to stop perturbing variable that already has an optimal step size assigned
+                perturbation_flags[idx] = 0
+
+            # Otherwise, scale hs and iterate
+            else:
+
+                # Update the step size if cond error is below lower bound
+                if (cond_error_i < lower_c_bound):
+                    hs[idx] = hs[idx]/10
+                
+                # Update the step size if cond error is above upper bound
+                elif (cond_error_i > upper_c_bound):
+                    hs[idx] = hs[idx]*10
+                
+                # If hs is way too large, resort to rule-of-thumb
+                if hs[idx] > x[idx]:
+                    if verbose == True:
+                        print('Phi is close to 0. Resorting to rule-of-thumb estimate')
+                    h_opt[idx] = np.sqrt(error_bound)
+                    deriv_opt[idx, :] = jacobian(f, x, h_opt, f0, perturbation_flags=perturbation_flags, method="forward", *args, **kwargs)[idx, :]
+                    perturbation_flags[idx] = 0
 
         # Print information to console
         if verbose == True:
-            print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Cond. error norm: {cond_error_current} | Step size: {h_i} ')
+            print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Cond. error norm: {cond_error_current} | Assigned step size: {h_opt} ')
 
+        # Exit if all perturbed variables have an assigned optimal step size
+        if np.all(h_opt[perturbed_indices] != 0):
+            if verbose == True:
+                print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
+            return h_opt, deriv_opt
+        
+        # Compute phi with updated step sizes
+        phi = hessian(f, x, hs, f0, method="central", perturbation_flags=perturbation_flags, main_only=main_only, *args, **kwargs)
+
+        # Update conditional errors
+        filtered_indices = np.where(perturbation_flags == 1)
+        cond_error_current[filtered_indices] = conditional_error(error_bound, hs, phi, p_norm_order)[filtered_indices]
+        
         # Update number of iterations
         iters += 1
 
-        # Check if number of iterations are passed
-        if iters >= max_iters:
-            break
+    # Check which conditions were met after loop
+    if not (f.calls < max_function_calls) and (verbose == True):
+        print(f"Maximum number of function calls surpassed. Exiting with last tested step size: {h_opt}")
+    elif not (iters < max_iters) and (verbose == True):
+        print(f"Maximum number of iterations surpassed. Exiting with last tested step size: {h_opt}")
+    elif (verbose == True):
+        print("Optimal step sizes found for all perturbed variables successfully.")
 
-        # Check if number of function calls are passed limit
-        elif (f.calls >= max_function_calls):
+    # Out of the while loop means that some of the perturbed variables do not have an optimal step size
+    # Replace 0 entries in h_opt accordingly
+    zero_h_values_indices = np.where(h_opt == 0)[0].tolist()
+    h_opt[zero_h_values_indices] = optimal_step_size(error_bound, phi)[zero_h_values_indices]
 
-            if verbose == True:
-                print(f'Maximum number of function calls surpassed. Exiting with last tested step size: {h_i}')
-            
-            # Exit algorithm
-            break
-
-        # Safety check: If cond. error is inf and h is inf, resort to the rule-of-thumb estimate
-        elif np.all(cond_error_current == np.inf) and np.all(h_i == np.inf):
-            print('Condition error is infinite due to Phi=0. Resorting to rule-of-thumb estimate')
-            h_i = np.sqrt(error_bound)*np.ones(nvars)
-            break
-    
-    # Compute the derivative with optimal step size
-    deriv_opt = jacobian(f, x, h_i, f0, method="forward", *args, **kwargs)
+    zero_deriv_indices = np.all(deriv_opt == 0, axis=1)
+    deriv_opt[zero_deriv_indices] = jacobian(f, x, h_opt, f0, perturbation_flags=perturbation_flags, method="forward", *args, **kwargs)[zero_deriv_indices]
 
     # Return optimal step size
-    return h_i, deriv_opt
+    return h_opt, deriv_opt

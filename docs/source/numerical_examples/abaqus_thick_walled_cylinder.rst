@@ -16,7 +16,7 @@ A code snippet is shown below of the main Python function that will be different
 
 .. literalinclude:: ../../../examples/thick_walled_cylinder_abaqus/compute_twc_derivatives.py
     :language: python
-    :lines: 44-94
+    :lines: 50-107
 
 The ``twc_model()`` function has a required parameter, ``PARAMS``, that define all of the input parameters that
 are substituted in Abaqus input files. The other positional arguments are defined to copy dependencies to the 
@@ -26,15 +26,15 @@ of interest (NOI). For instance, the arguments to ``twc_model()`` should look so
 
 .. literalinclude:: ../../../examples/thick_walled_cylinder_abaqus/compute_twc_derivatives.py
     :language: python
-    :lines: 10-35
+    :lines: 10-40
 
 Now, we can simply call an optimal step size selection routine and extract the optimal step sizes for each perturbed parameter and the corresponding
 first-order partial derivatives of radial displacement with respect to each perturbed parameter. For example, we can call the Curtis-Reid, Gill-Murray and 
-AutoDX algorithms to determine optimal step sizes and return the accurate finite difference derivatives.
+AutoDX algorithms to determine optimal step sizes and return the accurate finite difference derivatives. See below for Curtis-Reid:
 
 .. literalinclude:: ../../../examples/thick_walled_cylinder_abaqus/compute_twc_derivatives.py
     :language: python
-    :lines: 96-123
+    :lines: 114-122
 
 Running the SLURM workflow
 --------------------------
@@ -57,3 +57,22 @@ The execution will take a few minutes since each simulation is ran indepedently.
 In the latest execution, the SLURM job takes ~45 minutes to find the optimal step size for the elastic modulus, Poisson's ratio and the applied pressure loads. 
 The derivative profiles are automatically generated that compares the optimal step size selection algorithms. The image file ``twc_derivative_profiles.png`` is generated
 and shows the partial derivative of radial displacements with respect to each perturbed parameter.
+
+The derivatives of radial displacements with respect to the input parameters defined in ``PARAMS``
+is shown below. The black line are the analytical derivatives and the points are obtained by performing
+finite difference differentiation on the Abaqus finite element model. The optimal step size for each
+derivative profile was determined applying ``optistep`` as shown in the previous code snippets.
+
+.. figure:: ../_static/twc_derivative_profiles.png
+   :scale: 20 %
+   :alt: twc-derivative-profiles-abaqus
+
+   Verification of derivative profiles of radial displacement with respect to model parameters.
+   Black line are analytical derivatives and points are obtained by using ``optistep`` for the
+   finite element model.
+
+.. figure:: ../_static/twc_derivative_errors.png
+   :scale: 20 %
+   :alt: twc-derivative-errors-abaqus
+
+   L2 error norms of each derivative profile against analytical results. All error norms below 1% error

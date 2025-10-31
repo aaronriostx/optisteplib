@@ -20,6 +20,11 @@ release = '0.1.0'
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 
+# Custom extensions
+sys.path.insert(0, os.path.abspath('_ext'))
+
+def setup(app):
+    app.add_css_file('custom.css')
 
 # Add any Sphinx extension module names here, as strings.
 extensions = [
@@ -30,7 +35,8 @@ extensions = [
     "sphinxarg.ext",
     "sphinx_design",
     "jupyter_sphinx",
-    "sphinxcontrib.bibtex"
+    "sphinxcontrib.bibtex",
+    "coverage_report",  # Custom coverage script in _ext/
 ]
 
 bibtex_bibfiles = ["help_and_reference/references.bib"]

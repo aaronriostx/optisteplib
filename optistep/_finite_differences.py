@@ -148,7 +148,7 @@ def central_difference_2nd_order(func, x, hs):
 
     return phi
 
-def jacobian(func, x, h, f0, method="central",  *args, **kwargs):
+def jacobian(func, x, h, f0, method="central",  perturbation_flags=None, *args, **kwargs):
     """
     Compute Jacobian of f: R^m -> R^n using finite differences.
 
@@ -164,6 +164,8 @@ def jacobian(func, x, h, f0, method="central",  *args, **kwargs):
         Nominal function evaluation vector (R^n).
     method : str
         "forward", "backward", or "central"
+    perturbation_flags : ndarray, shape (m, )
+        1 or 0 as entries to indicate which parameter is perturbed. Non-perturbed variables return 0 in the Jacobian
 
     Returns
     -------
@@ -178,7 +180,14 @@ def jacobian(func, x, h, f0, method="central",  *args, **kwargs):
     n = f0.size
     J = np.zeros((m, n))
 
-    for i in range(m):
+    # If perturbation_flags exists, only perturb the variables indicated and leave the rest of the rows to be equal to 0.
+    if perturbation_flags is not None:
+        perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
+        indices = perturbed_indices
+    else:
+        indices = range(m)
+
+    for i in indices:
         if method == "forward":
             x_step = x.copy()
             x_step[i] += h[i]
@@ -201,7 +210,7 @@ def jacobian(func, x, h, f0, method="central",  *args, **kwargs):
 
     return J
 
-def hessian(f, x, h, f0, method="central", *args, **kwargs):
+def hessian(f, x, h, f0, method="central", perturbation_flags=None, main_only=False, *args, **kwargs):
     """
     Compute Hessian(s) of a function f: R^m -> R^n.
     
@@ -217,6 +226,10 @@ def hessian(f, x, h, f0, method="central", *args, **kwargs):
         Nominal function evaluation vector (R^n).
     method : str
         "forward", "backward", or "central".
+    perturbation_flags : ndarray, shape (m, )
+        1 or 0 as entries to indicate which parameter is perturbed. Non-perturbed variables return 0 in the Jacobian
+    main_only : bool
+        Option to compute mixed derivatives, "True" or "False"
     
     Returns
     -------
@@ -230,14 +243,21 @@ def hessian(f, x, h, f0, method="central", *args, **kwargs):
     n = f0.size
     m = len(x)
 
-    # allocate Hessian(s)
+    # Allocate Hessian(s)
     if n == 1:
         H = np.zeros((m, m))
     else:
         H = np.zeros((n, m, m))
 
-    # loop over variables
-    for i in range(m):
+    # Check if perturbation_flags is passed
+    if perturbation_flags is not None:
+        perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
+        indices = perturbed_indices
+    else:
+        indices = range(m)
+
+    for i in indices:
+        
         # Diagonal second derivatives
         if method == "forward":
             x1 = x.copy(); x1[i] += h[i]
@@ -266,20 +286,29 @@ def hessian(f, x, h, f0, method="central", *args, **kwargs):
                 x_pm = x.copy(); x_pm[i] += h[i]; x_pm[j] -= h[j]
                 x_mp = x.copy(); x_mp[i] -= h[i]; x_mp[j] += h[j]
                 x_mm = x.copy(); x_mm[i] -= h[i]; x_mm[j] -= h[j]
-                diff = (np.atleast_1d(f(x_pp, *args, **kwargs)) - np.atleast_1d(f(x_pm, *args, **kwargs))
-                        - np.atleast_1d(f(x_mp, *args, **kwargs)) + np.atleast_1d(f(x_mm, *args, **kwargs))) / (4*h[i]*h[j])
+                if main_only==True:
+                    diff = 0
+                else:
+                    diff = (np.atleast_1d(f(x_pp, *args, **kwargs)) - np.atleast_1d(f(x_pm, *args, **kwargs))
+                            - np.atleast_1d(f(x_mp, *args, **kwargs)) + np.atleast_1d(f(x_mm, *args, **kwargs))) / (4*h[i]*h[j])
             elif method == "forward":
                 x_pp = x.copy(); x_pp[i] += h[i]; x_pp[j] += h[j]
                 x_pi = x.copy(); x_pi[i] += h[i]
                 x_pj = x.copy(); x_pj[j] += h[j]
-                diff = (np.atleast_1d(f(x_pp, *args, **kwargs)) - np.atleast_1d(f(x_pi, *args, **kwargs))
-                        - np.atleast_1d(f(x_pj, *args, **kwargs)) + f0) / (h[i]*h[j])
+                if main_only==True:
+                    diff = np.zeros(len(f0))
+                else:
+                    diff = (np.atleast_1d(f(x_pp, *args, **kwargs)) - np.atleast_1d(f(x_pi, *args, **kwargs))
+                            - np.atleast_1d(f(x_pj, *args, **kwargs)) + f0) / (h[i]*h[j])
             elif method == "backward":
                 x_mm = x.copy(); x_mm[i] -= h[i]; x_mm[j] -= h[j]
                 x_mi = x.copy(); x_mi[i] -= h[i]
                 x_mj = x.copy(); x_mj[j] -= h[j]
-                diff = (np.atleast_1d(f(x_mm, *args, **kwargs)) - np.atleast_1d(f(x_mi, *args, **kwargs))
-                        - np.atleast_1d(f(x_mj, *args, **kwargs)) + f0) / (h[i]*h[j])
+                if main_only==True:
+                    diff = np.zeros(len(f0))
+                else:
+                    diff = (np.atleast_1d(f(x_mm, *args, **kwargs)) - np.atleast_1d(f(x_mi, *args, **kwargs))
+                            - np.atleast_1d(f(x_mj, *args, **kwargs)) + f0) / (h[i]*h[j])
 
             if n == 1:
                 H[i, j] = H[j, i] = diff
