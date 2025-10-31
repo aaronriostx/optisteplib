@@ -2,7 +2,6 @@
 
 from functools import wraps
 
-import pandas as pd
 import numpy as np
 
 from ._finite_differences import *

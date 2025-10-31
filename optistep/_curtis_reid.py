@@ -3,7 +3,6 @@
 import sys
 
 import numpy as np
-import pandas as pd
 
 from ._finite_differences import *
 from ._utils import call_counter
