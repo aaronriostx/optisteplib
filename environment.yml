@@ -1,0 +1,37 @@
+name: optisteplib-env
+channels:
+  - conda-forge
+  - default
+  - anaconda
+dependencies:
+  - cmake
+  - coverage
+  - ipython
+  - ipykernel
+  - jupyter
+  - jupyter_sphinx
+  - make
+  - matplotlib
+  - numpy
+  - pandas
+  - pip
+  - pyyaml
+  - pytest
+  - pytest-cov
+  - python=3.13.*
+  - salib
+  - scons>=4.6
+  - scipy>=1.15
+  - scienceplots
+  - seaborn
+  - sphinx >=7.1
+  - sphinx-argparse
+  - sphinx-book-theme
+  - sphinx-copybutton >=0.5.1
+  - sphinx-design
+  - sphinx_rtd_theme >=3
+  - sphinxcontrib-bibtex
+  - sympy
+  - waves
+  - xarray
+  - yaml

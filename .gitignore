@@ -1,0 +1,15 @@
+__pycache__
+.ipynb_checkpoints
+docs/build/
+*.DS_Store*
+*.coverage*
+*build*
+*.npz*
+*.cae*
+*err.*
+*out.*
+
+examples/**/*.png
+
+# Ignoring built coverage.rst file
+docs/source/coverage.rst

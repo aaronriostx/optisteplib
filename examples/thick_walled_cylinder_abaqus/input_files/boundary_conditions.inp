@@ -1,0 +1,11 @@
+** Name: XSYMM Type: Displacement/Rotation
+*Boundary
+A.thick-walled-cylinder.TOP-SURFACE, XSYMM
+**
+** Name: YSYMM Type: Displacement/Rotation
+*Boundary
+A.thick-walled-cylinder.BOTTOM-SURFACE, YSYMM
+** 
+*Boundary
+A.thick-walled-cylinder.FRONT-AND-BACK-FACE, ZSYMM
+** 

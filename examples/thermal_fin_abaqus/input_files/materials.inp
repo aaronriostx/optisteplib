@@ -1,0 +1,7 @@
+*Material, name=Material-1
+*Conductivity
+@k@,
+*Density
+@rho@,
+*Specific Heat
+@C_p@,
