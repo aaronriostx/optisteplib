@@ -32,7 +32,7 @@ algorithms. Let's start with the Curtis-Reid method first.
    print(f'Optimal step size: {h_opt_CR}')
    print(f'Finite difference derivative: {fd_CR}')
 
-Let's do the same with the Gill-Murray method
+Let's do the same with the Gill-Murray method,
 
 .. jupyter-execute::
 
@@ -41,7 +41,7 @@ Let's do the same with the Gill-Murray method
    print(f'Optimal step size: {h_opt_GM}')
    print(f'Finite difference derivative: {fd_GM}')   
 
-and finally the AutoDX method. 
+AutoDX method,
 
 .. jupyter-execute::
 
@@ -49,6 +49,15 @@ and finally the AutoDX method.
    h_opt_ADX, fd_ADX = opti.auto_dx(Fike_func, x, verbose=True)
    print(f'Optimal step size: {h_opt_ADX}')
    print(f'Finite difference derivative: {fd_ADX}')   
+
+and finally the projection method.
+
+.. jupyter-execute::
+
+   # Call the Projection method
+   h_opt_PROJ, fd_PROJ = opti.projection_method(Fike_func, x, verbose=True)
+   print(f'Optimal step size: {h_opt_PROJ}')
+   print(f'Finite difference derivative: {fd_PROJ}')   
 
 Verification of optimal step size selection
 -------------------------------------------
@@ -118,6 +127,7 @@ the Gill-Murray returns one for a forward difference derivative. For this exampl
    relative_error_CR = np.abs(true_dfdx - fd_CR) / np.abs(true_dfdx)
    relative_error_GM = np.abs(true_dfdx - fd_GM) / np.abs(true_dfdx)
    relative_error_ADX = np.abs(true_dfdx - fd_ADX) / np.abs(true_dfdx)
+   relative_error_PROJ = np.abs(true_dfdx - fd_PROJ) / np.abs(true_dfdx)
 
    # Initialize figure
    plt.figure(figsize=(5,5), dpi=300)
@@ -130,6 +140,7 @@ the Gill-Murray returns one for a forward difference derivative. For this exampl
    plt.plot(h_opt_GM, relative_error_GM, 'kx', markersize=8, label='Gill-Murray (forward)')
    plt.plot(h_opt_CR, relative_error_CR, 'ro', markersize=8, label='Curtis-Reid (central)')
    plt.plot(h_opt_ADX, relative_error_ADX, 'rx', markersize=8, label='AutoDX (central)')
+   plt.plot(h_opt_PROJ, relative_error_PROJ, 'rd', markersize=8, label='Proj. Method (central)')
 
    # Plot settings
    plt.xlabel('Step size, h')
