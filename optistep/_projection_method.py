@@ -77,6 +77,7 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
     :param boolean verbose: (Optional) Prints algorithm progression to console (Default: False)
     :param float h_limit: (Optional) Limit from testing too small of step size (Default: 2**(-52)).
     :param float step_size_reduction_ratio: (Optional) Step size reduction ratio. Typically an inverse power of 2 (Default: 0.5).
+    :param array-like perturbation_flags: (Optional) Flags to indicate which input variables to perturb. By default, all input variables are perturbed (Default: np.ones(len(x)))
 
     :returns: h_opt, first_order_FD_derivative
     """

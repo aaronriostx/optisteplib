@@ -126,6 +126,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
     :param int max_function_calls: (Optional) Maximum number of function calls for the algorithm (Default: 100).
     :param int p_norm_order: Order of the error p-norm. Defaults to L2 norm (Default: 2)
     :param boolean verbose: (Optional) Prints algorithm progression to console (Default: False)
+    :param array-like perturbation_flags: (Optional) Flags to indicate which input variables to perturb. By default, all input variables are perturbed (Default: np.ones(len(x)))
 
     :returns: h_opt, first_order_FD_forward_derivative
     """

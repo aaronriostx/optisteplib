@@ -51,6 +51,7 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     :param int p_norm_order: Order of the error p-norm. Defaults to L2 norm (Default: 2)
     :param boolean verbose: (Optional) Prints algorithm progression to console (Default: False)
     :param float small_eps: (Optional) Small positive constant to accomodate input parameters that are 0. (Default: 10**(-5))
+    :param array-like perturbation_flags: (Optional) Flags to indicate which input variables to perturb. By default, all input variables are perturbed (Default: np.ones(len(x)))
 
     :returns: h_opt, first_order_FD_central_derivative
     """
