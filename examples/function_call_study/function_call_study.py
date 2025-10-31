@@ -9,6 +9,10 @@ def func(X):
     # Y = np.array([np.sin(X1), X2**4])
     return Y
 
+# def true_derivs(X):
+#     X1, X2, X3, X4, X5, X6, X7, X8, X9, X10 = X
+#     dYdX = 
+
 func = opti.call_counter(func)
 X = np.ones(10)
 nvars = len(X)
