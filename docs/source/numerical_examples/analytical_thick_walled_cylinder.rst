@@ -93,16 +93,31 @@ Computing derivatives with optimal step size methods
 
 .. jupyter-execute::
 
-    # Compute optimal step sizes are derivatives with Curtis-Reid and AutoDX
+    # Let's also track the function calls from each method
+    radial_displacement = opti.call_counter(radial_displacement)
+    f_call_array = []
+
+    # Compute optimal step sizes are derivatives with OptiStep
 
     print('Running the Curtis-Reid Method...')
+    radial_displacement.reset_calls()
     h_opt_CR, deriv_CR = opti.curtis_reid(radial_displacement, PARAMS, verbose=True, max_function_calls=1e5)
+    f_call_array.append(radial_displacement.calls)
 
     print('Running the Gill-Murray Method...')
+    radial_displacement.reset_calls()
     h_opt_GM, deriv_GM = opti.gill_murray(radial_displacement, PARAMS, verbose=True, max_function_calls=1e5)
+    f_call_array.append(radial_displacement.calls)
 
+    radial_displacement.reset_calls()
     print('Running the AutoDX Method...')
     h_opt_ADX, deriv_ADX = opti.auto_dx(radial_displacement, PARAMS, verbose=True, max_function_calls=1e5)
+    f_call_array.append(radial_displacement.calls)
+
+    radial_displacement.reset_calls()
+    print('Running the Projection Method...')
+    h_opt_PROJ, deriv_PROJ = opti.projection_method(radial_displacement, PARAMS, verbose=True, max_function_calls=1e5)
+    f_call_array.append(radial_displacement.calls)
 
 Now let's visualize the derivative plots
 
@@ -129,6 +144,7 @@ Now let's visualize the derivative plots
         ax.scatter(r_points, deriv_CR[i, :], marker='o', facecolors='none', edgecolors='red', label='Curtis-Reid', zorder=2)
         ax.scatter(r_points, deriv_GM[i, :], marker='+', label='Gill-Murray', zorder=2)
         ax.scatter(r_points, deriv_ADX[i, :], marker='x', label='AutoDX', zorder=2)
+        ax.scatter(r_points, deriv_PROJ[i, :], marker='s', facecolor='none', edgecolor='purple', label='Proj. Method', zorder=2)
         ax.set_xlabel('Radial cooordinate, $r$')
         ax.set_ylabel(f'{deriv_param_labels[i]}', fontsize=16)
         ax.tick_params(axis="y")
@@ -152,7 +168,7 @@ Furthermore, we can also visualize the total error with respect to the analytica
                       r"$|| \mathbf{E} ||_{\mathbf{u_{r}},P_{i}}$",
                       r"$|| \mathbf{E} ||_{\mathbf{u_{r}},P_{o}}$"]
     
-    method_labels = ["central", "forward", "central"]
+    method_labels = ["central", "forward", "central", "central"]
 
     # Plot data
     for i, ax in enumerate(axes):
@@ -167,9 +183,12 @@ Furthermore, we can also visualize the total error with respect to the analytica
         relative_error_ADX = np.abs(deriv_ADX[i, :] - J[i, :])/np.abs(J[i, :])
         error_norm_ADX = np.linalg.norm(relative_error_ADX, ord=2)
 
+        relative_error_PROJ = np.abs(deriv_PROJ[i, :] - J[i, :])/np.abs(J[i, :])
+        error_norm_PROJ = np.linalg.norm(relative_error_PROJ, ord=2)
+
         # Plot it
-        x = ['Curtis-Reid', 'Gill-Murray', 'AutoDX']
-        bars_data = [error_norm_CR, error_norm_GM, error_norm_ADX]
+        x = ['Curtis-Reid', 'Gill-Murray', 'AutoDX', 'Proj. Method']
+        bars_data = [error_norm_CR, error_norm_GM, error_norm_ADX, error_norm_PROJ]
         colors = ['green', 'orange', 'green']
         bars = ax.bar(x, bars_data, color=colors)
 
@@ -187,10 +206,18 @@ Furthermore, we can also visualize the total error with respect to the analytica
         ax.set_ylabel(f'{error_y_labels[i]}', fontsize=16)
         ax.set_yscale('log')
         ax.set_ylim([10**(-16), 10**(0)])
+        ax.set_xticklabels(x, rotation=45, fontsize=8)
 
     # Plot settings
     plt.tight_layout()
     plt.show()
+
+To summarize, we can see how many function calls each method used to compute the accurate derivative profiles.
+
+.. jupyter-execute::
+
+    for idx, method in enumerate(x):
+        print(f'{method} function calls: {f_call_array[idx]}')
 
 Post-processing for parameter contribution
 ------------------------------------------
