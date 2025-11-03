@@ -46,3 +46,20 @@ def substitute_params(template_path, output_path, labels, values):
 
     with open(output_path, "w") as f:
         f.write(filled)
+
+def compute_minimum_function_calls(nvars, method, order=1):
+
+    nvars = int(nvars)
+
+    if (method == "forward") or (method == "backward"):
+        if order == 1:
+            minimum_f_calls = nvars + 1
+        elif order == 2:
+            minimum_f_calls = ((nvars + 1)*(nvars + 2))/2
+    elif method == "central":
+        if order == 1:
+            minimum_f_calls = (2*nvars) + 1
+        elif order == 2:
+            minimum_f_calls = (2*nvars)*(nvars + 1) + 1
+    
+    return minimum_f_calls
