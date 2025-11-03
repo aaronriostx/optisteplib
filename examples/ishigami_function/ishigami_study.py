@@ -25,11 +25,26 @@ X = np.array([1, 0.5, np.pi/2])
 deriv_true = ishigami_derivs(X)
 print(f"deriv_true: {deriv_true}")
 
+# Use call counter to track function calls
+ishigami = opti.call_counter(ishigami)
+ishigami_calls = np.zeros((2, 4))
+
 # Use default optistep parameters and compute derivatives
-h_opt_CR, deriv_CR = opti.curtis_reid(ishigami, X, verbose=True)
-h_opt_GM, deriv_GM = opti.gill_murray(ishigami, X, verbose=True)
-h_opt_ADX, deriv_ADX = opti.auto_dx(ishigami, X, verbose=True)
-h_opt_proj, deriv_proj = opti.projection_method(ishigami, X, verbose=True)
+ishigami.reset_calls()
+h_opt_CR, deriv_CR = opti.curtis_reid(ishigami, X)
+ishigami_calls[0, 0] = ishigami.calls
+
+ishigami.reset_calls()
+h_opt_GM, deriv_GM = opti.gill_murray(ishigami, X)
+ishigami_calls[0, 1] = ishigami.calls
+
+ishigami.reset_calls()
+h_opt_ADX, deriv_ADX = opti.auto_dx(ishigami, X)
+ishigami_calls[0, 2] = ishigami.calls
+
+ishigami.reset_calls()
+h_opt_proj, deriv_proj = opti.projection_method(ishigami, X)
+ishigami_calls[0, 3] = ishigami.calls
 
 # Compute relative errors (%)
 rel_error_CR = relative_error(deriv_true, deriv_CR[:, 0])*100
@@ -38,10 +53,21 @@ rel_error_ADX = relative_error(deriv_true, deriv_ADX[:, 0])*100
 rel_error_proj = relative_error(deriv_true, deriv_proj[:, 0])*100
 
 # Use default optistep parameters and compute derivatives
+ishigami.reset_calls()
 h_opt_CR2, deriv_CR2 = opti.curtis_reid(ishigami, X, max_function_calls=10, verbose=True)
+ishigami_calls[1, 0] = ishigami.calls
+
+ishigami.reset_calls()
 h_opt_GM2, deriv_GM2 = opti.gill_murray(ishigami, X, max_function_calls=10, verbose=True)
+ishigami_calls[1, 1] = ishigami.calls
+
+ishigami.reset_calls()
 h_opt_ADX2, deriv_ADX2 = opti.auto_dx(ishigami, X, max_function_calls=10, verbose=True)
+ishigami_calls[1, 2] = ishigami.calls
+
+ishigami.reset_calls()
 h_opt_proj2, deriv_proj2 = opti.projection_method(ishigami, X, max_function_calls=10, verbose=True)
+ishigami_calls[1, 3] = ishigami.calls
 
 # Compute relative errors (%)
 rel_error_CR2 = relative_error(deriv_true, deriv_CR2[:, 0])*100
@@ -66,11 +92,26 @@ width = 0.25  # width of each bar
 
 max_fcn_calls = [100, 10]
 
+func_calls = [100, 90, 80, 76]
+
 # Create the grouped bars
 for i, ax in enumerate(axes):
     ax.bar(x - width, errors[i][:,0], width, label=r"$\frac{\partial y}{\partial x_{1}}$")
     ax.bar(x,         errors[i][:,1], width, label=r"$\frac{\partial y}{\partial x_{2}}$")
     ax.bar(x + width, errors[i][:,2], width, label=r"$\frac{\partial y}{\partial x_{3}}$")
+
+    # Plot function calls
+    ax2 = ax.twinx()
+    ax2.plot(ishigami_calls[i, :], 'bo-', label='Function Calls')
+    ax2.tick_params(axis='y', labelcolor='blue')
+
+    if i ==1:
+        ax2.set_ylabel('Function Calls')
+        ax2.set_ylabel('Function Calls', color='blue')
+
+    else:
+        ax2.set_yticks([])
+    ax2.set_ylim([0, 100])
 
     # Add labels and formatting
     if i == 0:
@@ -85,3 +126,39 @@ for i, ax in enumerate(axes):
 
 plt.tight_layout()
 plt.savefig('ishigami_errors.png', dpi=300)
+
+# Perturbation flags study
+ishigami_calls = np.zeros((4, 3))
+methods = [opti.curtis_reid, opti.gill_murray, opti.auto_dx, opti.projection_method]
+labels = ['Curtis-Reid', 'Gill-Murray', 'AutoDX', 'Proj. Method']
+error_markers = ['s', '^', 'x'] # for dy/dx1, dy/dx2, dy/dx3, 
+
+plt.figure(figsize=(5,5), dpi=300)
+for i, method in enumerate(methods):
+
+    # Assign perturbation flags
+    p_flags = np.zeros(3, dtype=int)
+
+    for j in range(1, 3+1):
+
+        p_flags[:j] = 1
+        print(p_flags)
+
+        # Reset calls
+        ishigami.reset_calls()
+
+        # Call optistep module
+        h_opt, deriv = method(ishigami, X, perturbation_flags=p_flags, verbose=True)
+
+        # Append f_calls
+        ishigami_calls[i, j-1] = ishigami.calls
+    
+    plt.plot(np.arange(3)+1, ishigami_calls[i, :], 'o-', label=labels[i])
+      
+print(ishigami_calls)    
+
+plt.legend()
+plt.xlabel('Number of perturbed variables')
+plt.ylabel('Number of function calls')
+plt.xticks(range(1, (3)+1))
+plt.savefig('ishigami_perturbation_flags.png', dpi=300)
