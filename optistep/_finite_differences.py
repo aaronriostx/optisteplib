@@ -275,7 +275,7 @@ def hessian(f, x, h, f0, method="central", perturbation_flags=None, main_only=Fa
             raise ValueError("method must be 'forward', 'backward', or 'central'")
         
         if n == 1:
-            H[i, i] = diff
+            H[i, i] = diff.item()
         else:
             H[:, i, i] = diff
 

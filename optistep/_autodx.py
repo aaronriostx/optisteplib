@@ -98,7 +98,7 @@ def correct_optimal_step_size(h, t, d):
 
 def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
          TE_tol=0.01, max_iters=100, max_function_calls=100, desired_TE_error=None,
-         p_norm_order=2, verbose=False, h_limit=2**(-52), perturbation_flags=None, *args, **kwargs):
+         p_norm_order=2, verbose=False, h_limit=2**(-52), perturbation_flags=None, f0=None, *args, **kwargs):
     """
     Implements an iterative AutoDX-like algorithm to compute the optimize step size,
     and corresponding truncation error estimate for a given function 'f'.
@@ -116,6 +116,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
     :param bool verbose: (Optional) Prints algorithm progression to console (Default: False).
     :param float h_limit: (Optional) Limit to prevent step sizes smaller than a specified precision. (Default: 2**(-52))
     :param array-like perturbation_flags: (Optional) Flags to indicate which input variables to perturb. By default, all input variables are perturbed (Default: np.ones(len(x)))
+    :param array-like f0: (Optional) Array containing simulation results for the nominal evaluation. (Default: None)
 
     :returns: h_opt, FD_derivative
     """
@@ -151,8 +152,10 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
     elif (method=='forward') or (method=='backward'):
         n = 1
 
-    # Compute nominal function evaluation before looping
-    f0 = f(x, *args, **kwargs)
+    # Check f0 existence. Compute nominal function evaluation before looping
+    if f0 is None:
+        f0 = f(x, *args, **kwargs)
+    f0 = np.atleast_1d(f0)
     
     # Compute derivatives with initial step size
     FD1 = jacobian(f, x, h0, f0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
@@ -261,9 +264,9 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
         TE_prev = TE
     
     # Check which conditions were met after loop
-    if not (f.calls < max_function_calls) and (verbose == True):
+    if not (f.calls <= max_function_calls) and (verbose == True):
         print(f"Maximum number of function calls surpassed. Exiting with last tested step size: {h_opt}")
-    elif not (iters < max_iters) and (verbose == True):
+    elif not (iters <= max_iters) and (verbose == True):
         print(f"Maximum number of iterations surpassed. Exiting with last tested step size: {h_opt}")
     elif (verbose == True):
         print("Optimal step sizes found for all perturbed variables successfully.")

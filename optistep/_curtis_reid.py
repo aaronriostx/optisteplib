@@ -33,7 +33,7 @@ def update_step_size(h_i, u_i, u_target):
 
 def curtis_reid(f, x, h_range=None, target_ratio=100, 
                 machine_epsilon=np.finfo(float).eps, max_iters=100,
-                max_function_calls=100, p_norm_order=2, verbose=False, small_eps=1e-5, perturbation_flags=None, *args, **kwargs):
+                max_function_calls=100, p_norm_order=2, verbose=False, small_eps=1e-5, perturbation_flags=None, f0=None, *args, **kwargs):
     """Runs the Curtis-Reid algorithm to determine optimal step size for first derivative of a function
 
     User-defined function is used and evaluated at the evaluation point. The algorithm
@@ -52,6 +52,7 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     :param boolean verbose: (Optional) Prints algorithm progression to console (Default: False)
     :param float small_eps: (Optional) Small positive constant to accomodate input parameters that are 0. (Default: 10**(-5))
     :param array-like perturbation_flags: (Optional) Flags to indicate which input variables to perturb. By default, all input variables are perturbed (Default: np.ones(len(x)))
+    :param array-like f0: (Optional) Array containing simulation results for the nominal evaluation. (Default: None)
 
     :returns: h_opt, first_order_FD_central_derivative
     """
@@ -86,8 +87,9 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     lower_tol = target_ratio/10
     upper_tol = target_ratio*100
 
-    # Compute nominal function evaluation before looping
-    f0 = f(x, *args, **kwargs)
+    # Check f0 existence. Compute nominal function evaluation before looping
+    if f0 is None:
+        f0 = f(x, *args, **kwargs)
     f0 = np.atleast_1d(f0)
 
     # Initialize optimal derivatives to store already found optimal step sizes

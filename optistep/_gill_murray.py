@@ -108,7 +108,7 @@ def optimal_step_size(error_bound, phi):
 
 def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10, 
                 error_bound=sys.float_info.epsilon, max_iters=100, main_only=True, 
-                max_function_calls=100, p_norm_order=2, verbose=False, perturbation_flags=None, *args, **kwargs):
+                max_function_calls=100, p_norm_order=2, verbose=False, perturbation_flags=None, f0=None, *args, **kwargs):
     
     """Runs the Gill-Murray algorithm to determine optimal step size for first derivative of a function
 
@@ -127,6 +127,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
     :param int p_norm_order: Order of the error p-norm. Defaults to L2 norm (Default: 2)
     :param boolean verbose: (Optional) Prints algorithm progression to console (Default: False)
     :param array-like perturbation_flags: (Optional) Flags to indicate which input variables to perturb. By default, all input variables are perturbed (Default: np.ones(len(x)))
+    :param array-like f0: (Optional) Array containing simulation results for the nominal evaluation. (Default: None)
 
     :returns: h_opt, first_order_FD_forward_derivative
     """
@@ -146,8 +147,9 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
     # Wrap function with call counter
     f = call_counter(f)
 
-    # Compute nominal function evaluation before looping
-    f0 = f(x, *args, **kwargs)
+    # Check f0 existence. Compute nominal function evaluation before looping
+    if f0 is None:
+        f0 = f(x, *args, **kwargs)
     f0 = np.atleast_1d(f0)
 
     # Compute initial step size

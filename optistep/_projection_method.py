@@ -61,7 +61,7 @@ def projected_h_opt(Cn, RE, machine_epsilon, condition_error, h, method):
 def projection_method(f, x, method='central', h_range=None, target_ratio=100, 
                 machine_epsilon=np.finfo(float).eps, max_iters=100, TE_tol=0.01,
                 max_function_calls=100, p_norm_order=2, scale_factor=1e3, condition_error=np.finfo(float).eps, 
-                verbose=False, h_limit=2**(-52), step_size_reduction_ratio=0.5, perturbation_flags=None, *args, **kwargs):
+                verbose=False, h_limit=2**(-52), step_size_reduction_ratio=0.5, perturbation_flags=None, f0=None, *args, **kwargs):
     """Runs the projection method algorithm to determine optimal step size for first derivative of a function
 
     :param callable f: The function to differentiate.
@@ -78,6 +78,7 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
     :param float h_limit: (Optional) Limit from testing too small of step size (Default: 2**(-52)).
     :param float step_size_reduction_ratio: (Optional) Step size reduction ratio. Typically an inverse power of 2 (Default: 0.5).
     :param array-like perturbation_flags: (Optional) Flags to indicate which input variables to perturb. By default, all input variables are perturbed (Default: np.ones(len(x)))
+    :param array-like f0: (Optional) Array containing simulation results for the nominal evaluation. (Default: None)
 
     :returns: h_opt, first_order_FD_derivative
     """
@@ -113,8 +114,10 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
     elif method=='forward':
         n = 1
 
-    # Compute nominal function evaluation before looping
-    f0 = f(x, *args, **kwargs)
+    # Check f0 existence. Compute nominal function evaluation before looping
+    if f0 is None:
+        f0 = f(x, *args, **kwargs)
+    f0 = np.atleast_1d(f0)
     
     # Compute derivatives with initial step size with specified perturbed variables
     FD1 = jacobian(f, x, h0, f0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
