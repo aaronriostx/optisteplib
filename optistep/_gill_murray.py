@@ -224,9 +224,9 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
         iters += 1
 
     # Check which conditions were met after loop
-    if not (f.calls < max_function_calls) and (verbose == True):
+    if not (f.calls <= max_function_calls) and (verbose == True):
         print(f"Maximum number of function calls surpassed. Exiting with last tested step size: {h_opt}")
-    elif not (iters < max_iters) and (verbose == True):
+    elif not (iters <= max_iters) and (verbose == True):
         print(f"Maximum number of iterations surpassed. Exiting with last tested step size: {h_opt}")
     elif (verbose == True):
         print("Optimal step sizes found for all perturbed variables successfully.")

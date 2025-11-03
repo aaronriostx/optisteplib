@@ -208,9 +208,9 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
     deriv_opt[zero_deriv_indices] = FD2[zero_deriv_indices]
 
     # Check which conditions were met after loop
-    if not (f.calls < max_function_calls) and (verbose == True):
+    if not (f.calls <= max_function_calls) and (verbose == True):
         print(f"Maximum number of function calls surpassed. Exiting with step size: {h_opt}")
-    elif not (iters < max_iters) and (verbose == True):
+    elif not (iters <= max_iters) and (verbose == True):
         print(f"Maximum number of iterations surpassed. Exiting with step size: {h_opt}")
     elif (verbose == True):
         print("Optimal step sizes found for all perturbed variables successfully.")
