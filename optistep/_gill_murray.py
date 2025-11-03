@@ -5,7 +5,7 @@ import sys
 import numpy as np
 
 from ._finite_differences import *
-from ._utils import call_counter
+from ._utils import call_counter, compute_minimum_function_calls
 
 np.seterr(divide='ignore', invalid='ignore')
 
@@ -140,6 +140,13 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
         if verbose == True:
             print('All passed variables flagged to be perturbed')
     perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
+
+    # Check number of minimum function evals
+    total_perturbed_params = np.sum(perturbation_flags)
+    minimum_f_calls = compute_minimum_function_calls(total_perturbed_params, method="central", order=2)
+    minimum_f_calls += compute_minimum_function_calls(total_perturbed_params, method="forward")
+    if max_function_calls <= minimum_f_calls:
+        raise ValueError(f"Max function calls is less than the required minimum ({max_function_calls} < {minimum_f_calls})")
 
     # Initialize state variables
     iters = 0

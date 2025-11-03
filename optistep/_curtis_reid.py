@@ -5,7 +5,7 @@ import sys
 import numpy as np
 
 from ._finite_differences import *
-from ._utils import call_counter
+from ._utils import call_counter, compute_minimum_function_calls
 
 np.seterr(divide='ignore', invalid='ignore')
 
@@ -67,6 +67,13 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
             print('All passed variables flagged to be perturbed')
     perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
 
+    # Check number of minimum function evals
+    total_perturbed_params = np.sum(perturbation_flags)
+    minimum_f_calls = compute_minimum_function_calls(total_perturbed_params, method="forward")
+    minimum_f_calls += compute_minimum_function_calls(total_perturbed_params, method="central")
+    if max_function_calls <= minimum_f_calls:
+        raise ValueError(f"Max function calls is less than the required minimum ({max_function_calls} < {minimum_f_calls})")
+    
     # Compute a single initial step size
     h0 = initial_step_size_CR(x, machine_epsilon, small_eps=small_eps)
     if h_range == None:

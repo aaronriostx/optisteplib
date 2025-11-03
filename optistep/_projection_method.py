@@ -5,7 +5,7 @@ import sys
 import numpy as np
 
 from ._finite_differences import *
-from ._utils import call_counter
+from ._utils import call_counter, compute_minimum_function_calls
 from ._autodx import t_error_estimate, t_error_slope
 
 np.seterr(divide='ignore', invalid='ignore')
@@ -98,6 +98,12 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
         if verbose == True:
             print('All passed variables flagged to be perturbed')
     perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
+
+    # Check number of minimum function evals
+    total_perturbed_params = np.sum(perturbation_flags)
+    minimum_f_calls = 2*compute_minimum_function_calls(total_perturbed_params, method=method, order=1)
+    if max_function_calls <= minimum_f_calls:
+        raise ValueError(f"Max function calls is less than the required minimum ({max_function_calls} < {minimum_f_calls})")
     
     # Wrap function with call counter
     f = call_counter(f)
