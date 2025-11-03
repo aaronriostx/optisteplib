@@ -123,7 +123,7 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
     deriv_opt = np.zeros(FD1.shape)
 
     # Start loop based on number of iterations
-    while (iters <= max_iters) and (f.calls < max_function_calls):
+    while (iters <= max_iters) and (f.calls <= max_function_calls):
 
         # Compute the next step size for each perturbed variable
         h1 = step_size_reduction_ratio*h0

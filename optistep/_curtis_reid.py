@@ -94,7 +94,7 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     mresponses = len(f0)
     deriv_opt = np.zeros((nvars, mresponses))
     
-    while (iters < max_iters) and (f.calls < max_function_calls):
+    while (iters <= max_iters) and (f.calls <= max_function_calls):
         
         # Compute the finite differences
         forward_fd = jacobian(f, x, h_i, f0, method="forward", perturbation_flags=perturbation_flags, *args, **kwargs)

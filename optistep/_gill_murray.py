@@ -165,7 +165,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
     deriv_opt = np.zeros((nvars, mresponses))
 
     # Setup optimization loop
-    while (iters < max_iters) and (f.calls < max_function_calls):
+    while (iters <= max_iters) and (f.calls <= max_function_calls):
         
         # Go through each condition error
         for idx, cond_error_i in enumerate(cond_error_current):
