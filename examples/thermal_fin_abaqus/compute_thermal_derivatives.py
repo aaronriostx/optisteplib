@@ -95,10 +95,15 @@ def thermal_fin_model(PARAMS, parameter_labels=parameter_labels,
     # Return the temperature history from the fin node
     output_data = npz_data['NT11']
 
+    # Lets nondimensionalize it
+    Tinf = PARAMS_nominal[4]
+    Tw = PARAMS_nominal[5]
+    theta = (output_data-Tinf)/(Tw-Tinf)
+
     # Return to parent directory
     os.chdir("../../")
 
-    return output_data
+    return theta
 
 # Run optimal step size routines
 PARAMS_nominal = np.array([k, C_p, rho, h_U, Tinf, Tw, b_fin])
@@ -106,7 +111,9 @@ parameter_labels = ["k", "C_p", "rho", "h_U", "Tinf", "Tw", "b_fin"]
 error_bound = 1e-5
 max_f_calls = 100
 eps = 1e-1
-# thermal_fin_model(PARAMS_nominal, parameter_labels=parameter_labels)
+
+perturbation_flags = np.zeros(len(PARAMS_nominal))
+perturbation_flags[0] = 1 # k
 
 h_opt, deriv = opti.curtis_reid(thermal_fin_model, PARAMS_nominal, 
                               verbose=True, max_function_calls=max_f_calls, machine_epsilon=error_bound, parameter_labels=parameter_labels)
