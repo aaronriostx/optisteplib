@@ -114,7 +114,7 @@ eps = 1e-1
 
 perturbation_flags = np.zeros(len(PARAMS_nominal))
 perturbation_flags[0] = 1 # k
-perturbation_flags[0] = 4 # Tinf
+perturbation_flags[4] = 1 # Tinf
 
 h_opt, deriv = opti.curtis_reid(thermal_fin_model, PARAMS_nominal, 
                               verbose=True, max_function_calls=max_f_calls, machine_epsilon=error_bound, perturbation_flags=perturbation_flags,
