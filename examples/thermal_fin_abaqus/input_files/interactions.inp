@@ -4,3 +4,6 @@ THERMAL-FIN-1.BOTTOM-SURF, F, @Tinf@, @h_U@
 ** Interaction: TOP-FILM
 *Sfilm
 THERMAL-FIN-1.TOP-SURF, F, @Tinf@, @h_U@
+** Interaction: LEFT-FILM
+*Sfilm
+THERMAL-FIN-1.LEFT-SURF, F, @Tinf@, @h_U@
