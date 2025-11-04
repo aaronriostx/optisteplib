@@ -109,35 +109,40 @@ def thermal_fin_model(PARAMS, parameter_labels=parameter_labels,
 PARAMS_nominal = np.array([k, C_p, rho, h_U, Tinf, Tw, b_fin])
 parameter_labels = ["k", "C_p", "rho", "h_U", "Tinf", "Tw", "b_fin"]
 error_bound = 1e-5
-max_f_calls = 100
+max_f_calls = 1000
 eps = 1e-1
 
 perturbation_flags = np.zeros(len(PARAMS_nominal))
 perturbation_flags[0] = 1 # k
+perturbation_flags[0] = 4 # Tinf
 
 h_opt, deriv = opti.curtis_reid(thermal_fin_model, PARAMS_nominal, 
-                              verbose=True, max_function_calls=max_f_calls, machine_epsilon=error_bound, parameter_labels=parameter_labels)
+                              verbose=True, max_function_calls=max_f_calls, machine_epsilon=error_bound, perturbation_flags=perturbation_flags,
+                              parameter_labels=parameter_labels)
 print(f"Curtis-Reid h_opt: {h_opt}")
 print(f"Curtis-Reid derivatives: {deriv}")
 output_npz_filename = "thermal_fin_derivatives_curtis_reid.npz"
 np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
 
 h_opt, deriv = opti.auto_dx(thermal_fin_model, PARAMS_nominal,
-                          verbose=True, max_function_calls=max_f_calls, desired_TE_error=error_bound, eps=eps, parameter_labels=parameter_labels)
+                          verbose=True, max_function_calls=max_f_calls, desired_TE_error=error_bound, eps=eps, perturbation_flags=perturbation_flags,
+                          parameter_labels=parameter_labels)
 print(f"AutoDX h_opt: {h_opt}")
 print(f"AutoDX derivatives: {deriv}")
 output_npz_filename = "thermal_fin_derivatives_auto_dx.npz"
 np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
 
 h_opt, deriv = opti.projection_method(thermal_fin_model, PARAMS_nominal,
-                          verbose=True, max_function_calls=max_f_calls, parameter_labels=parameter_labels)
+                          verbose=True, max_function_calls=max_f_calls, perturbation_flags=perturbation_flags,
+                          parameter_labels=parameter_labels)
 print(f"Proj. Method h_opt: {h_opt}")
 print(f"Proj. Method derivatives: {deriv}")
 output_npz_filename = "thermal_fin_derivatives_projection_method.npz"
 np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
 
 h_opt, deriv = opti.gill_murray(thermal_fin_model, PARAMS_nominal, 
-                        verbose=True, max_function_calls=max_f_calls, parameter_labels=parameter_labels)
+                        verbose=True, max_function_calls=max_f_calls, perturbation_flags=perturbation_flags,
+                        parameter_labels=parameter_labels)
 print(f"Gill-Murray h_opt: {h_opt}")
 print(f"Gill-Murray derivatives: {deriv}")
 output_npz_filename = "thermal_fin_derivatives_gill_murray.npz"
