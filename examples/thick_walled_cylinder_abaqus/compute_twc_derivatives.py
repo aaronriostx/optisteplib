@@ -107,36 +107,36 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
     return output_data
 
 # Setup some arguments
-max_f_calls = 300
+max_iters = 0
 error_bound = 1e-5
 eps = 1e-1
 
 # Call the optimal step size algorithms and export each result to npz
 PARAMS_nominal = np.array([E, nu, ri, ro, pi, po])
 
-# h_opt, deriv = opti.curtis_reid(twc_model, PARAMS_nominal, 
-#                               verbose=True, max_function_calls=max_f_calls, machine_epsilon=error_bound)
-# print(f"Curtis-Reid h_opt: {h_opt}")
-# print(f"Curtis-Reid derivatives: {deriv}")
-# output_npz_filename = "twc_derivatives_curtis_reid.npz"
-# np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
+h_opt, deriv = opti.curtis_reid(twc_model, PARAMS_nominal, 
+                              verbose=True, max_iters=max_iters, machine_epsilon=error_bound)
+print(f"Curtis-Reid h_opt: {h_opt}")
+print(f"Curtis-Reid derivatives: {deriv}")
+output_npz_filename = "twc_derivatives_curtis_reid.npz"
+np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
 
-# h_opt, deriv = opti.auto_dx(twc_model, PARAMS_nominal,
-#                           verbose=True, max_function_calls=max_f_calls, desired_TE_error=error_bound, eps=eps)
-# print(f"AutoDX h_opt: {h_opt}")
-# print(f"AutoDX derivatives: {deriv}")
-# output_npz_filename = "twc_derivatives_auto_dx.npz"
-# np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
+h_opt, deriv = opti.auto_dx(twc_model, PARAMS_nominal,
+                          verbose=True, max_iters=max_iters, desired_TE_error=error_bound, eps=eps)
+print(f"AutoDX h_opt: {h_opt}")
+print(f"AutoDX derivatives: {deriv}")
+output_npz_filename = "twc_derivatives_auto_dx.npz"
+np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
 
-# h_opt, deriv = opti.projection_method(twc_model, PARAMS_nominal,
-#                           verbose=True, max_function_calls=max_f_calls)
-# print(f"Proj. Method h_opt: {h_opt}")
-# print(f"Proj. Method derivatives: {deriv}")
-# output_npz_filename = "twc_derivatives_projection_method.npz"
-# np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
+h_opt, deriv = opti.projection_method(twc_model, PARAMS_nominal,
+                          verbose=True, max_iters=max_iters)
+print(f"Proj. Method h_opt: {h_opt}")
+print(f"Proj. Method derivatives: {deriv}")
+output_npz_filename = "twc_derivatives_projection_method.npz"
+np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
 
 h_opt, deriv = opti.gill_murray(twc_model, PARAMS_nominal, 
-                              verbose=True, max_function_calls=max_f_calls)
+                              verbose=True, max_iters=max_iters)
 print(f"Gill-Murray h_opt: {h_opt}")
 print(f"Gill-Murray derivatives: {deriv}")
 output_npz_filename = "twc_derivatives_gill_murray.npz"
