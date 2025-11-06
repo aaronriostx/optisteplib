@@ -144,7 +144,8 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
     f = call_counter(f)
 
     # Compute the initial step size
-    h0 = initial_step_size_ADX(x, eps)
+    h0 = np.zeros(x.size)
+    h0[perturbed_indices] = initial_step_size_ADX(x, eps)[perturbed_indices]
 
     # Initialize optimal step size array
     h_opt = np.zeros(h0.size)
@@ -180,7 +181,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
             h1 = t*h0
 
             # Check if the step sizes are not smaller than machine precision
-            if (np.any(h0 <= h_limit)) or (np.any(h1 <= h_limit)):
+            if (np.any(h0[perturbed_indices] <= h_limit)) or (np.any(h1[perturbed_indices] <= h_limit)):
 
                 # Print error statement and exit algorithm
                 print(f'Step sizes (h0,h1) are smaller than {h_limit}. Algorithm terminated.')
