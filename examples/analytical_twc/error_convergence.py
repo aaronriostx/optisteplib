@@ -5,15 +5,36 @@ import matplotlib.pyplot as plt
 from twc_equations import *
 from pathlib import Path
 
+def arbitrary_error_norm(percentage):
+
+    # Nominal evaluation
+    f0 = radial_displacement(PARAMS)
+    arbitrary_h = E*percentage*np.ones(len(PARAMS))
+    arbitrary_deriv = opti.jacobian(radial_displacement, PARAMS, arbitrary_h, f0=f0, perturbation_flags=p_flags, method="central")[0, :]
+    arbitrary_f_calls = radial_displacement.calls
+
+    # Compute relative error and error norm
+    rel_error = np.abs(arbitrary_deriv - dudE_true)/np.abs(dudE_true)
+    error_norm = np.linalg.norm(rel_error, ord=2)*100
+    return arbitrary_f_calls, error_norm
+
 def generate_error_norm_array(npz_filename, module, reference_array, parameter_index=0):
 
-    file_path = Path(npz_filename)
-    if not file_path.exists():
-        h_opt, deriv = module(radial_displacement, PARAMS, perturbation_flags=p_flags, verbose=True, progress_data=True, max_function_calls=1000, progress_filename=npz_filename)
+    p_flags = np.zeros(len(PARAMS))
+    p_flags[0] = 1
+
+    h_opt, deriv = module(radial_displacement,
+                            PARAMS, perturbation_flags=p_flags,
+                            verbose=True, progress_data=True,
+                            max_function_calls=1000,
+                            progress_filename=npz_filename)
+    
     data = np.load(npz_filename)
     deriv_history = data['deriv'][:, parameter_index, :]
+    print(deriv_history[0])
     f_call_history = data['f_calls']
     error_norm = []
+
     for deriv in deriv_history:
         rel_error = np.abs(deriv - reference_array)/np.abs(reference_array)
         error_norm.append(np.linalg.norm(rel_error, ord=2)*100)
@@ -28,50 +49,75 @@ pi = 10
 po = 1000
 
 PARAMS = np.array([E, nu, ri, ro, pi, po])
-
 p_flags = np.zeros(len(PARAMS))
 p_flags[0] = 1
-
-# Nominal evaluation
-f0 = radial_displacement(PARAMS)
+print(p_flags)
 
 # Compute true derivative profile
 dudE_true = dudE_analytical(PARAMS)
 
-# Use an arbitrary step size and central difference. Let's just focus on elastic modulus
+# Compute error norm based off arbitrary step size
 radial_displacement = opti.call_counter(radial_displacement)
-radial_displacement.reset_calls()
-arbitrary_h = E*0.01*np.ones(len(PARAMS))
-arbitrary_deriv = opti.jacobian(radial_displacement, PARAMS, arbitrary_h, f0=f0, perturbation_flags=p_flags, method="central")[0, :]
-arbitrary_f_calls = radial_displacement.calls
-print(arbitrary_f_calls)
+percent = [0.1, 0.01, 0.001]
 
-# Compute relative error and error norm
-rel_error = np.abs(arbitrary_deriv - dudE_true)/np.abs(dudE_true)
-error_norm = np.linalg.norm(rel_error, ord=2)*100
-print(error_norm)
+radial_displacement.reset_calls()
+arbitrary_f_calls_10_percent, error_norm_10_percent = arbitrary_error_norm(percent[0])
+
+radial_displacement.reset_calls()
+arbitrary_f_calls_1_percent, error_norm_1_percent = arbitrary_error_norm(percent[1])
+
+radial_displacement.reset_calls()
+arbitrary_f_calls_point1_percent, error_norm_point1_percent = arbitrary_error_norm(percent[2])
+
+print(error_norm_10_percent)
+print(error_norm_1_percent)
+print(error_norm_point1_percent)
 
 # Curtis-Reid
 npz_filename = "curtis_reid_progress_data.npz"
-module = opti.auto_dx
+module = opti.curtis_reid
 f_calls_curtis_reid, error_norm_curtis_reid = generate_error_norm_array(npz_filename, module, reference_array=dudE_true)
+
+# Gill-Murray
+npz_filename = "gill_murray_progress_data.npz"
+module = opti.gill_murray
+f_calls_gill_murray, error_norm_gill_murray = generate_error_norm_array(npz_filename, module, reference_array=dudE_true)
 
 # AutoDX
 npz_filename = "autodx_progress_data.npz"
 module = opti.auto_dx
 f_calls_autodx, error_norm_autodx = generate_error_norm_array(npz_filename, module, reference_array=dudE_true)
 
+# Projection Method
+npz_filename = "projection_method_progress_data.npz"
+module = opti.projection_method
+f_calls_projection_method, error_norm_projection_method = generate_error_norm_array(npz_filename, module, reference_array=dudE_true)
+print(error_norm_projection_method)
+plt.figure(figsize=(5,3), dpi=300)
+plt.grid()
 
-plt.figure(figsize=(3,3), dpi=300)
+shift_factor_x = 0.20
+shift_factor_y = 2.5
+plt.scatter(arbitrary_f_calls_10_percent, error_norm_10_percent, marker='s', color="black", zorder=2)
+plt.text(arbitrary_f_calls_10_percent*shift_factor_x, error_norm_10_percent*shift_factor_y, 'h=10% of E')
 
-plt.scatter(arbitrary_f_calls, error_norm, marker='s', color="black", label='h=1% of E')
+plt.scatter(arbitrary_f_calls_1_percent, error_norm_1_percent, marker='s', color="black", zorder=2)
+plt.text(arbitrary_f_calls_1_percent*shift_factor_x, error_norm_1_percent*shift_factor_y, 'h=1% of E')
+
+plt.scatter(arbitrary_f_calls_point1_percent, error_norm_point1_percent, marker='s', color="black", zorder=2)
+plt.text(arbitrary_f_calls_point1_percent*shift_factor_x, error_norm_point1_percent*shift_factor_y, 'h=0.1% of E')
+
+plt.plot(f_calls_curtis_reid, error_norm_curtis_reid, 'o-', label='Curtis-Reid')
+plt.plot(f_calls_gill_murray[-1], error_norm_gill_murray[-1], 'o-', label='Gill-Murray')
 plt.plot(f_calls_autodx, error_norm_autodx, 'o-', label='AutoDX')
+plt.plot(f_calls_projection_method, error_norm_projection_method, 'o-', label='Proj. Method')
 
 plt.yscale("log")
 plt.xlabel("Function calls")
 plt.ylabel(r"Error norm $|| \mathbf{E} ||_{\mathbf{u_{r}},E}$ [%]")
-plt.xlim([0, 30])
+plt.xlim([0, 20])
+plt.xticks(range(1,20))
+plt.ylim([10**(-10), 10**(3)])
 plt.legend()
-plt.grid()
 plt.tight_layout()
-plt.show()
+plt.savefig('error_plot_twc.png')

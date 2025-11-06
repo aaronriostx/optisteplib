@@ -202,11 +202,10 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
                         perturbation_flags[te_idx] = 0
 
             if progress_data == True:
-                print(f_calls_data)
                 f_calls_data = np.append(f_calls_data, f.calls)
                 h_data = np.append(h_data, h0, axis=0)
                 deriv_data = np.append(deriv_data, [deriv_opt], axis=0)
-                
+
             # Exit if all perturbed variables have an assigned optimal step size
             if np.all(h_opt[perturbed_indices] != 0):
             # if np.all(h_opt != 0):

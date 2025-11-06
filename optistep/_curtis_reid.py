@@ -107,10 +107,10 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     deriv_opt = np.zeros((nvars, mresponses))
 
     if progress_data == True:
-        f_calls_data = []
-        h_data = []
-        deriv_data = []
-    
+        f_calls_data = np.array([])
+        h_data = h0
+        deriv_data = np.empty((0, deriv_opt.shape[0], deriv_opt.shape[1]))
+
     # Using try and finally to optionally export progress data
     try:
         # Start optimization loop
@@ -134,9 +134,9 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
                 print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Global error ratio: {current_error_ratio} | Step size: {h_i} ')
 
             if progress_data == True:
-                f_calls_data.append(f.calls)
-                h_data.append(h_i)
-                deriv_data.append(central_fd)
+                f_calls_data = np.append(f_calls_data, f.calls)
+                h_data = np.append(h_data, h_i, axis=0)
+                deriv_data = np.append(deriv_data, [central_fd], axis=0)
 
             # Store the step size if it is within the bounds
             for idx, err_ratio in enumerate(current_error_ratio):

@@ -168,9 +168,9 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
     deriv_opt = np.zeros(FD1.shape)
 
     if progress_data == True:
-        f_calls_data = []
-        h_data = []
-        deriv_data = []
+        f_calls_data = np.array([])
+        h_data = h0
+        deriv_data = np.empty((0, deriv_opt.shape[0], deriv_opt.shape[1]))
     
     # Using try and finally to optionally export progress data
     try:
@@ -207,9 +207,9 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
                 print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Truncation error norm: {TE_norm} | Min slope deviation: {slope_deviation}  | Step size: {h0} ')
             
             if progress_data == True:
-                f_calls_data.append(f.calls)
-                h_data.append(h0)
-                deriv_data.append(FD1)
+                f_calls_data = np.append(f_calls_data, f.calls)
+                h_data = np.append(h_data, h0, axis=0)
+                deriv_data = np.append(deriv_data, [FD1], axis=0)
 
             # Check how close the truncation error slope is to n for each perturbed variable
             truncation_flag_indices = np.where(slope_deviation <= TE_tol)[0]
