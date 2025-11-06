@@ -33,7 +33,8 @@ def update_step_size(h_i, u_i, u_target):
 
 def curtis_reid(f, x, h_range=None, target_ratio=100, 
                 machine_epsilon=np.finfo(float).eps, max_iters=100,
-                max_function_calls=100, p_norm_order=2, verbose=False, small_eps=1e-5, perturbation_flags=None, f0=None, *args, **kwargs):
+                max_function_calls=100, p_norm_order=2, verbose=False, small_eps=1e-5, perturbation_flags=None, f0=None, 
+                progress_data=False, progress_filename='curtis_reid_progress_data', *args, **kwargs):
     """Runs the Curtis-Reid algorithm to determine optimal step size for first derivative of a function
 
     User-defined function is used and evaluated at the evaluation point. The algorithm
@@ -53,6 +54,8 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     :param float small_eps: (Optional) Small positive constant to accomodate input parameters that are 0. (Default: 10**(-5))
     :param array-like perturbation_flags: (Optional) Flags to indicate which input variables to perturb. By default, all input variables are perturbed (Default: np.ones(len(x)))
     :param array-like f0: (Optional) Array containing simulation results for the nominal evaluation. (Default: None)
+    :param bool progress_data: (Optional) Exports tested step sizes and corresponding derivatives to .npz file (Default: False).
+    :param string progress_filename: (Optional) Prefix for .npz file exported for progress data (Default: curtis_reid_progress_data).
 
     :returns: h_opt, first_order_FD_central_derivative
     """
@@ -102,96 +105,113 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     # Initialize optimal derivatives to store already found optimal step sizes
     mresponses = len(f0)
     deriv_opt = np.zeros((nvars, mresponses))
+
+    if progress_data == True:
+        f_calls_data = []
+        h_data = []
+        deriv_data = []
     
-    while (iters <= max_iters) and (f.calls <= max_function_calls):
-        
-        # Compute the finite differences
-        forward_fd = jacobian(f, x, h_i, f0, method="forward", perturbation_flags=perturbation_flags, *args, **kwargs)
-        central_fd = jacobian(f, x, h_i, f0, method="central", perturbation_flags=perturbation_flags, *args, **kwargs)
+    # Using try and finally to optionally export progress data
+    try:
+        # Start optimization loop
+        while (iters <= max_iters) and (f.calls <= max_function_calls):
+            
+            # Compute the finite differences
+            forward_fd = jacobian(f, x, h_i, f0, method="forward", perturbation_flags=perturbation_flags, *args, **kwargs)
+            central_fd = jacobian(f, x, h_i, f0, method="central", perturbation_flags=perturbation_flags, *args, **kwargs)
 
-        # Compute the truncation error norm
-        epsilon_t = np.linalg.norm(truncation_error_estimate(forward_fd, central_fd), ord=p_norm_order, axis=1)
+            # Compute the truncation error norm
+            epsilon_t = np.linalg.norm(truncation_error_estimate(forward_fd, central_fd), ord=p_norm_order, axis=1)
 
-        # Compute the roundoff error norm
-        epsilon_r = np.linalg.norm(rounding_error_estimate(f, x, machine_epsilon, h_i, *args, **kwargs), ord=p_norm_order, axis=1)
+            # Compute the roundoff error norm
+            epsilon_r = np.linalg.norm(rounding_error_estimate(f, x, machine_epsilon, h_i, *args, **kwargs), ord=p_norm_order, axis=1)
 
-        # Update the current global error ratio
-        current_error_ratio = error_ratio(epsilon_t, epsilon_r) # Returns a 1xm array where m is nvars
+            # Update the current global error ratio
+            current_error_ratio = error_ratio(epsilon_t, epsilon_r) # Returns a 1xm array where m is nvars
 
-        # Print the algorithm progression
-        if verbose:
-            print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Global error ratio: {current_error_ratio} | Step size: {h_i} ')
-        
-        # Store the step size if it is within the bounds
-        for idx, err_ratio in enumerate(current_error_ratio):
-            if (lower_tol < err_ratio < upper_tol):
-                h_opt[idx] = h_i[idx]
+            # Print the algorithm progression
+            if verbose:
+                print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Global error ratio: {current_error_ratio} | Step size: {h_i} ')
 
-                # Assign the corresponding derivative for the perturbed variable and store the value
-                single_perturbed_flags = np.zeros(nvars)
-                single_perturbed_flags[idx] = 1
-                deriv_opt[idx, :] = central_fd[idx, :]
+            if progress_data == True:
+                f_calls_data.append(f.calls)
+                h_data.append(h_i)
+                deriv_data.append(central_fd)
 
-                # Update perturbation flags to stop perturbing variable that already has an optimal step size assigned
-                perturbation_flags[idx] = 0
-        
-        # Exit if all perturbed variables have an assigned optimal step size
-        if np.all(h_opt[perturbed_indices] != 0) and np.all(deriv_opt[perturbed_indices] != 0):
-            if verbose == True:
-                print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
-            return h_opt, deriv_opt
+            # Store the step size if it is within the bounds
+            for idx, err_ratio in enumerate(current_error_ratio):
+                if (lower_tol < err_ratio < upper_tol):
+                    h_opt[idx] = h_i[idx]
 
-        # Check if all the step sizes didn't change and break
-        elif np.allclose(h_opt, h_i):
-            return h_opt, deriv_opt
+                    # Assign the corresponding derivative for the perturbed variable and store the value
+                    single_perturbed_flags = np.zeros(nvars)
+                    single_perturbed_flags[idx] = 1
+                    deriv_opt[idx, :] = central_fd[idx, :]
 
-        else:
+                    # Update perturbation flags to stop perturbing variable that already has an optimal step size assigned
+                    perturbation_flags[idx] = 0
+            
+            # Exit if all perturbed variables have an assigned optimal step size
+            if np.all(h_opt[perturbed_indices] != 0) and np.all(deriv_opt[perturbed_indices] != 0):
+                if verbose == True:
+                    print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
+                return h_opt, deriv_opt
 
-            # Find indices where h_opt == 0
-            zero_indices = np.where(h_opt == 0)[0]
+            # Check if all the step sizes didn't change and break
+            elif np.allclose(h_opt, h_i):
+                return h_opt, deriv_opt
 
-            # Update step sizes where h_opt == 0
-            h_i_plus_1 = h_opt
-            for idx in zero_indices:
+            else:
 
-                # Update the step sizes where h_opt is nonzero
-                h_i_plus_1[idx] = update_step_size(h_i[idx], current_error_ratio[idx], target_ratio)
+                # Find indices where h_opt == 0
+                zero_indices = np.where(h_opt == 0)[0]
 
-            # If the step sizes are the same as the last tested step size, then break
-            for idx, h in enumerate(h_i_plus_1):
-                
-                if h == h_i[idx]:
+                # Update step sizes where h_opt == 0
+                h_i_plus_1 = h_opt
+                for idx in zero_indices:
 
-                    # Store the step size
-                    h_opt[idx] = h
+                    # Update the step sizes where h_opt is nonzero
+                    h_i_plus_1[idx] = update_step_size(h_i[idx], current_error_ratio[idx], target_ratio)
 
-                else:
+                # If the step sizes are the same as the last tested step size, then break
+                for idx, h in enumerate(h_i_plus_1):
                     
-                    # If the step size is beyond the specified limits, save the step sizes and break
-                    if h >= h_max[idx]:
-                        h_opt[idx] = h_max[idx]
+                    if h == h_i[idx]:
 
-                    elif h <= h_min[idx]:
-                        h_opt[idx] = h_min[idx]
+                        # Store the step size
+                        h_opt[idx] = h
+
+                    else:
+                        
+                        # If the step size is beyond the specified limits, save the step sizes and break
+                        if h >= h_max[idx]:
+                            h_opt[idx] = h_max[idx]
+
+                        elif h <= h_min[idx]:
+                            h_opt[idx] = h_min[idx]
+                
+                # Compute missing derivatives after assigning h_opt
+                last_derivs = jacobian(f, x, h_opt, f0, method="central", perturbation_flags=perturbation_flags, *args, **kwargs)
+                perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
+                deriv_opt[perturbed_indices, :] = last_derivs[perturbed_indices, :]
+                
+                # Update before looping        
+                h_i = h_i_plus_1
             
-            # Compute missing derivatives after assigning h_opt
-            last_derivs = jacobian(f, x, h_opt, f0, method="central", perturbation_flags=perturbation_flags, *args, **kwargs)
-            perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
-            deriv_opt[perturbed_indices, :] = last_derivs[perturbed_indices, :]
-            
-            # Update before looping        
-            h_i = h_i_plus_1
-        
-        # Update the iters
-        iters += 1
+            # Update the iters
+            iters += 1
 
-    # Check which conditions were met after loop
-    if not (f.calls <= max_function_calls) and (verbose == True):
-        print(f"Maximum number of function calls surpassed. Exiting with last tested step size: {h_i}")
-    elif not (iters <= max_iters) and (verbose == True):
-        print(f"Maximum number of iterations surpassed. Exiting with last tested step size: {h_i}")
-    elif (verbose == True):
-        print("Target error ratio met for all perturbed variables successfully.")
+        # Check which conditions were met after loop
+        if not (f.calls <= max_function_calls) and (verbose == True):
+            print(f"Maximum number of function calls surpassed. Exiting with last tested step size: {h_i}")
+        elif not (iters <= max_iters) and (verbose == True):
+            print(f"Maximum number of iterations surpassed. Exiting with last tested step size: {h_i}")
+        elif (verbose == True):
+            print("Target error ratio met for all perturbed variables successfully.")
 
-    return h_opt, deriv_opt
+        return h_opt, deriv_opt
     
+    # Using try and finally to optionally export progress data
+    finally:
+        if progress_data == True:
+            np.savez(progress_filename, f_calls=f_calls_data, h=h_data, deriv=deriv_data)
