@@ -97,7 +97,7 @@ plt.figure(figsize=(5,3), dpi=300)
 plt.grid()
 
 shift_factor_x = 0.20
-shift_factor_y = 2.5
+shift_factor_y = 5
 plt.scatter(arbitrary_f_calls_10_percent, error_norm_10_percent, marker='s', color="black", zorder=2)
 plt.text(arbitrary_f_calls_10_percent*shift_factor_x, error_norm_10_percent*shift_factor_y, 'h=10% of E')
 
