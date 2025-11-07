@@ -9,6 +9,7 @@ def arbitrary_error_norm(percentage):
 
     # Nominal evaluation
     f0 = radial_displacement(PARAMS)
+    radial_displacement.reset_calls()
     arbitrary_h = E*percentage*np.ones(len(PARAMS))
     arbitrary_deriv = opti.jacobian(radial_displacement, PARAMS, arbitrary_h, f0=f0, perturbation_flags=p_flags, method="central")[0, :]
     arbitrary_f_calls = radial_displacement.calls
@@ -60,13 +61,10 @@ dudE_true = dudE_analytical(PARAMS)
 radial_displacement = opti.call_counter(radial_displacement)
 percent = [0.1, 0.01, 0.001]
 
-radial_displacement.reset_calls()
 arbitrary_f_calls_10_percent, error_norm_10_percent = arbitrary_error_norm(percent[0])
 
-radial_displacement.reset_calls()
 arbitrary_f_calls_1_percent, error_norm_1_percent = arbitrary_error_norm(percent[1])
 
-radial_displacement.reset_calls()
 arbitrary_f_calls_point1_percent, error_norm_point1_percent = arbitrary_error_norm(percent[2])
 
 print(error_norm_10_percent)
