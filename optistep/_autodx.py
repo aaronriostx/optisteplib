@@ -5,7 +5,7 @@ from functools import wraps
 import numpy as np
 
 from ._finite_differences import *
-from ._utils import call_counter, compute_minimum_function_calls
+from ._utils import call_counter, compute_minimum_function_calls, MaxCallsExceeded
 
 np.seterr(divide='ignore', invalid='ignore')
 

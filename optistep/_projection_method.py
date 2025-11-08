@@ -5,7 +5,7 @@ import sys
 import numpy as np
 
 from ._finite_differences import *
-from ._utils import call_counter, compute_minimum_function_calls
+from ._utils import call_counter, compute_minimum_function_calls, MaxCallsExceeded
 from ._autodx import t_error_estimate, t_error_slope
 
 np.seterr(divide='ignore', invalid='ignore')

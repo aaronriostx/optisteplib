@@ -25,6 +25,11 @@ def call_counter(func):
     wrapper.reset_calls = reset
     return wrapper
 
+# Class used to raise when number of function calls are exceeded
+class MaxCallsExceeded(Exception):
+    """Raised when the number of function calls exceeds the allowed limit."""
+    pass
+
 # Substitute parameters in a file
 def substitute_params(template_path, output_path, labels, values):
     if len(labels) != len(values):
