@@ -10,6 +10,7 @@ docs/build/
 *out.*
 
 examples/**/*.png
+examples/**/*.gif
 
 # Ignoring built coverage.rst file
 docs/source/coverage.rst
