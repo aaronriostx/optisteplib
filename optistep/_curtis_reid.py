@@ -123,9 +123,7 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
             
             # Compute the finite differences
             forward_fd = jacobian(f, x, h_i, f0=f0, method="forward", perturbation_flags=perturbation_flags, *args, **kwargs)
-            print(f.calls)
             central_fd = jacobian(f, x, h_i, method="central", perturbation_flags=perturbation_flags, *args, **kwargs)
-            print(f.calls)
 
             # Compute the truncation error norm
             epsilon_t = np.linalg.norm(truncation_error_estimate(forward_fd, central_fd), ord=p_norm_order, axis=1)
