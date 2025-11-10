@@ -166,7 +166,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
     hs = initial_hs(f, x, error_bound, *args, **kwargs)
 
     # Compute initial phi
-    phi = hessian(f, x, hs, f0, method="central", perturbation_flags=perturbation_flags, main_only=main_only, *args, **kwargs)
+    phi = hessian(f, x, hs, f0=f0, method="central", perturbation_flags=perturbation_flags, main_only=main_only, *args, **kwargs)
 
     # Compute initial conditional error
     cond_error_current = conditional_error(error_bound, hs, phi, p_norm_order)
@@ -198,7 +198,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
                     # Assign the corresponding derivative for the perturbed variable and store the value
                     single_perturbed_flags = np.zeros(nvars)
                     single_perturbed_flags[idx] = 1
-                    deriv_opt[idx, :] = jacobian(f, x, h_opt, f0, perturbation_flags=perturbation_flags, method="forward", *args, **kwargs)[idx, :]
+                    deriv_opt[idx, :] = jacobian(f, x, h_opt, f0=f0, perturbation_flags=perturbation_flags, method="forward", *args, **kwargs)[idx, :]
 
                     # Update perturbation flags to stop perturbing variable that already has an optimal step size assigned
                     perturbation_flags[idx] = 0
@@ -219,7 +219,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
                         if verbose == True:
                             print('Phi is close to 0. Resorting to rule-of-thumb estimate')
                         h_opt[idx] = np.sqrt(error_bound)
-                        deriv_opt[idx, :] = jacobian(f, x, h_opt, f0, perturbation_flags=perturbation_flags, method="forward", *args, **kwargs)[idx, :]
+                        deriv_opt[idx, :] = jacobian(f, x, h_opt, f0=f0, perturbation_flags=perturbation_flags, method="forward", *args, **kwargs)[idx, :]
                         perturbation_flags[idx] = 0
 
             # Print information to console
@@ -238,7 +238,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
                 return h_opt, deriv_opt
             
             # Compute phi with updated step sizes
-            phi = hessian(f, x, hs, f0, method="central", perturbation_flags=perturbation_flags, main_only=main_only, *args, **kwargs)
+            phi = hessian(f, x, hs, f0=f0, method="central", perturbation_flags=perturbation_flags, main_only=main_only, *args, **kwargs)
 
             # Update conditional errors
             filtered_indices = np.where(perturbation_flags == 1)
@@ -261,7 +261,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
         h_opt[zero_h_values_indices] = optimal_step_size(error_bound, phi)[zero_h_values_indices]
 
         zero_deriv_indices = np.all(deriv_opt == 0, axis=1)
-        deriv_opt[zero_deriv_indices] = jacobian(f, x, h_opt, f0, perturbation_flags=perturbation_flags, method="forward", *args, **kwargs)[zero_deriv_indices]
+        deriv_opt[zero_deriv_indices] = jacobian(f, x, h_opt, f0=f0, perturbation_flags=perturbation_flags, method="forward", *args, **kwargs)[zero_deriv_indices]
 
         # Return optimal step size
         return h_opt, deriv_opt

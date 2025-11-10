@@ -128,8 +128,11 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
         f0 = f(x, *args, **kwargs)
     f0 = np.atleast_1d(f0)
     
-    # Compute derivatives with initial step size with specified perturbed variables
-    FD1 = jacobian(f, x, h0, f0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
+    # Compute derivatives with initial step size
+    if ((method == "backward") or (method == "forward")):
+        FD1 = jacobian(f, x, h0, f0=f0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
+    elif method == "central":
+        FD1 = jacobian(f, x, h0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
 
     # Initialize optimal derivatives to store already found optimal step sizes
     deriv_opt = FD1.copy()
@@ -152,7 +155,10 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
                 raise ValueError(f'Step sizes (h0,h1) are smaller than {h_limit}. Algorithm terminated.')
 
             # Compute finite difference derivatives and update function calls
-            FD2 = jacobian(f, x, h1, f0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
+            if ((method == "backward") or (method == "forward")):
+                FD2 = jacobian(f, x, h1, f0=f0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
+            elif method == "central":
+                FD2 = jacobian(f, x, h1, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
 
             # Compute the truncation error and condition error estimate. (TE=Cn*h**n)
             TE, Cn = t_error_estimate(FD1, FD2, h0, step_size_reduction_ratio, n)
@@ -196,8 +202,10 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
                         # Compute the corresponding derivative for the perturbed variable and store the value
                         single_perturbed_flags = np.zeros(x.size)
                         single_perturbed_flags[te_idx] = 1
-                        deriv_opt[te_idx, :] = jacobian(f, x, h_opt, f0, method=method, perturbation_flags=single_perturbed_flags, *args, **kwargs)[te_idx, :]
-
+                        if ((method == "backward") or (method == "forward")):
+                            deriv_opt[te_idx, :] = jacobian(f, x, h_opt, f0=f0, method=method, perturbation_flags=single_perturbed_flags, *args, **kwargs)[te_idx, :]
+                        elif method == "central":
+                            deriv_opt[te_idx, :] = jacobian(f, x, h_opt, method=method, perturbation_flags=single_perturbed_flags, *args, **kwargs)[te_idx, :]
                         # Update perturbation flags to stop perturbing variable that already has an optimal step size assigned
                         perturbation_flags[te_idx] = 0
 

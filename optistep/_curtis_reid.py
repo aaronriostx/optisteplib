@@ -117,8 +117,8 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
         while (iters <= max_iters) and (f.calls <= max_function_calls):
             
             # Compute the finite differences
-            forward_fd = jacobian(f, x, h_i, f0, method="forward", perturbation_flags=perturbation_flags, *args, **kwargs)
-            central_fd = jacobian(f, x, h_i, f0, method="central", perturbation_flags=perturbation_flags, *args, **kwargs)
+            forward_fd = jacobian(f, x, h_i, f0=f0, method="forward", perturbation_flags=perturbation_flags, *args, **kwargs)
+            central_fd = jacobian(f, x, h_i, method="central", perturbation_flags=perturbation_flags, *args, **kwargs)
 
             # Compute the truncation error norm
             epsilon_t = np.linalg.norm(truncation_error_estimate(forward_fd, central_fd), ord=p_norm_order, axis=1)
@@ -191,7 +191,7 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
                             h_opt[idx] = h_min[idx]
                 
                 # Compute missing derivatives after assigning h_opt
-                last_derivs = jacobian(f, x, h_opt, f0, method="central", perturbation_flags=perturbation_flags, *args, **kwargs)
+                last_derivs = jacobian(f, x, h_opt, method="central", perturbation_flags=perturbation_flags, *args, **kwargs)
                 perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
                 deriv_opt[perturbed_indices, :] = last_derivs[perturbed_indices, :]
                 

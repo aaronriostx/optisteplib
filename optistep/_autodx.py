@@ -157,12 +157,15 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
         n = 1
 
     # Check f0 existence. Compute nominal function evaluation before looping
-    if f0 is None:
+    if (f0 is None) and ((method == "backward") or (method == "forward")):
         f0 = f(x, *args, **kwargs)
-    f0 = np.atleast_1d(f0)
+        f0 = np.atleast_1d(f0)
     
     # Compute derivatives with initial step size
-    FD1 = jacobian(f, x, h0, f0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
+    if ((method == "backward") or (method == "forward")):
+        FD1 = jacobian(f, x, h0, f0=f0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
+    elif method == "central":
+        FD1 = jacobian(f, x, h0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
 
     # Initialize optimal derivatives to store already found optimal step sizes
     deriv_opt = np.zeros(FD1.shape)
@@ -188,7 +191,10 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
                 break
 
             # Compute finite difference derivatives and update function calls
-            FD2 = jacobian(f, x, h1, f0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
+            if ((method == "backward") or (method == "forward")):
+                FD2 = jacobian(f, x, h1, f0=f0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
+            elif method == "central":
+                FD2 = jacobian(f, x, h1, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
 
             # Compute the truncation error and condition error estimate. (TE=Cn*h**n)
             TE, Cn = t_error_estimate(FD1, FD2, h0, t, n)
