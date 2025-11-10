@@ -24,6 +24,13 @@ func.reset_calls()
 opti.jacobian(func, X, h, method="central")
 print(func.calls)
 
+# Tests 
+def test_curtis_reid_calls():
+    func.reset_calls()
+    nvars = X.size
+    num_calls_check = (3*nvars) + 1
+    opti.curtis_reid(func, X, verbose=True, max_iters=0)
+    assert func.calls == num_calls_check
 opti.curtis_reid(func, X, verbose=True, max_iters=max_iters)
 opti.gill_murray(func, X, f0=f0, verbose=True, max_iters=max_iters)
 opti.auto_dx(func, X, f0=f0, verbose=True, max_iters=max_iters)
