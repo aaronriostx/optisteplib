@@ -19,7 +19,7 @@ def arbitrary_error_norm(percentage):
     error_norm = np.linalg.norm(rel_error, ord=2)*100
     return arbitrary_f_calls, error_norm
 
-def generate_error_norm_array(npz_filename, module, reference_array, parameter_index=0):
+def generate_error_norm_array(npz_filename, module, reference_array, parameter_index=0, f0=None):
 
     p_flags = np.zeros(len(PARAMS))
     p_flags[0] = 1
@@ -27,8 +27,7 @@ def generate_error_norm_array(npz_filename, module, reference_array, parameter_i
     h_opt, deriv = module(radial_displacement,
                             PARAMS, perturbation_flags=p_flags,
                             verbose=True, progress_data=True,
-                            max_function_calls=1000,
-                            progress_filename=npz_filename)
+                            progress_filename=npz_filename, f0=f0)
     
     data = np.load(npz_filename)
     deriv_history = data['deriv'][:, parameter_index, :]
@@ -71,25 +70,28 @@ print(error_norm_10_percent)
 print(error_norm_1_percent)
 print(error_norm_point1_percent)
 
+# Compute nominal
+f0 = radial_displacement(PARAMS)
+
 # Curtis-Reid
 npz_filename = "curtis_reid_progress_data.npz"
 module = opti.curtis_reid
-f_calls_curtis_reid, error_norm_curtis_reid = generate_error_norm_array(npz_filename, module, reference_array=dudE_true)
+f_calls_curtis_reid, error_norm_curtis_reid = generate_error_norm_array(npz_filename, module, reference_array=dudE_true, f0=f0)
 
 # Gill-Murray
 npz_filename = "gill_murray_progress_data.npz"
 module = opti.gill_murray
-f_calls_gill_murray, error_norm_gill_murray = generate_error_norm_array(npz_filename, module, reference_array=dudE_true)
-
-# AutoDX
+f_calls_gill_murray, error_norm_gill_murray = generate_error_norm_array(npz_filename, module, reference_array=dudE_true, f0=f0)
+print(error_norm_gill_murray)
+# AutoDX (Central)
 npz_filename = "autodx_progress_data.npz"
 module = opti.auto_dx
-f_calls_autodx, error_norm_autodx = generate_error_norm_array(npz_filename, module, reference_array=dudE_true)
+f_calls_autodx, error_norm_autodx = generate_error_norm_array(npz_filename, module, reference_array=dudE_true, f0=f0)
 
-# Projection Method
+# Projection Method (Central)
 npz_filename = "projection_method_progress_data.npz"
 module = opti.projection_method
-f_calls_projection_method, error_norm_projection_method = generate_error_norm_array(npz_filename, module, reference_array=dudE_true)
+f_calls_projection_method, error_norm_projection_method = generate_error_norm_array(npz_filename, module, reference_array=dudE_true, f0=f0)
 print(error_norm_projection_method)
 plt.figure(figsize=(5,3), dpi=300)
 plt.grid()
@@ -106,7 +108,7 @@ plt.scatter(arbitrary_f_calls_point1_percent, error_norm_point1_percent, marker=
 plt.text(arbitrary_f_calls_point1_percent*shift_factor_x, error_norm_point1_percent*shift_factor_y, 'h=0.1% of E')
 
 plt.plot(f_calls_curtis_reid, error_norm_curtis_reid, 'o-', label='Curtis-Reid')
-plt.plot(f_calls_gill_murray[-1], error_norm_gill_murray[-1], 'o-', label='Gill-Murray')
+plt.plot(f_calls_gill_murray, error_norm_gill_murray, 'o-', label='Gill-Murray')
 plt.plot(f_calls_autodx, error_norm_autodx, 'o-', label='AutoDX')
 plt.plot(f_calls_projection_method, error_norm_projection_method, 'o-', label='Proj. Method')
 

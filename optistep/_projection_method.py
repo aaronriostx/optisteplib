@@ -126,6 +126,8 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
     # Check f0 existence. Compute nominal function evaluation before looping
     if f0 is None:
         f0 = f(x, *args, **kwargs)
+    else:
+        f.calls += 1
     f0 = np.atleast_1d(f0)
     
     # Compute derivatives with initial step size

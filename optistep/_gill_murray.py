@@ -160,6 +160,8 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
     # Check f0 existence. Compute nominal function evaluation before looping
     if f0 is None:
         f0 = f(x, *args, **kwargs)
+    else:
+        f.calls += 1
     f0 = np.atleast_1d(f0)
 
     # Compute initial step size

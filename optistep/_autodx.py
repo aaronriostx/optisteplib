@@ -160,6 +160,9 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
     if (f0 is None) and ((method == "backward") or (method == "forward")):
         f0 = f(x, *args, **kwargs)
         f0 = np.atleast_1d(f0)
+    elif ((method == "backward") or (method == "forward")):
+        f.calls += 1
+        f0 = np.atleast_1d(f0)
     
     # Compute derivatives with initial step size
     if ((method == "backward") or (method == "forward")):
