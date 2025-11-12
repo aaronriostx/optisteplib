@@ -98,30 +98,36 @@ error_y_labels = [r"$|| \mathbf{E} ||_{\mathbf{u_{r}},E}$",
 # method_labels = ["central", "forward", "central", "central"]
 method_labels = []
 
+# Initialize error norm array
+
+error_norms = np.zeros(6,4)
+
 # Plot data
 for i, ax in enumerate(axes):
 
     # Compute L2 norm against analytical data for each method
     relative_error_CR = np.abs(curtis_reid_derivs['derivatives'][i, :] - J_interp[i, :])/np.abs(J_interp[i, :])*100
     error_norm_CR = np.linalg.norm(relative_error_CR, ord=2)
-    print(f'Max error Curtis-Reid: {np.max(relative_error_CR)} %')
-    print(f'Avg. error Curtis-Reid: {np.mean(relative_error_CR)} %')
+#    print(f'Max error Curtis-Reid: {np.max(relative_error_CR)} %')
+#    print(f'Avg. error Curtis-Reid: {np.mean(relative_error_CR)} %')
 
     relative_error_GM = np.abs(gill_murray_derivs['derivatives'][i, :] - J_interp[i, :])/np.abs(J_interp[i, :])*100
     error_norm_GM = np.linalg.norm(relative_error_GM, ord=2)
-    print(f'Max error Gill-Murray: {np.max(relative_error_GM)} %')
-    print(f'Avg. error Gill-Murray: {np.mean(relative_error_GM)} %')
+#    print(f'Max error Gill-Murray: {np.max(relative_error_GM)} %')
+#    print(f'Avg. error Gill-Murray: {np.mean(relative_error_GM)} %')
 
     relative_error_ADX = np.abs(auto_dx_derivs['derivatives'][i, :] - J_interp[i, :])/np.abs(J_interp[i, :])*100
     error_norm_ADX = np.linalg.norm(relative_error_ADX, ord=2)
-    print(f'Max error AutoDX: {np.max(relative_error_ADX)} %')
-    print(f'Avg. error AutoDX: {np.mean(relative_error_ADX)} %')
+#    print(f'Max error AutoDX: {np.max(relative_error_ADX)} %')
+#    print(f'Avg. error AutoDX: {np.mean(relative_error_ADX)} %')
 
     relative_error_PROJ = np.abs(proj_method_derivs['derivatives'][i, :] - J_interp[i, :])/np.abs(J_interp[i, :])*100
     error_norm_PROJ = np.linalg.norm(relative_error_PROJ, ord=2)
-    print(f'Max error Projection Method: {np.max(relative_error_PROJ)} %')
-    print(f'Avg. error Projection Method: {np.mean(relative_error_PROJ)} %')
+#    print(f'Max error Projection Method: {np.max(relative_error_PROJ)} %')
+#    print(f'Avg. error Projection Method: {np.mean(relative_error_PROJ)} %')
 
+    # Append to error_norms
+    error_norms[i,:] = np.array([error_norm_CR, error_norm_GM, error_norm_ADX, error_norm_PROJ])
 
     # Plot it
     x = ['Curtis-Reid', 'Gill-Murray', 'AutoDX', 'Proj. Method']
@@ -144,6 +150,18 @@ for i, ax in enumerate(axes):
     ax.set_ylabel(f'{error_y_labels[i]} [%]', fontsize=16)
     ax.set_yscale('log')
     ax.set_ylim([10**(-16), 10**(1)])
+
+# Print error_norms stats 
+print('Error norm array: ')
+print(error_norms)
+print('')
+
+print('Max error norm:')
+print(np.max(error_norms, axis=0))
+print()
+
+print('Avg. error norm:')
+print(np.mean(error_norms, axis=0))
 
 # Plot settings
 plt.tight_layout()
