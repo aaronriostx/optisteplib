@@ -107,7 +107,7 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
     return output_data
 
 # Setup some arguments
-max_iters = 1
+max_iters = 100
 error_bound = 1e-5
 eps = 1e-1
 
