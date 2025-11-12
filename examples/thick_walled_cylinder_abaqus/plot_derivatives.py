@@ -101,16 +101,24 @@ for i, ax in enumerate(axes):
     # Compute L2 norm against analytical data for each method
     relative_error_CR = np.abs(curtis_reid_derivs['derivatives'][i, :] - J_interp[i, :])/np.abs(J_interp[i, :])
     error_norm_CR = np.linalg.norm(relative_error_CR, ord=2)*100
-    print(error_norm_CR)
+    print(f'Max error norm Curtis-Reid: {np.max(error_norm_CR)} %')
+    print(f'Avg. error norm Curtis-Reid: {np.mean(error_norm_CR)} %')
+
     relative_error_GM = np.abs(gill_murray_derivs['derivatives'][i, :] - J_interp[i, :])/np.abs(J_interp[i, :])
     error_norm_GM = np.linalg.norm(relative_error_GM, ord=2)*100
-    print(error_norm_GM)
+    print(f'Max error norm Gill-Murray: {np.max(error_norm_GM)} %')
+    print(f'Avg. error norm Gill-Murray: {np.mean(error_norm_GM)} %')
+
     relative_error_ADX = np.abs(auto_dx_derivs['derivatives'][i, :] - J_interp[i, :])/np.abs(J_interp[i, :])
     error_norm_ADX = np.linalg.norm(relative_error_ADX, ord=2)*100
-    print(error_norm_ADX)
+    print(f'Max error norm AutoDX: {np.max(error_norm_ADX)} %')
+    print(f'Avg. error norm AutoDX: {np.mean(error_norm_ADX)} %')
+
     relative_error_PROJ = np.abs(proj_method_derivs['derivatives'][i, :] - J_interp[i, :])/np.abs(J_interp[i, :])
     error_norm_PROJ = np.linalg.norm(relative_error_PROJ, ord=2)*100
-    print(error_norm_PROJ)
+    print(f'Max error norm Projection Method: {np.max(error_norm_PROJ)} %')
+    print(f'Avg. error norm Projection Method: {np.mean(error_norm_PROJ)} %')
+
 
     # Plot it
     x = ['Curtis-Reid', 'Gill-Murray', 'AutoDX', 'Proj. Method']
