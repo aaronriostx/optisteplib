@@ -174,10 +174,10 @@ for i, ax in enumerate(axes):
 
 # Lets compute the nondimensional errors as well
 factors = np.abs(PARAMS)/ur_abs_max
-nondimensional_error_CR = factors[:, None]*(np.abs(curtis_reid_derivs['derivatives'] - J_interp)/np.abs(J_interp)*100)
-nondimensional_error_GM = factors[:, None]*(np.abs(gill_murray_derivs['derivatives'] - J_interp)/np.abs(J_interp)*100)
-nondimensional_error_ADX = factors[:, None]*(np.abs(auto_dx_derivs['derivatives'] - J_interp)/np.abs(J_interp)*100)
-nondimensional_error_PROJ = factors[:, None]*(np.abs(proj_method_derivs['derivatives'] - J_interp)/np.abs(J_interp)*100)
+nondimensional_error_CR = (np.abs(curtis_reid_derivs['derivatives'] - J_interp)/np.abs(J_interp)*100)
+nondimensional_error_GM = (np.abs(gill_murray_derivs['derivatives'] - J_interp)/np.abs(J_interp)*100)
+nondimensional_error_ADX = (np.abs(auto_dx_derivs['derivatives'] - J_interp)/np.abs(J_interp)*100)
+nondimensional_error_PROJ = (np.abs(proj_method_derivs['derivatives'] - J_interp)/np.abs(J_interp)*100)
 
 # Now print out max and average for each method
 print('Non-dimensionalized max errors:')
