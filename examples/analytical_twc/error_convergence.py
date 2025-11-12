@@ -33,7 +33,18 @@ def generate_error_norm_array(npz_filename, module, reference_array, parameter_i
     deriv_history = data['deriv'][:, parameter_index, :]
     print(deriv_history[0])
     f_call_history = data['f_calls']
-    h_history = data['h']
+    h_history = data['h'][::6] # temporary fix
+    h_history = np.array(h_history)
+    print(h_history)
+
+    # Replace last step size with optimal step size. temporary fix 
+    h_history[-1] = h_opt[0]
+    h_history = np.delete(h_history, 0)
+
+    # Format the step size into a relative step size of E 
+    h_history = (1/PARAMS[0])*h_history
+
+    print(h_history)
     error_norm = []
 
     for deriv in deriv_history:
@@ -96,41 +107,42 @@ module = opti.projection_method
 f_calls_projection_method, error_norm_projection_method, h_projection_method = generate_error_norm_array(npz_filename, module, reference_array=dudE_true, f0=f0)
 print(error_norm_projection_method)
 plt.figure(figsize=(5,3), dpi=300)
-plt.grid()
+plt.grid(color='lightgray', linestyle='--', linewidth=0.3)
 
-shift_factor_x = 0.20
-shift_factor_y = 5
+shift_factor_x = 0.50
+shift_factor_y = 1/20
 plt.scatter(arbitrary_f_calls_10_percent, error_norm_10_percent, marker='s', color="black", zorder=2)
-plt.text(arbitrary_f_calls_10_percent*shift_factor_x, error_norm_10_percent*shift_factor_y, 'h=10%')
+plt.text(arbitrary_f_calls_10_percent*shift_factor_x, error_norm_10_percent*shift_factor_y, 'h=10%', fontsize=7)
 
 plt.scatter(arbitrary_f_calls_1_percent, error_norm_1_percent, marker='s', color="black", zorder=2)
-plt.text(arbitrary_f_calls_1_percent*shift_factor_x, error_norm_1_percent*shift_factor_y, 'h=1%')
+plt.text(arbitrary_f_calls_1_percent*shift_factor_x, error_norm_1_percent*shift_factor_y, 'h=1%', fontsize=7)
 
 plt.scatter(arbitrary_f_calls_point1_percent, error_norm_point1_percent, marker='s', color="black", zorder=2)
-plt.text(arbitrary_f_calls_point1_percent*shift_factor_x, error_norm_point1_percent*shift_factor_y, 'h=0.1%')
+plt.text(arbitrary_f_calls_point1_percent*shift_factor_x, error_norm_point1_percent*shift_factor_y, 'h=0.1%', fontsize=7)
 
-plt.plot(f_calls_curtis_reid, error_norm_curtis_reid, 'o-', label='Curtis-Reid')
-for xi, yi, hi in zip(f_calls_curtis_reid, error_norm_curtis_reid, h_curtis_reid):
-    plt.text(xi, yi, f"{hi:.2e}", fontsize=6, ha='right', va='bottom')
+def place_point_labels(f_calls, error_norms, h, color, shift_x=1e-16, shift_y=0.5, fs=7):
+    for xi, yi, hi in zip(f_calls, error_norms, h):
+        plt.text(xi+(xi*(shift_x)), yi-(yi*(shift_y)), f"{hi:1.0e} %", fontsize=fs, ha='center', va='top', color=color)
+    return
 
-plt.plot(f_calls_gill_murray[1:], error_norm_gill_murray[1:], 'o-', label='Gill-Murray')
-for xi, yi, hi in zip(f_calls_gill_murray, error_norm_gill_murray, h_gill_murray):
-    plt.text(xi, yi, f"{hi:.2e}", fontsize=6, ha='right', va='bottom')
+plt.plot(f_calls_curtis_reid, error_norm_curtis_reid, 'o-', label='Curtis-Reid', color='blue')
+place_point_labels(f_calls_curtis_reid, error_norm_curtis_reid, h_curtis_reid, 'blue', shift_x=0.1)
 
-plt.plot(f_calls_autodx, error_norm_autodx, 'o-', label='AutoDX')
-for xi, yi, hi in zip(f_calls_autodx, error_norm_autodx, h_auto_dx):
-    plt.text(xi, yi, f"{hi:.2e}", fontsize=6, ha='right', va='bottom')
+plt.plot(f_calls_gill_murray[1:], error_norm_gill_murray[1:], 'o-', label='Gill-Murray', color='purple')
+place_point_labels(f_calls_gill_murray[1:], error_norm_gill_murray[1:], h_gill_murray[1:], color='purple', shift_x=0.22, shift_y=0)
 
-plt.plot(f_calls_projection_method, error_norm_projection_method, 'o-', label='Proj. Method')
-for xi, yi, hi in zip(f_calls_projection_method, error_norm_projection_method, h_projection_method):
-    plt.text(xi, yi, f"{hi:.2e}", fontsize=6, ha='right', va='bottom')
+plt.plot(f_calls_autodx, error_norm_autodx, 'o-', label='AutoDX', color='green')
+place_point_labels(f_calls_autodx, error_norm_autodx, h_auto_dx, 'green')
+
+plt.plot(f_calls_projection_method, error_norm_projection_method, 'o-', label='Proj. Method', color='red')
+place_point_labels(f_calls_projection_method, error_norm_projection_method, h_projection_method, 'red', shift_x=0.25, shift_y=0.1)
 
 plt.yscale("log")
 plt.xlabel("Function calls")
 plt.ylabel(r"Error norm $|| \mathbf{E} ||_{\mathbf{u_{r}},E}$ [%]")
 plt.xlim([0, 20])
 plt.xticks(range(1,20))
-plt.ylim([10**(-10), 10**(3)])
+plt.ylim([10**(-10), 10**(4)])
 plt.legend()
 plt.tight_layout()
 plt.savefig('error_plot_twc.png')
