@@ -100,7 +100,7 @@ method_labels = []
 
 # Initialize error norm array
 
-error_norms = np.zeros(6,4)
+error_norms = np.zeros((6,4))
 
 # Plot data
 for i, ax in enumerate(axes):
