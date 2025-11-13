@@ -2,7 +2,6 @@ import numpy as np
 import optistep as opti 
 import matplotlib.pyplot as plt
 
-from twc_equations import *
 from pathlib import Path
 
 # Read data
