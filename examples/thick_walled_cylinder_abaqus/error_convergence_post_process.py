@@ -17,6 +17,11 @@ f_calls_autodx, error_norm_autodx, h_auto_dx = auto_dx_error_history['f_calls'],
 projection_method_error_history = np.load('projection_method_error_history.npz')
 f_calls_projection_method, error_norm_projection_method, h_projection_method  = projection_method_error_history['f_calls'], projection_method_error_history['error_norms'], projection_method_error_history['h']
 
+# Read arbitrary step size data
+error_norm_10_percent = np.load("10_percent_progress_data.npz")['error_norms']
+error_norm_1_percent = np.load("1_percent_progress_data.npz")['error_norms']
+error_norm_point_1_percent = np.load("point_1_percent_progress_data.npz")['error_norms']
+arbitrary_f_calls = 2
 # Initialize figure
 plt.figure(figsize=(5,3), dpi=300)
 plt.grid(color='lightgray', linestyle='--', linewidth=0.3)
@@ -26,6 +31,17 @@ def place_point_labels(f_calls, error_norms, h, color, shift_x=1e-16, shift_y=0.
     for xi, yi, hi in zip(f_calls, error_norms, h):
         plt.text(xi+(xi*(shift_x)), yi-(yi*(shift_y)), f"{hi:1.0e} %", fontsize=fs, ha='center', va='top', color=color)
     return
+# Plot arbitrary data
+shift_factor_x = 0.50
+shift_factor_y = 1/20
+plt.scatter(arbitrary_f_calls, error_norm_10_percent, marker='s', color="black", zorder=2)
+plt.text(arbitrary_f_calls*shift_factor_x, error_norm_10_percent*shift_factor_y, 'h=10%', fontsize=7)
+
+plt.scatter(arbitrary_f_calls, error_norm_1_percent, marker='s', color="black", zorder=2)
+plt.text(arbitrary_f_calls*shift_factor_x, error_norm_1_percent*shift_factor_y, 'h=1%', fontsize=7)
+
+plt.scatter(arbitrary_f_calls, error_norm_point1_percent, marker='s', color="black", zorder=2)
+plt.text(arbitrary_f_calls*shift_factor_x, error_norm_point1_percent*shift_factor_y, 'h=0.1%', fontsize=7)
 
 # Plot data
 plt.plot(f_calls_curtis_reid, error_norm_curtis_reid, 'o-', label='Curtis-Reid', color='blue')
