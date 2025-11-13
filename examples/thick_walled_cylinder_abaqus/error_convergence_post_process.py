@@ -21,6 +21,12 @@ f_calls_projection_method, error_norm_projection_method, h_projection_method  = 
 plt.figure(figsize=(5,3), dpi=300)
 plt.grid(color='lightgray', linestyle='--', linewidth=0.3)
 
+# Custom function for step sizes
+def place_point_labels(f_calls, error_norms, h, color, shift_x=1e-16, shift_y=0.5, fs=7):
+    for xi, yi, hi in zip(f_calls, error_norms, h):
+        plt.text(xi+(xi*(shift_x)), yi-(yi*(shift_y)), f"{hi:1.0e} %", fontsize=fs, ha='center', va='top', color=color)
+    return
+
 # Plot data
 plt.plot(f_calls_curtis_reid, error_norm_curtis_reid, 'o-', label='Curtis-Reid', color='blue')
 place_point_labels(f_calls_curtis_reid, error_norm_curtis_reid, h_curtis_reid, 'blue', shift_x=0.1)
