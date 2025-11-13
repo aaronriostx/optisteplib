@@ -237,21 +237,21 @@ percent = [0.1, 0.01, 0.001]
 
 npz_filename = "10_percent_progress_data.npz"
 module = opti.jacobian
-arbitrary_h = E*percent[0]*np.ones(len(PARAMS))
+arbitrary_h = E*percent[0]*np.ones(len(PARAMS_nominal))
 error_norm_10_percent = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
                                                   reference_array=dudE_true_interp, f0=f0, h_array=arbitrary_h)
 np.savez(npz_filename, error_norms=error_norm_10_percent)
 
 npz_filename = "1_percent_progress_data.npz"
 module = opti.jacobian
-arbitrary_h = E*percent[1]*np.ones(len(PARAMS))
+arbitrary_h = E*percent[1]*np.ones(len(PARAMS_nominal))
 error_norm_1_percent = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
                                                   reference_array=dudE_true_interp, f0=f0, h_array=arbitrary_h)
 np.savez(npz_filename, error_norms=error_norm_1_percent)
 
 npz_filename = "point_1_percent_progress_data.npz"
 module = opti.jacobian
-arbitrary_h = E*percent[2]*np.ones(len(PARAMS))
+arbitrary_h = E*percent[2]*np.ones(len(PARAMS_nominal))
 error_norm_point_1_percent = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
                                                   reference_array=dudE_true_interp, f0=f0, h_array=arbitrary_h)
 np.savez(npz_filename, error_norms=error_norm_point_1_percent)
