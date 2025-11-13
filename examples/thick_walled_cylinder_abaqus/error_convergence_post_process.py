@@ -40,8 +40,8 @@ plt.text(arbitrary_f_calls*shift_factor_x, error_norm_10_percent*shift_factor_y,
 plt.scatter(arbitrary_f_calls, error_norm_1_percent, marker='s', color="black", zorder=2)
 plt.text(arbitrary_f_calls*shift_factor_x, error_norm_1_percent*shift_factor_y, 'h=1%', fontsize=7)
 
-plt.scatter(arbitrary_f_calls, error_norm_point1_percent, marker='s', color="black", zorder=2)
-plt.text(arbitrary_f_calls*shift_factor_x, error_norm_point1_percent*shift_factor_y, 'h=0.1%', fontsize=7)
+plt.scatter(arbitrary_f_calls, error_norm_point_1_percent, marker='s', color="black", zorder=2)
+plt.text(arbitrary_f_calls*shift_factor_x, error_norm_point_1_percent*shift_factor_y, 'h=0.1%', fontsize=7)
 
 # Plot data
 plt.plot(f_calls_curtis_reid, error_norm_curtis_reid, 'o-', label='Curtis-Reid', color='blue')
