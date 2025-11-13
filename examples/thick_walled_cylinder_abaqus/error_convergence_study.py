@@ -5,6 +5,8 @@ import h5py as h5
 import numpy as np
 import optistep as opti
 
+from examples.analytical_twc.twc_equations import *
+
 from datetime import datetime
 
 # Define default parameters
@@ -46,7 +48,7 @@ end_node_ID = 20161
 step_length = 1008
 NOI_index = np.arange(start_node_ID, (end_node_ID+step_length), step_length, dtype=int)-1
 
-# Wrap the model
+# Define the model workflow
 def twc_model(PARAMS, parameter_labels=parameter_labels,
               input_file_list=input_file_list, 
               env_file=env_file, post_processing_script=post_processing_script, 
@@ -106,13 +108,102 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
 
     return output_data
 
+# Create a function to track the error convergence
+def generate_error_norm_array(npz_filename, module, X,  reference_array, parameter_index=0, f0=None):
+
+    p_flags = np.zeros(len(X))
+    p_flags[0] = 1
+
+    # Dirty method but oh well
+    if module == opti.curtis_reid:
+        h_opt, deriv = module(twc_model,
+                                X, perturbation_flags=p_flags,
+                                verbose=True, machine_epsilon=error_bound, progress_data=True,
+                                progress_filename=npz_filename, f0=f0)
+    elif module == opti.auto_dx:
+        h_opt, deriv = module(twc_model,
+                                X, perturbation_flags=p_flags,
+                                verbose=True, desired_TE_error=error_bound, progress_data=True,
+                                progress_filename=npz_filename, f0=f0)
+    else:
+        h_opt, deriv = module(twc_model,
+                                X, perturbation_flags=p_flags,
+                                verbose=True, progress_data=True,
+                                progress_filename=npz_filename, f0=f0)  
+    
+    data = np.load(npz_filename)
+    deriv_history = data['deriv'][:, parameter_index, :]
+    print(deriv_history[0])
+    f_call_history = data['f_calls']
+    h_history = data['h'][::6] # temporary fix, getting every 6th value, need to reformat in implementation
+    h_history = np.array(h_history)
+    print(h_history)
+
+    # Replace last step size with returned optimal step size. temporary fix 
+    h_history[-1] = h_opt[0]
+    h_history = np.delete(h_history, 0)
+
+    # Format the step size into a relative step size of E 
+    h_history = (1/X[0])*h_history
+
+    print(h_history)
+    error_norm = []
+
+    for deriv in deriv_history:
+        rel_error = np.abs(deriv - reference_array)/np.abs(reference_array)
+        error_norm.append(np.linalg.norm(rel_error, ord=2)*100)
+
+    return f_call_history, error_norm, h_history
+
+# Define nominal parameters in array
+PARAMS_nominal = np.array([E, nu, ri, ro, pi, po])
+
+# R domain for analytical and FEA
+r_points_analytical = np.linspace(10, 20, num=20, endpoint=True)
+r_points = np.linspace(10, 20, num=21, endpoint=True)
+
+# Compute true derivative wrt E profile
+dudE_true = dudE_analytical(PARAMS_nominal)
+dudE_true_interp = np.interp(r_points, r_points_analytical, dudE_true)
+
+
+# Setting up OptiStep Runs
+
 # Setup some arguments
 max_iters = 100
 error_bound = 1e-5
 eps = 1e-1
 
-# Define nominal parameters in array
-PARAMS_nominal = np.array([E, nu, ri, ro, pi, po])
-
 # Compute nominal analysis 
 f0 = twc_model(PARAMS_nominal)
+
+# Define the perturbation flags, just looking at E
+p_flags = np.zeros(len(PARAMS_nominal))
+p_flags[0] = 1
+
+# Curtis-Reid
+npz_filename = "curtis_reid_progress_data.npz"
+module = opti.curtis_reid
+f_calls_curtis_reid, error_norm_curtis_reid, h_curtis_reid = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
+                                                                                       reference_array=dudE_true_interp, f0=f0, progress_data=True)
+
+# Gill-Murray
+npz_filename = "gill_murray_progress_data.npz"
+module = opti.gill_murray
+f_calls_gill_murray, error_norm_gill_murray, h_gill_murray = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
+                                                                                       reference_array=dudE_true_interp, f0=f0, progress_data=True)
+
+# AutoDX (Central)
+npz_filename = "autodx_progress_data.npz"
+module = opti.auto_dx
+f_calls_autodx, error_norm_autodx, h_auto_dx = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
+                                                                         reference_array=dudE_true_interp, f0=f0, progress_data=True)
+
+# Projection Method (Central)
+npz_filename = "projection_method_progress_data.npz"
+module = opti.projection_method
+f_calls_projection_method, error_norm_projection_method, h_projection_method = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
+                                                                                                         reference_array=dudE_true_interp, f0=f0, progress_data=True)
+
+# plt.figure(figsize=(5,3), dpi=300)
+# plt.grid(color='lightgray', linestyle='--', linewidth=0.3)
