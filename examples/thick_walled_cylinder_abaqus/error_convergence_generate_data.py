@@ -109,7 +109,7 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
     return output_data
 
 # Create a function to track the error convergence
-def generate_error_norm_array(npz_filename, module, X,  reference_array, parameter_index=0, f0=None):
+def generate_error_norm_array(npz_filename, module, X,  reference_array, parameter_index=0, f0=None, h_array=None):
 
     p_flags = np.zeros(len(X))
     p_flags[0] = 1
@@ -125,11 +125,25 @@ def generate_error_norm_array(npz_filename, module, X,  reference_array, paramet
                                 X, perturbation_flags=p_flags,
                                 verbose=True, desired_TE_error=error_bound, progress_data=True,
                                 progress_filename=npz_filename, f0=f0)
+    elif module == opti.jacobian:
+
+        # Check existence of h_array
+        if h_array is None:
+            raise ValueError('No step size applied.')
+        
+        # Compute derivatives with arbitrary step size
+        deriv = module(twc_model, X, h_array, f0=f0, perturbation_flags=p_flags)
+
+        # Compute relative error and error norm and return
+        rel_error = np.abs(deriv - reference_array)/np.abs(reference_array)
+        error_norm.append(np.linalg.norm(rel_error, ord=2)*100)
+        return error_norm
     else:
         h_opt, deriv = module(twc_model,
                                 X, perturbation_flags=p_flags,
                                 verbose=True, progress_data=True,
                                 progress_filename=npz_filename, f0=f0)  
+        
     
     data = np.load(npz_filename)
     deriv_history = data['deriv'][:, parameter_index, :]
@@ -153,7 +167,7 @@ def generate_error_norm_array(npz_filename, module, X,  reference_array, paramet
         rel_error = np.abs(deriv - reference_array)/np.abs(reference_array)
         error_norm.append(np.linalg.norm(rel_error, ord=2)*100)
 
-    return f_call_history, error_norm, h_history
+    return error_norm
 
 # Define nominal parameters in array
 PARAMS_nominal = np.array([E, nu, ri, ro, pi, po])
@@ -181,42 +195,63 @@ f0 = twc_model(PARAMS_nominal)
 p_flags = np.zeros(len(PARAMS_nominal))
 p_flags[0] = 1
 
-# Curtis-Reid
-npz_filename = "curtis_reid_progress_data.npz"
-module = opti.curtis_reid
-f_calls_curtis_reid, error_norm_curtis_reid, h_curtis_reid = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
-                                                                                       reference_array=dudE_true_interp, f0=f0)
+# # Curtis-Reid
+# npz_filename = "curtis_reid_progress_data.npz"
+# module = opti.curtis_reid
+# f_calls_curtis_reid, error_norm_curtis_reid, h_curtis_reid = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
+#                                                                                        reference_array=dudE_true_interp, f0=f0)
 
-# Gill-Murray
-npz_filename = "gill_murray_progress_data.npz"
-module = opti.gill_murray
-f_calls_gill_murray, error_norm_gill_murray, h_gill_murray = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
-                                                                                       reference_array=dudE_true_interp, f0=f0)
+# # Gill-Murray
+# npz_filename = "gill_murray_progress_data.npz"
+# module = opti.gill_murray
+# f_calls_gill_murray, error_norm_gill_murray, h_gill_murray = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
+#                                                                                        reference_array=dudE_true_interp, f0=f0)
 
-# AutoDX (Central)
-npz_filename = "autodx_progress_data.npz"
-module = opti.auto_dx
-f_calls_autodx, error_norm_autodx, h_auto_dx = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
-                                                                         reference_array=dudE_true_interp, f0=f0)
+# # AutoDX (Central)
+# npz_filename = "autodx_progress_data.npz"
+# module = opti.auto_dx
+# f_calls_autodx, error_norm_autodx, h_auto_dx = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
+#                                                                          reference_array=dudE_true_interp, f0=f0)
 
-# Projection Method (Central)
-npz_filename = "projection_method_progress_data.npz"
-module = opti.projection_method
-f_calls_projection_method, error_norm_projection_method, h_projection_method = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
-                                                                                                         reference_array=dudE_true_interp, f0=f0)
+# # Projection Method (Central)
+# npz_filename = "projection_method_progress_data.npz"
+# module = opti.projection_method
+# f_calls_projection_method, error_norm_projection_method, h_projection_method = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
+#                                                                                                          reference_array=dudE_true_interp, f0=f0)
 
-# Export data to .npz file
-error_data_filename = "curtis_reid_error_history.npz"
-np.savez(error_data_filename, f_calls=f_calls_curtis_reid, error_norms=error_norm_curtis_reid, h=h_curtis_reid)
+# # Export data to .npz file
+# error_data_filename = "curtis_reid_error_history.npz"
+# np.savez(error_data_filename, f_calls=f_calls_curtis_reid, error_norms=error_norm_curtis_reid, h=h_curtis_reid)
 
-error_data_filename = "gill_murray_error_history.npz"
-np.savez(error_data_filename, f_calls=f_calls_gill_murray, error_norms=error_norm_gill_murray, h=h_gill_murray)
+# error_data_filename = "gill_murray_error_history.npz"
+# np.savez(error_data_filename, f_calls=f_calls_gill_murray, error_norms=error_norm_gill_murray, h=h_gill_murray)
 
-error_data_filename = "auto_dx_error_history.npz"
-np.savez(error_data_filename, f_calls=f_calls_autodx, error_norms=error_norm_autodx, h=h_auto_dx)
+# error_data_filename = "auto_dx_error_history.npz"
+# np.savez(error_data_filename, f_calls=f_calls_autodx, error_norms=error_norm_autodx, h=h_auto_dx)
 
-error_data_filename = "projection_method_error_history.npz"
-np.savez(error_data_filename, f_calls=f_calls_projection_method, error_norms=error_norm_projection_method, h=h_projection_method)
+# error_data_filename = "projection_method_error_history.npz"
+# np.savez(error_data_filename, f_calls=f_calls_projection_method, error_norms=error_norm_projection_method, h=h_projection_method)
 
-# plt.figure(figsize=(5,3), dpi=300)
-# plt.grid(color='lightgray', linestyle='--', linewidth=0.3)
+# Apply arbitrary step sizes and compute derivatives
+percent = [0.1, 0.01, 0.001]
+
+npz_filename = "10_percent_progress_data.npz"
+module = opti.jacobian
+arbitrary_h = E*percent[0]*np.ones(len(PARAMS))
+error_norm_10_percent = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
+                                                  reference_array=dudE_true_interp, f0=f0, h_array=arbitrary_h)
+np.savez(npz_filename, error_norms=error_norm_10_percent)
+
+npz_filename = "1_percent_progress_data.npz"
+module = opti.jacobian
+arbitrary_h = E*percent[1]*np.ones(len(PARAMS))
+error_norm_1_percent = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
+                                                  reference_array=dudE_true_interp, f0=f0, h_array=arbitrary_h)
+np.savez(npz_filename, error_norms=error_norm_1_percent)
+
+npz_filename = "point_1_percent_progress_data.npz"
+module = opti.jacobian
+arbitrary_h = E*percent[2]*np.ones(len(PARAMS))
+error_norm_point_1_percent = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
+                                                  reference_array=dudE_true_interp, f0=f0, h_array=arbitrary_h)
+np.savez(npz_filename, error_norms=error_norm_point_1_percent)
