@@ -27,7 +27,7 @@ conda activate optisteplib-env
 tstart=`date +%s%N` 
 
 # Execute python workflow
-python error_convergence_study.py
+python error_convergence_generate_data.py
 
 # Print end time stamp
 tend=`date +%s%N`
