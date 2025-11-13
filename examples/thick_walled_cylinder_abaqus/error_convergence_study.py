@@ -185,25 +185,25 @@ p_flags[0] = 1
 npz_filename = "curtis_reid_progress_data.npz"
 module = opti.curtis_reid
 f_calls_curtis_reid, error_norm_curtis_reid, h_curtis_reid = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
-                                                                                       reference_array=dudE_true_interp, f0=f0, progress_data=True)
+                                                                                       reference_array=dudE_true_interp, f0=f0)
 
 # Gill-Murray
 npz_filename = "gill_murray_progress_data.npz"
 module = opti.gill_murray
 f_calls_gill_murray, error_norm_gill_murray, h_gill_murray = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
-                                                                                       reference_array=dudE_true_interp, f0=f0, progress_data=True)
+                                                                                       reference_array=dudE_true_interp, f0=f0)
 
 # AutoDX (Central)
 npz_filename = "autodx_progress_data.npz"
 module = opti.auto_dx
 f_calls_autodx, error_norm_autodx, h_auto_dx = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
-                                                                         reference_array=dudE_true_interp, f0=f0, progress_data=True)
+                                                                         reference_array=dudE_true_interp, f0=f0)
 
 # Projection Method (Central)
 npz_filename = "projection_method_progress_data.npz"
 module = opti.projection_method
 f_calls_projection_method, error_norm_projection_method, h_projection_method = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
-                                                                                                         reference_array=dudE_true_interp, f0=f0, progress_data=True)
+                                                                                                         reference_array=dudE_true_interp, f0=f0)
 
 # plt.figure(figsize=(5,3), dpi=300)
 # plt.grid(color='lightgray', linestyle='--', linewidth=0.3)
