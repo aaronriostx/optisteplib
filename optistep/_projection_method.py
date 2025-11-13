@@ -143,6 +143,8 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
         f_calls_data = np.array([])
         h_data = h0
         deriv_data = np.empty((0, deriv_opt.shape[0], deriv_opt.shape[1]))
+        truncation_error_data = np.empty((1, nvars))
+        roundoff_error_data = np.empty((1, nvars))
     
     # Using try and finally to optionally export progress data
     try:
@@ -215,6 +217,12 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
                 f_calls_data = np.append(f_calls_data, f.calls)
                 h_data = np.append(h_data, h0, axis=0)
                 deriv_data = np.append(deriv_data, [deriv_opt], axis=0)
+                truncation_error_data = np.vstack((truncation_error_data, TE_norm))
+                try:
+                    roundoff_error_data = np.vstack((roundoff_error_data, RE_norm))
+                except:
+                    RE_norm = np.zeros((1, nvars))
+                    roundoff_error_data = np.vstack((roundoff_error_data, RE_norm))
 
             # Exit if all perturbed variables have an assigned optimal step size
             if np.all(h_opt[perturbed_indices] != 0):
@@ -254,4 +262,5 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
     # Using try and finally to optionally export progress data
     finally:
         if progress_data == True:
-            np.savez(progress_filename, f_calls=f_calls_data, h=h_data, deriv=deriv_data)
+            np.savez(progress_filename, f_calls=f_calls_data, h=h_data, deriv=deriv_data,
+                     TE=truncation_error_data, RE=roundoff_error_data)
