@@ -115,6 +115,9 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
         f_calls_data = np.array([])
         h_data = h0
         deriv_data = np.empty((0, deriv_opt.shape[0], deriv_opt.shape[1]))
+        truncation_error_data = np.empty((1, nvars))
+        roundoff_error_data = np.empty((1, nvars))
+        total_error_data = np.empty((1, nvars))
 
     # Using try and finally to optionally export progress data
     try:
@@ -131,6 +134,9 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
             # Compute the roundoff error norm
             epsilon_r = np.linalg.norm(rounding_error_estimate(f, x, machine_epsilon, h_i, f0=f0, *args, **kwargs), ord=p_norm_order, axis=1)
 
+            # Compute total error for data requests
+            total_epsilon = epsilon_t + epsilon_r
+
             # Update the current global error ratio
             current_error_ratio = error_ratio(epsilon_t, epsilon_r) # Returns a 1xm array where m is nvars
 
@@ -142,6 +148,9 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
                 f_calls_data = np.append(f_calls_data, f.calls)
                 h_data = np.append(h_data, h_i, axis=0)
                 deriv_data = np.append(deriv_data, [central_fd], axis=0)
+                truncation_error_data = np.vstack((truncation_error_data, epsilon_t))
+                roundoff_error_data = np.vstack((roundoff_error_data, epsilon_r))
+                total_error_data = np.vstack((total_error_data, total_epsilon))
 
             # Store the step size if it is within the bounds
             for idx, err_ratio in enumerate(current_error_ratio):
@@ -219,4 +228,5 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     # Using try and finally to optionally export progress data
     finally:
         if progress_data == True:
-            np.savez(progress_filename, f_calls=f_calls_data, h=h_data, deriv=deriv_data)
+            np.savez(progress_filename, f_calls=f_calls_data, h=h_data, deriv=deriv_data,
+                     epsilon_t=truncation_error_data, epsilon_r=roundoff_error_data, total_epsilon=total_error_data)
