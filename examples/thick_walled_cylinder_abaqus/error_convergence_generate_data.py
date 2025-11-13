@@ -135,6 +135,7 @@ def generate_error_norm_array(npz_filename, module, X,  reference_array, paramet
         deriv = module(twc_model, X, h_array, f0=f0, perturbation_flags=p_flags)
 
         # Compute relative error and error norm and return
+        error_norm = []
         rel_error = np.abs(deriv - reference_array)/np.abs(reference_array)
         error_norm.append(np.linalg.norm(rel_error, ord=2)*100)
         return error_norm
