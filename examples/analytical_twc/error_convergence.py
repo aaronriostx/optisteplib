@@ -36,7 +36,7 @@ def generate_error_norm_array(npz_filename, module, reference_array, parameter_i
     deriv_history = data['deriv'][:, parameter_index, :]
     print(deriv_history[0])
     f_call_history = data['f_calls']
-    h_history = data['h'][::6] # temporary fix
+    h_history = data['h'][:,0] # All rows and the first column
     h_history = np.array(h_history)
     print(h_history)
 
