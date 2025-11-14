@@ -177,7 +177,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
         f_calls_data = np.array([])
         h_data = h0
         deriv_data = np.empty((0, deriv_opt.shape[0], deriv_opt.shape[1]))
-        truncation_error_data = np.empty((1, nvars))
+        truncation_error_data = np.empty((0, nvars))
     
     # Using try and finally to optionally export progress data
     try:

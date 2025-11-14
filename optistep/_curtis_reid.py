@@ -115,9 +115,9 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
         f_calls_data = np.array([])
         h_data = h0
         deriv_data = np.empty((0, deriv_opt.shape[0], deriv_opt.shape[1]))
-        truncation_error_data = np.empty((1, nvars))
-        roundoff_error_data = np.empty((1, nvars))
-        total_error_data = np.empty((1, nvars))
+        truncation_error_data = np.empty((0, nvars))
+        roundoff_error_data = np.empty((0, nvars))
+        total_error_data = np.empty((0, nvars))
 
     # Using try and finally to optionally export progress data
     try:

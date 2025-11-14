@@ -143,8 +143,8 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
         f_calls_data = np.array([])
         h_data = h0
         deriv_data = np.empty((0, deriv_opt.shape[0], deriv_opt.shape[1]))
-        truncation_error_data = np.empty((1, nvars))
-        roundoff_error_data = np.empty((1, nvars))
+        truncation_error_data = np.empty((0, nvars))
+        roundoff_error_data = np.empty((0, nvars))
     
     # Using try and finally to optionally export progress data
     try:
@@ -210,6 +210,7 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
                             deriv_opt[te_idx, :] = jacobian(f, x, h_opt, f0=f0, method=method, perturbation_flags=single_perturbed_flags, *args, **kwargs)[te_idx, :]
                         elif method == "central":
                             deriv_opt[te_idx, :] = jacobian(f, x, h_opt, method=method, perturbation_flags=single_perturbed_flags, *args, **kwargs)[te_idx, :]
+                        
                         # Update perturbation flags to stop perturbing variable that already has an optimal step size assigned
                         perturbation_flags[te_idx] = 0
 
