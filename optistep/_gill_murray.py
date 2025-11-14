@@ -177,11 +177,13 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
     h_opt = np.zeros(nvars)
     mresponses = len(f0)
     deriv_opt = np.zeros((nvars, mresponses))
+    TE_norm = np.zeros(nvars)
 
     if progress_data == True:
         f_calls_data = np.array([])
         h_data = h_opt
         deriv_data = np.empty((0, deriv_opt.shape[0], deriv_opt.shape[1]))
+        truncation_error_data = np.empty((1, nvars)) # Only calculated  after step size is assigned
     
     # Using try and finally to optionally export progress data
     try:
@@ -201,6 +203,10 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
                     single_perturbed_flags = np.zeros(nvars)
                     single_perturbed_flags[idx] = 1
                     deriv_opt[idx, :] = jacobian(f, x, h_opt, f0=f0, perturbation_flags=perturbation_flags, method="forward", *args, **kwargs)[idx, :]
+
+                    # Compute TE with h_opt
+                    TE_norm[idx] = (h_opt[idx]/2)*np.linalg.norm(np.abs(phi[:, idx, idx]), axis=0)
+
 
                     # Update perturbation flags to stop perturbing variable that already has an optimal step size assigned
                     perturbation_flags[idx] = 0
@@ -226,12 +232,17 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
 
             # Print information to console
             if verbose == True:
-                print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Cond. error norm: {cond_error_current} | Assigned step size: {h_opt} ')
+                print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Cond. error norm: {cond_error_current} | Truncation error norm {TE_norm} | Assigned step size: {h_opt} ')
 
             if progress_data == True:
                 f_calls_data = np.append(f_calls_data, f.calls)
                 h_data = np.append(h_data, h_opt, axis=0)
                 deriv_data = np.append(deriv_data, [deriv_opt], axis=0)
+                try:
+                    truncation_error_data = np.vstack((truncation_error_data, TE_norm))
+                except:
+                    truncation_error_data = np.vstack((truncation_error_data, np.zeros((1, nvars))))
+                    
 
             # Exit if all perturbed variables have an assigned optimal step size
             if np.all(h_opt[perturbed_indices] != 0):
@@ -271,4 +282,5 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
     # Using try and finally to optionally export progress data
     finally:
         if progress_data == True:
-            np.savez(progress_filename, f_calls=f_calls_data, h=h_data, deriv=deriv_data)
+            np.savez(progress_filename, f_calls=f_calls_data, h=h_data, deriv=deriv_data,
+                     TE=truncation_error_data)
