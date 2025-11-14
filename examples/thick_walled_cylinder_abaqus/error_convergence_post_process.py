@@ -24,17 +24,21 @@ error_norm_curtis_reid = error_norm_curtis_reid[:,0]*(E/ur_abs_max)*100
 error_norm_gill_murray = error_norm_gill_murray[:,0]*(E/ur_abs_max)*100
 error_norm_autodx = error_norm_autodx[:,0]*(E/ur_abs_max)*100
 error_norm_projection_method = error_norm_projection_method[:,0]*(E/ur_abs_max)*100
+print(error_norm_curtis_reid)
+print(error_norm_gill_murray)
+print(error_norm_autodx)
+print(error_norm_projection_method)
 
 # Lets make the step sizes relative
 h_curtis_reid = (1/E)*h_curtis_reid
 h_gill_murray = (1/E)*h_gill_murray
 h_auto_dx = (1/E)*h_auto_dx
 h_projection_method = (1/E)*h_projection_method
+print(h_curtis_reid)
+print(h_gill_murray)
+print(h_auto_dx)
+print(h_projection_method)
 
-print(error_norm_curtis_reid)
-print(error_norm_gill_murray)
-print(error_norm_autodx)
-print(error_norm_projection_method)
 
 # # Read arbitrary step size data
 # error_norm_10_percent = np.load("10_percent_progress_data.npz")['error_norms']
