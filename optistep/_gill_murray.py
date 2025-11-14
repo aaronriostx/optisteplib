@@ -181,7 +181,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
 
     if progress_data == True:
         f_calls_data = np.array([])
-        h_data = h_opt
+        h_data = np.empty((0, nvars))
         deriv_data = np.empty((0, deriv_opt.shape[0], deriv_opt.shape[1]))
         truncation_error_data = np.empty((0, nvars)) # Only calculated  after step size is assigned
     
@@ -237,7 +237,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
 
             if progress_data == True:
                 f_calls_data = np.append(f_calls_data, f.calls)
-                h_data = np.append(h_data, h_opt, axis=0)
+                h_data = np.vstack((h_data, h_opt))
                 deriv_data = np.append(deriv_data, [deriv_opt], axis=0)
                 truncation_error_data = np.vstack((truncation_error_data, TE_norm))
                     
