@@ -11,7 +11,7 @@ f_calls_curtis_reid, error_norm_curtis_reid, h_curtis_reid = curtis_reid_error_h
 gill_murray_error_history = np.load('gill_murray_progress_data.npz')
 f_calls_gill_murray, error_norm_gill_murray, h_gill_murray = gill_murray_error_history['f_calls'], gill_murray_error_history['TE'], gill_murray_error_history['h']
 
-auto_dx_error_history = np.load('auto_dx_progress_data.npz')
+auto_dx_error_history = np.load('autodx_progress_data.npz')
 f_calls_autodx, error_norm_autodx, h_auto_dx = auto_dx_error_history['f_calls'], auto_dx_error_history['TE'], auto_dx_error_history['h']
 
 projection_method_error_history = np.load('projection_method_progress_data.npz')
