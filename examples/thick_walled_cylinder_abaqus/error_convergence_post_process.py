@@ -84,7 +84,7 @@ place_point_labels(f_calls_projection_method, error_norm_projection_method, h_pr
 
 plt.yscale("log")
 plt.xlabel("Function calls")
-plt.ylabel(r"Nondimensional Truncation Error [%]")
+plt.ylabel(r"Normalized Truncation Error, $TE_{E}^{u_{r}}$ [%]")
 plt.xlim([0, 15])
 plt.xticks(range(1,15))
 plt.ylim([10**(-4), 10**(1)])
