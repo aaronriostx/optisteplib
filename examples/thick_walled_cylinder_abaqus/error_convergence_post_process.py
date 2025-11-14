@@ -25,6 +25,11 @@ error_norm_gill_murray = error_norm_gill_murray*(E/ur_abs_max)*100
 error_norm_autodx = error_norm_autodx*(E/ur_abs_max)*100
 error_norm_projection_method = error_norm_projection_method*(E/ur_abs_max)*100
 
+print(error_norm_curtis_reid)
+print(error_norm_gill_murray)
+print(error_norm_autodx)
+print(error_norm_projection_method)
+
 # # Read arbitrary step size data
 # error_norm_10_percent = np.load("10_percent_progress_data.npz")['error_norms']
 # error_norm_1_percent = np.load("1_percent_progress_data.npz")['error_norms']
@@ -40,9 +45,11 @@ def place_point_labels(f_calls, error_norms, h, color, shift_x=1e-16, shift_y=0.
     for xi, yi, hi in zip(f_calls, error_norms, h):
         plt.text(xi+(xi*(shift_x)), yi-(yi*(shift_y)), f"{hi:1.0e} %", fontsize=fs, ha='center', va='top', color=color)
     return
+
 # Plot arbitrary data
 shift_factor_x = 0.50
 shift_factor_y = 1/20
+
 # plt.scatter(arbitrary_f_calls, error_norm_10_percent, marker='s', color="black", zorder=2)
 # plt.text(arbitrary_f_calls*shift_factor_x, error_norm_10_percent*shift_factor_y, 'h=10%', fontsize=7)
 
