@@ -74,7 +74,7 @@ plt.plot(f_calls_curtis_reid, error_norm_curtis_reid, 'o-', label='Curtis-Reid',
 place_point_labels(f_calls_curtis_reid, error_norm_curtis_reid, h_curtis_reid, 'blue', shift_x=0.1)
 
 plt.plot(f_calls_gill_murray[-1], error_norm_gill_murray[-1], 'o-', label='Gill-Murray', color='purple')
-place_point_labels(f_calls_gill_murray[-1], error_norm_gill_murray[-1], h_gill_murray[1:], color='purple', shift_x=0.22, shift_y=0)
+place_point_labels(f_calls_gill_murray[-1], error_norm_gill_murray[-1], h_gill_murray[-1], color='purple', shift_x=0.22, shift_y=0)
 
 plt.plot(f_calls_autodx, error_norm_autodx, 'o-', label='AutoDX', color='green')
 place_point_labels(f_calls_autodx, error_norm_autodx, h_auto_dx, 'green')
