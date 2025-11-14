@@ -125,7 +125,7 @@ def generate_error_norm_array(npz_filename, module, X,  reference_array, paramet
     elif module == opti.auto_dx:
         h_opt, deriv = module(twc_model,
                                 X, perturbation_flags=p_flags,
-                                verbose=True, eps=1e2, progress_data=True,
+                                verbose=True, eps=1e-1, progress_data=True,
                                 progress_filename=npz_filename, f0=f0)
     elif module == opti.jacobian:
 
