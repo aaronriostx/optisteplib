@@ -80,14 +80,14 @@ plt.plot(f_calls_autodx[0:6], error_norm_autodx[0:6], 'o-', label='AutoDX', colo
 place_point_labels(f_calls_autodx[0:6], error_norm_autodx[0:6], h_auto_dx[0:6], 'green')
 
 plt.plot(f_calls_projection_method, error_norm_projection_method, 'o-', label='Proj. Method', color='red')
-place_point_labels(f_calls_projection_method, error_norm_projection_method, h_projection_method, 'red', shift_x=0.25, shift_y=0.2)
+place_point_labels(f_calls_projection_method, error_norm_projection_method, h_projection_method, 'red', shift_x=0.2, shift_y=0.3)
 
 plt.yscale("log")
 plt.xlabel("Function calls")
 plt.ylabel(r"Nondimensional Truncation Error [%]")
-plt.xlim([0, 20])
+plt.xlim([0, 15])
 plt.xticks(range(1,15))
-plt.ylim([10**(-4), 10**(3)])
+plt.ylim([10**(-4), 10**(1)])
 plt.legend()
 plt.tight_layout()
 plt.savefig('error_plot_twc.png')
