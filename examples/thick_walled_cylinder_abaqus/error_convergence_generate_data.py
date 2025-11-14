@@ -141,6 +141,7 @@ def generate_error_norm_array(npz_filename, module, X,  reference_array, paramet
         rel_error = np.abs(deriv - reference_array)/np.abs(reference_array)
         error_norm.append(np.linalg.norm(rel_error, ord=2)*100)
         return error_norm
+    
     else:
         h_opt, deriv = module(twc_model,
                                 X, perturbation_flags=p_flags,
@@ -150,11 +151,9 @@ def generate_error_norm_array(npz_filename, module, X,  reference_array, paramet
     
     data = np.load(npz_filename)
     deriv_history = data['deriv'][:, parameter_index, :]
-    print(deriv_history[0])
     f_call_history = data['f_calls']
     h_history = data['h'][::6] # temporary fix, getting every 6th value, need to reformat in implementation
     h_history = np.array(h_history)
-    print(h_history)
 
     # Replace last step size with returned optimal step size. temporary fix 
     h_history[-1] = h_opt[0]
@@ -163,14 +162,13 @@ def generate_error_norm_array(npz_filename, module, X,  reference_array, paramet
     # Format the step size into a relative step size of E 
     h_history = (1/X[0])*h_history
 
-    print(h_history)
     error_norm = []
 
     for deriv in deriv_history:
         rel_error = np.abs(deriv - reference_array)/np.abs(reference_array)
         error_norm.append(np.linalg.norm(rel_error, ord=2)*100)
 
-    return error_norm
+    return f_call_history, error_norm, h_history
 
 # Define nominal parameters in array
 PARAMS_nominal = np.array([E, nu, ri, ro, pi, po])
