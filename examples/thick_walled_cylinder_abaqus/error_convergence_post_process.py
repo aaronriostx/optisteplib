@@ -20,10 +20,10 @@ f_calls_projection_method, error_norm_projection_method, h_projection_method  = 
 # Now let's nondimensionalize the errors and make it into a percentage
 E = 2100000 # MPa
 ur_abs_max = 0.0116 # m
-error_norm_curtis_reid = error_norm_curtis_reid*(E/ur_abs_max)*100
-error_norm_gill_murray = error_norm_gill_murray*(E/ur_abs_max)*100
-error_norm_autodx = error_norm_autodx*(E/ur_abs_max)*100
-error_norm_projection_method = error_norm_projection_method*(E/ur_abs_max)*100
+error_norm_curtis_reid = error_norm_curtis_reid[:,0]*(E/ur_abs_max)*100
+error_norm_gill_murray = error_norm_gill_murray[:,0]*(E/ur_abs_max)*100
+error_norm_autodx = error_norm_autodx[:,0]*(E/ur_abs_max)*100
+error_norm_projection_method = error_norm_projection_method[:,0]*(E/ur_abs_max)*100
 
 print(error_norm_curtis_reid)
 print(error_norm_gill_murray)
