@@ -205,6 +205,8 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
                     deriv_opt[idx, :] = jacobian(f, x, h_opt, f0=f0, perturbation_flags=perturbation_flags, method="forward", *args, **kwargs)[idx, :]
 
                     # Compute TE with h_opt
+                    if phi.ndim == 2:   # shape (3,3)
+                        phi = phi[None, :, :]
                     TE_norm[idx] = (h_opt[idx]/2)*np.linalg.norm(np.abs(phi[:, idx, idx]), axis=0)
 
                     # Update perturbation flags to stop perturbing variable that already has an optimal step size assigned
