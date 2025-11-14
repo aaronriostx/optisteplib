@@ -113,7 +113,7 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
 
     if progress_data == True:
         f_calls_data = np.array([])
-        h_data = h0
+        h_data = np.empty((0, nvars))
         deriv_data = np.empty((0, deriv_opt.shape[0], deriv_opt.shape[1]))
         truncation_error_data = np.empty((0, nvars))
         roundoff_error_data = np.empty((0, nvars))
@@ -146,7 +146,7 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
 
             if progress_data == True:
                 f_calls_data = np.append(f_calls_data, f.calls)
-                h_data = np.append(h_data, h_i, axis=0)
+                h_data = np.vstack((h_data, h_i))
                 deriv_data = np.append(deriv_data, [central_fd], axis=0)
                 truncation_error_data = np.vstack((truncation_error_data, epsilon_t))
                 roundoff_error_data = np.vstack((roundoff_error_data, epsilon_r))
