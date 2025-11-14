@@ -152,7 +152,7 @@ def generate_error_norm_array(npz_filename, module, X,  reference_array, paramet
     data = np.load(npz_filename)
     deriv_history = data['deriv'][:, parameter_index, :]
     f_call_history = data['f_calls']
-    h_history = data['h'][::6] # temporary fix, getting every 6th value, need to reformat in implementation
+    h_history = data['h'][:, 0] # all rows, first column of h array
     h_history = np.array(h_history)
 
     # Replace last step size with returned optimal step size. temporary fix 
