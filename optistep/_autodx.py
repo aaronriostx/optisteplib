@@ -175,7 +175,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
 
     if progress_data == True:
         f_calls_data = np.array([])
-        h_data = h0
+        h_data = np.empty((0, nvars))
         deriv_data = np.empty((0, deriv_opt.shape[0], deriv_opt.shape[1]))
         truncation_error_data = np.empty((0, nvars))
     
@@ -218,7 +218,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
             
             if progress_data == True:
                 f_calls_data = np.append(f_calls_data, f.calls)
-                h_data = np.append(h_data, h0, axis=0)
+                h_data = np.vstack((h_data, h0))
                 deriv_data = np.append(deriv_data, [FD1], axis=0)
                 truncation_error_data = np.vstack((truncation_error_data, TE_norm))
 
