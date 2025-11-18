@@ -126,7 +126,7 @@ def generate_error_norm_array(npz_filename, module, X,  reference_array, paramet
         h_opt, deriv = module(twc_model,
                                 X, perturbation_flags=p_flags,
                                 verbose=True, eps=1e-1, progress_data=True,
-                                progress_filename=npz_filename, f0=f0)
+                                progress_filename=npz_filename, f0=f0, desired_TE_error=1e-8)
     elif module == opti.jacobian:
 
         # Check existence of h_array
@@ -209,7 +209,7 @@ f_calls_gill_murray, error_norm_gill_murray, h_gill_murray = generate_error_norm
 npz_filename = "autodx_progress_data.npz"
 module = opti.auto_dx
 f_calls_autodx, error_norm_autodx, h_auto_dx = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
-                                                                         reference_array=dudE_true_interp, f0=f0, desired_TE_error=1e-8)
+                                                                         reference_array=dudE_true_interp, f0=f0)
 
 # Projection Method (Central)
 npz_filename = "projection_method_progress_data.npz"
