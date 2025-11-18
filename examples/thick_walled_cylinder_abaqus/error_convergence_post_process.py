@@ -29,11 +29,11 @@ print(error_norm_gill_murray)
 print(error_norm_autodx)
 print(error_norm_projection_method)
 
-# Lets make the step sizes relative
-h_curtis_reid = (1/E)*h_curtis_reid[:, 0] # temporary fix
-h_gill_murray = (1/E)*h_gill_murray[:, 0] # temporary fix
-h_auto_dx = (1/E)*h_auto_dx[:, 0] # temporary fix
-h_projection_method = (1/E)*h_projection_method[:, 0] # temporary fix
+# Lets make the step sizes relative and in percentage
+h_curtis_reid = 100*(1/E)*h_curtis_reid[:, 0]
+h_gill_murray = 100*(1/E)*h_gill_murray[:, 0] # temporary fix
+h_auto_dx = 100*(1/E)*h_auto_dx[:, 0] # temporary fix
+h_projection_method = 100*(1/E)*h_projection_method[:, 0] # temporary fix
 print(h_curtis_reid)
 print(h_gill_murray)
 print(h_auto_dx)
