@@ -210,6 +210,17 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
                             deriv_opt[te_idx, :] = jacobian(f, x, h_opt, f0=f0, method=method, perturbation_flags=single_perturbed_flags, *args, **kwargs)[te_idx, :]
                         elif method == "central":
                             deriv_opt[te_idx, :] = jacobian(f, x, h_opt, method=method, perturbation_flags=single_perturbed_flags, *args, **kwargs)[te_idx, :]
+
+                        # Compute derivative at smaller step size to get estimate of truncation error
+                        deriv_opt_plus_1 = deriv_opt.copy()
+                        h_opt_plus_1 = h_opt*step_size_reduction_ratio
+
+                        if ((method == "backward") or (method == "forward")):
+                            deriv_opt_plus_1[te_idx, :] = jacobian(f, x, h_opt_plus_1, f0=f0, method=method, perturbation_flags=single_perturbed_flags, *args, **kwargs)[te_idx, :]
+                        elif method == "central":
+                            deriv_opt_plus_1[te_idx, :] = jacobian(f, x, h_opt_plus_1, method=method, perturbation_flags=single_perturbed_flags, *args, **kwargs)[te_idx, :]
+                        TE_opt, Cn_opt = t_error_estimate(deriv_opt, deriv_opt_plus_1, h_opt, step_size_reduction_ratio, n)
+                        TE_opt_norm = np.linalg.norm(TE_opt, ord=p_norm_order, axis=1)
                         
                         # Update perturbation flags to stop perturbing variable that already has an optimal step size assigned
                         perturbation_flags[te_idx] = 0
