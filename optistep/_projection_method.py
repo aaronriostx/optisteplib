@@ -178,16 +178,11 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
             slope_deviation = np.min(np.abs(slope_TE-n), axis=1)
             slope_deviation = np.atleast_1d(slope_deviation)
 
-            if verbose == True:
-                print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Truncation error norm: {TE_norm} | Min slope deviation: {slope_deviation}  | Step size: {h0} ')
-
             # Check how close the truncation error slope is to n for each perturbed variable
             truncation_flag_indices = np.where(slope_deviation <= TE_tol)[0]
             empty_flag = np.size(truncation_flag_indices)
             if empty_flag:
-
                 for te_idx in truncation_flag_indices:
-                    
                     if np.all(slope_deviation[te_idx] <= TE_tol) and (valid_truncation_flag[te_idx] == False):
                         valid_truncation_flag[te_idx] = True
                         if verbose == True:
@@ -221,9 +216,31 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
                             deriv_opt_plus_1[te_idx, :] = jacobian(f, x, h_opt_plus_1, method=method, perturbation_flags=single_perturbed_flags, *args, **kwargs)[te_idx, :]
                         TE_opt, Cn_opt = t_error_estimate(deriv_opt, deriv_opt_plus_1, h_opt, step_size_reduction_ratio, n)
                         TE_opt_norm = np.linalg.norm(TE_opt, ord=p_norm_order, axis=1)
-                        
+                        print(TE_opt_norm)
+                       
+                        # Save the truncation error for the particular derivative
+                        TE_norm[te_idx] = TE_opt_norm[te_idx]
+
                         # Update perturbation flags to stop perturbing variable that already has an optimal step size assigned
                         perturbation_flags[te_idx] = 0
+
+            if verbose == True:
+                print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Truncation error norm: {TE_norm} | Min slope deviation: {slope_deviation}  | Step size: {h0} ')
+
+            # Exit if all perturbed variables have an assigned optimal step size
+            if np.all(h_opt[perturbed_indices] != 0):
+                if verbose == True:
+                    print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
+
+                if progress_data == True:
+                    f_calls_data = np.append(f_calls_data, f.calls)
+                    h_data = np.vstack([h_data, h_opt])
+                    deriv_data = np.append(deriv_data, [deriv_opt], axis=0)
+                    truncation_error_data = np.vstack((truncation_error_data, TE_norm))
+                    roundoff_error_data = np.vstack((roundoff_error_data, RE_norm))
+
+                # Exit algorithm
+                return h_opt, deriv_opt
 
             if progress_data == True:
                 f_calls_data = np.append(f_calls_data, f.calls)
@@ -235,15 +252,6 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
                 except:
                     RE_norm = np.zeros((1, nvars))
                     roundoff_error_data = np.vstack((roundoff_error_data, RE_norm))
-
-            # Exit if all perturbed variables have an assigned optimal step size
-            if np.all(h_opt[perturbed_indices] != 0):
-            # if np.all(h_opt != 0):
-                if verbose == True:
-                    print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
-
-                # Exit algorithm
-                return h_opt, deriv_opt
             
             # Update the step size and go back to beginnning
             h0 = h1
