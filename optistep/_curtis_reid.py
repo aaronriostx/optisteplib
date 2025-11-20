@@ -144,14 +144,6 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
             if verbose:
                 print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Global error ratio: {current_error_ratio} | Step size: {h_i} ')
 
-            if progress_data == True:
-                f_calls_data = np.append(f_calls_data, f.calls)
-                h_data = np.vstack((h_data, h_i))
-                deriv_data = np.append(deriv_data, [central_fd], axis=0)
-                truncation_error_data = np.vstack((truncation_error_data, epsilon_t))
-                roundoff_error_data = np.vstack((roundoff_error_data, epsilon_r))
-                total_error_data = np.vstack((total_error_data, total_epsilon))
-
             # Store the step size if it is within the bounds
             for idx, err_ratio in enumerate(current_error_ratio):
                 if (lower_tol < err_ratio < upper_tol):
@@ -169,10 +161,25 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
             if np.all(h_opt[perturbed_indices] != 0) and np.all(deriv_opt[perturbed_indices] != 0):
                 if verbose == True:
                     print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
+                if progress_data == True:
+                    f_calls_data = np.append(f_calls_data, f.calls)
+                    h_data = np.vstack((h_data, h_opt))
+                    deriv_data = np.append(deriv_data, [deriv_opt], axis=0)
+                    truncation_error_data = np.vstack((truncation_error_data, epsilon_t))
+                    roundoff_error_data = np.vstack((roundoff_error_data, epsilon_r))
+                    total_error_data = np.vstack((total_error_data, total_epsilon))
                 return h_opt, deriv_opt
 
+            if progress_data == True:
+                f_calls_data = np.append(f_calls_data, f.calls)
+                h_data = np.vstack((h_data, h_i))
+                deriv_data = np.append(deriv_data, [central_fd], axis=0)
+                truncation_error_data = np.vstack((truncation_error_data, epsilon_t))
+                roundoff_error_data = np.vstack((roundoff_error_data, epsilon_r))
+                total_error_data = np.vstack((total_error_data, total_epsilon)) 
+
             # Check if all the step sizes didn't change and break
-            elif np.allclose(h_opt, h_i):
+            if np.allclose(h_opt, h_i):
                 return h_opt, deriv_opt
 
             else:
