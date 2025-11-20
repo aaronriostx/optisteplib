@@ -146,8 +146,9 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
 
     # Check number of minimum function evals
     total_perturbed_params = np.sum(perturbation_flags)
-    minimum_f_calls = compute_minimum_function_calls(total_perturbed_params, method="central", order=2)
-    minimum_f_calls += compute_minimum_function_calls(total_perturbed_params, method="forward")
+    minimum_f_calls = 2*total_perturbed_params + 4
+    # minimum_f_calls = compute_minimum_function_calls(total_perturbed_params, method="central", order=2)
+    # minimum_f_calls += compute_minimum_function_calls(total_perturbed_params, method="forward")
     if max_function_calls <= minimum_f_calls:
         raise ValueError(f"Max function calls is less than the required minimum ({max_function_calls} < {minimum_f_calls})")
 
