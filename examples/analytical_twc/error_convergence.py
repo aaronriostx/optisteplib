@@ -41,11 +41,11 @@ def generate_error_norm_array(npz_filename, module, reference_array, parameter_i
     print(h_history)
 
     # Replace last step size with optimal step size. temporary fix 
-    h_history[-1] = h_opt[0]
-    h_history = np.delete(h_history, 0)
+    # h_history[-1] = h_opt[0]
+    # h_history = np.delete(h_history, 0)
 
-    # Format the step size into a relative step size of E 
-    h_history = (1/PARAMS[0])*h_history
+    # Format the step size into a relative step size of E and make it into a percentage
+    h_history = (1/PARAMS[0])*h_history*100 
 
     print(h_history)
     error_norm = []
@@ -131,7 +131,7 @@ plt.text(arbitrary_f_calls_point1_percent*shift_factor_x, error_norm_point1_perc
 
 def place_point_labels(f_calls, error_norms, h, color, shift_x=1e-16, shift_y=0.5, fs=7):
     for xi, yi, hi in zip(f_calls, error_norms, h):
-        plt.text(xi+(xi*(shift_x)), yi-(yi*(shift_y)), f"{hi:1.0e} %", fontsize=fs, ha='center', va='top', color=color)
+        plt.text(xi+(xi*(shift_x)), yi-(yi*(shift_y)), f"{hi:1.5f} %", fontsize=fs, ha='center', va='top', color=color)
     return
 
 plt.plot(f_calls_curtis_reid, error_norm_curtis_reid, 'o-', label='Curtis-Reid', color='blue')
