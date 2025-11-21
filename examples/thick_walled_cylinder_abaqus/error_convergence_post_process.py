@@ -70,11 +70,11 @@ shift_factor_y = 1/20
 # plt.text(arbitrary_f_calls*shift_factor_x, error_norm_point_1_percent*shift_factor_y, 'h=0.1%', fontsize=7)
 
 # Plot data
-plt.plot(f_calls_autodx[0:6], error_norm_autodx[0:6], 'o-', label='AutoDX', color='green')
-place_point_labels(f_calls_autodx[0:6], error_norm_autodx[0:6], h_auto_dx[0:6], 'green')
+plt.plot(f_calls_autodx, error_norm_autodx, 'o-', label='AutoDX', color='green')
+place_point_labels(f_calls_autodx, error_norm_autodx, h_auto_dx, 'green')
 
 plt.plot(f_calls_projection_method, error_norm_projection_method, 'o-', label='Proj. Method', color='red')
-place_point_labels(f_calls_projection_method, error_norm_projection_method, h_projection_method, 'red', shift_x=0.15, shift_y=0.4)
+place_point_labels(f_calls_projection_method, error_norm_projection_method, h_projection_method, 'red')
 
 plt.yscale("log")
 plt.xlabel("Function calls")
@@ -91,7 +91,7 @@ plt.close()
 plt.figure(figsize=(5,3), dpi=300)
 plt.grid(color='lightgray', linestyle='--', linewidth=0.3)
 plt.plot(f_calls_curtis_reid, error_norm_curtis_reid, 'o-', label='Curtis-Reid', color='blue')
-place_point_labels(f_calls_curtis_reid, error_norm_curtis_reid, h_curtis_reid, 'blue', shift_x=0.1)
+place_point_labels(f_calls_curtis_reid, error_norm_curtis_reid, h_curtis_reid, 'blue')
 plt.yscale("log")
 plt.xlabel("Function calls")
 plt.ylabel(r"Normalized Truncation Error, $TE_{E}^{u_{r}}$ [%]")
@@ -108,7 +108,7 @@ plt.figure(figsize=(5,3), dpi=300)
 plt.grid(color='lightgray', linestyle='--', linewidth=0.3)
 plt.plot(f_calls_gill_murray[-1:], error_norm_gill_murray[-1:], 'o-', label='Gill-Murray', color='purple')
 place_point_labels(f_calls_gill_murray[-1:], error_norm_gill_murray[-1:], 
-                   h_gill_murray[-1:], color='purple', shift_x=0.22, shift_y=0)
+                   h_gill_murray[-1:], color='purple')
 plt.yscale("log")
 plt.xlabel("Function calls")
 plt.ylabel(r"Normalized Truncation Error, $TE_{E}^{u_{r}}$ [%]")
