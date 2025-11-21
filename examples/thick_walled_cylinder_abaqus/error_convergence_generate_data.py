@@ -120,7 +120,7 @@ def generate_error_norm_array(npz_filename, module, X,  reference_array, paramet
     if module == opti.curtis_reid:
         h_opt, deriv = module(twc_model,
                                 X, perturbation_flags=p_flags,
-                                verbose=True, machine_epsilon=error_bound, progress_data=True,
+                                verbose=True, progress_data=True,
                                 progress_filename=npz_filename, f0=f0)
     elif module == opti.auto_dx:
         h_opt, deriv = module(twc_model,
@@ -221,14 +221,14 @@ f_calls_projection_method, error_norm_projection_method, h_projection_method = g
 error_data_filename = "curtis_reid_error_history.npz"
 np.savez(error_data_filename, f_calls=f_calls_curtis_reid, error_norms=error_norm_curtis_reid, h=h_curtis_reid)
 
-error_data_filename = "gill_murray_error_history.npz"
-np.savez(error_data_filename, f_calls=f_calls_gill_murray, error_norms=error_norm_gill_murray, h=h_gill_murray)
-
-error_data_filename = "auto_dx_error_history.npz"
-np.savez(error_data_filename, f_calls=f_calls_autodx, error_norms=error_norm_autodx, h=h_auto_dx)
-
-error_data_filename = "projection_method_error_history.npz"
-np.savez(error_data_filename, f_calls=f_calls_projection_method, error_norms=error_norm_projection_method, h=h_projection_method)
+# error_data_filename = "gill_murray_error_history.npz"
+# np.savez(error_data_filename, f_calls=f_calls_gill_murray, error_norms=error_norm_gill_murray, h=h_gill_murray)
+#
+# error_data_filename = "auto_dx_error_history.npz"
+# np.savez(error_data_filename, f_calls=f_calls_autodx, error_norms=error_norm_autodx, h=h_auto_dx)
+#
+# error_data_filename = "projection_method_error_history.npz"
+# np.savez(error_data_filename, f_calls=f_calls_projection_method, error_norms=error_norm_projection_method, h=h_projection_method)
 
 # # Apply arbitrary step sizes and compute derivatives
 # percent = [0.1, 0.01, 0.001]
