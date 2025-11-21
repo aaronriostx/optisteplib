@@ -47,7 +47,7 @@ print(h_projection_method)
 # arbitrary_f_calls = 2
 
 # Initialize figure 1 
-plt.figure(figsize=(9,3), dpi=300)
+plt.figure(figsize=(8,5), dpi=300)
 plt.grid(color='lightgray', linestyle='--', linewidth=0.3)
 
 # Custom function for step sizes
