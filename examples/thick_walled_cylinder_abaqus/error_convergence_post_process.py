@@ -46,7 +46,7 @@ print(h_projection_method)
 # error_norm_point_1_percent = np.load("point_1_percent_progress_data.npz")['error_norms']
 # arbitrary_f_calls = 2
 
-# Initialize figure
+# Initialize figure 1 
 plt.figure(figsize=(5,3), dpi=300)
 plt.grid(color='lightgray', linestyle='--', linewidth=0.3)
 
@@ -70,8 +70,7 @@ shift_factor_y = 1/20
 # plt.text(arbitrary_f_calls*shift_factor_x, error_norm_point_1_percent*shift_factor_y, 'h=0.1%', fontsize=7)
 
 # Plot data
-plt.plot(f_calls_curtis_reid, error_norm_curtis_reid, 'o-', label='Curtis-Reid', color='blue')
-place_point_labels(f_calls_curtis_reid, error_norm_curtis_reid, h_curtis_reid, 'blue', shift_x=0.1)
+
 
 plt.plot(f_calls_gill_murray[-1], error_norm_gill_murray[-1], 'o-', label='Gill-Murray', color='purple')
 place_point_labels(f_calls_gill_murray[-1:], error_norm_gill_murray[-1:], h_gill_murray[-1:], color='purple', shift_x=0.22, shift_y=0)
@@ -90,4 +89,38 @@ plt.xticks(range(1,15))
 # plt.ylim([10**(-4), 10**(1)])
 plt.legend()
 plt.tight_layout()
-plt.savefig('error_plot_twc.png')
+plt.savefig('error_plot_twc_auto_dx_and_projection_method.png')
+plt.close()
+
+# New figure for Curtis-Reid
+plt.figure(figsize=(5,3), dpi=300)
+plt.grid(color='lightgray', linestyle='--', linewidth=0.3)
+plt.plot(f_calls_curtis_reid, error_norm_curtis_reid, 'o-', label='Curtis-Reid', color='blue')
+place_point_labels(f_calls_curtis_reid, error_norm_curtis_reid, h_curtis_reid, 'blue', shift_x=0.1)
+plt.yscale("log")
+plt.xlabel("Function calls")
+plt.ylabel(r"Normalized Truncation Error, $TE_{E}^{u_{r}}$ [%]")
+plt.xlim([0, 15])
+plt.xticks(range(1,15))
+# plt.ylim([10**(-4), 10**(1)])
+plt.legend()
+plt.tight_layout()
+plt.savefig('error_plot_twc_curtis_reid.png')
+plt.close()
+
+# New figure for Gill-Murray
+plt.figure(figsize=(5,3), dpi=300)
+plt.grid(color='lightgray', linestyle='--', linewidth=0.3)
+plt.plot(f_calls_gill_murray[-1:], error_norm_gill_murray[-1:], 'o-', label='Gill-Murray', color='purple')
+place_point_labels(f_calls_gill_murray[-1:], error_norm_gill_murray[-1:], 
+                   h_gill_murray[-1:], color='purple', shift_x=0.22, shift_y=0)
+plt.yscale("log")
+plt.xlabel("Function calls")
+plt.ylabel(r"Normalized Truncation Error, $TE_{E}^{u_{r}}$ [%]")
+plt.xlim([0, 15])
+plt.xticks(range(1,15))
+# plt.ylim([10**(-4), 10**(1)])
+plt.legend()
+plt.tight_layout()
+plt.savefig('error_plot_twc_gill_murray.png')
+plt.close()
