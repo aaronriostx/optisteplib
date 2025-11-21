@@ -70,11 +70,11 @@ shift_factor_y = 1/20
 # plt.text(arbitrary_f_calls*shift_factor_x, error_norm_point_1_percent*shift_factor_y, 'h=0.1%', fontsize=7)
 
 # Plot data
-# plt.plot(f_calls_curtis_reid, error_norm_curtis_reid, 'o-', label='Curtis-Reid', color='blue')
-# place_point_labels(f_calls_curtis_reid, error_norm_curtis_reid, h_curtis_reid, 'blue', shift_x=0.1)
+plt.plot(f_calls_curtis_reid, error_norm_curtis_reid, 'o-', label='Curtis-Reid', color='blue')
+place_point_labels(f_calls_curtis_reid, error_norm_curtis_reid, h_curtis_reid, 'blue', shift_x=0.1)
 
-# plt.plot(f_calls_gill_murray[-1], error_norm_gill_murray[-1], 'o-', label='Gill-Murray', color='purple')
-# place_point_labels(f_calls_gill_murray[-1:], error_norm_gill_murray[-1:], h_gill_murray[-1:], color='purple', shift_x=0.22, shift_y=0)
+plt.plot(f_calls_gill_murray[-1], error_norm_gill_murray[-1], 'o-', label='Gill-Murray', color='purple')
+place_point_labels(f_calls_gill_murray[-1:], error_norm_gill_murray[-1:], h_gill_murray[-1:], color='purple', shift_x=0.22, shift_y=0)
 
 plt.plot(f_calls_autodx[0:6], error_norm_autodx[0:6], 'o-', label='AutoDX', color='green')
 place_point_labels(f_calls_autodx[0:6], error_norm_autodx[0:6], h_auto_dx[0:6], 'green')
@@ -87,7 +87,7 @@ plt.xlabel("Function calls")
 plt.ylabel(r"Normalized Truncation Error, $TE_{E}^{u_{r}}$ [%]")
 plt.xlim([0, 15])
 plt.xticks(range(1,15))
-plt.ylim([10**(-4), 10**(1)])
+# plt.ylim([10**(-4), 10**(1)])
 plt.legend()
 plt.tight_layout()
 plt.savefig('error_plot_twc.png')
