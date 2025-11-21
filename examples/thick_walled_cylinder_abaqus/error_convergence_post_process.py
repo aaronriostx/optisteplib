@@ -71,10 +71,10 @@ shift_factor_y = 1/20
 
 # Plot data
 plt.plot(f_calls_autodx, error_norm_autodx, 'o-', label='AutoDX', color='green')
-place_point_labels(f_calls_autodx, error_norm_autodx, h_auto_dx, 'green')
+place_point_labels(f_calls_autodx, error_norm_autodx, h_auto_dx, 'green', fs=9)
 
 plt.plot(f_calls_projection_method, error_norm_projection_method, 'o-', label='Proj. Method', color='red')
-place_point_labels(f_calls_projection_method, error_norm_projection_method, h_projection_method, 'red', shift_y=0.8)
+place_point_labels(f_calls_projection_method, error_norm_projection_method, h_projection_method, 'red', shift_y=0.8, fs=9)
 
 plt.yscale("log")
 plt.xlabel("Function calls")
