@@ -8,9 +8,8 @@ data = np.load('autodx_progress_data.npz')
 
 deriv_profile = data['deriv'][:, 0][0]
 TE_deriv_norm = data['TE'][0, 0]
-RE_deriv_norm = data['RE'][0, 0]
 
-error_profile = np.ones(len(deriv_profile))*(TE_deriv_norm + RE_deriv_norm)
+error_profile = np.ones(len(deriv_profile))*(TE_deriv_norm)
 
 # Lets plot the derivative profile 
 r_points = np.linspace(10, 20, num=21, endpoint=True)
