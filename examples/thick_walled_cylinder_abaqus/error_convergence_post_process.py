@@ -130,10 +130,11 @@ place_point_labels(f_calls_gill_murray[-1:], error_norm_gill_murray[-1:],
                    h_gill_murray[-1:], color='purple')
 
 plt.plot(f_calls_autodx, error_norm_autodx, 'o-', label='AutoDX', color='green')
-place_point_labels(f_calls_autodx, error_norm_autodx, h_auto_dx, 'green', fs=9)
+place_point_labels(f_calls_autodx, error_norm_autodx, h_auto_dx, 'green')
 
 plt.plot(f_calls_projection_method, error_norm_projection_method, 'o-', label='Proj. Method', color='red')
-place_point_labels(f_calls_projection_method, error_norm_projection_method, h_projection_method, 'red', shift_y=0.5, fs=9)
+place_point_labels(f_calls_projection_method, error_norm_projection_method,
+                   h_projection_method, 'red', shift_x=0.5, shift_y=0.5)
 
 plt.yscale("log")
 plt.xlabel("Function calls")
