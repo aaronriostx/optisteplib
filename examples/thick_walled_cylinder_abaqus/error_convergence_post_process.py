@@ -127,14 +127,14 @@ plt.plot(f_calls_curtis_reid, error_norm_curtis_reid, 'o-', label='Curtis-Reid',
 place_point_labels(f_calls_curtis_reid, error_norm_curtis_reid, h_curtis_reid, 'blue')
 plt.plot(f_calls_gill_murray[-1:], error_norm_gill_murray[-1:], 'o-', label='Gill-Murray', color='purple')
 place_point_labels(f_calls_gill_murray[-1:], error_norm_gill_murray[-1:], 
-                   h_gill_murray[-1:], color='purple')
+                   h_gill_murray[-1:], color='purple', shift_x=0.8)
 
 plt.plot(f_calls_autodx, error_norm_autodx, 'o-', label='AutoDX', color='green')
-place_point_labels(f_calls_autodx, error_norm_autodx, h_auto_dx, 'green')
+place_point_labels(f_calls_autodx, error_norm_autodx, h_auto_dx, 'green', shift_y=0.6)
 
 plt.plot(f_calls_projection_method, error_norm_projection_method, 'o-', label='Proj. Method', color='red')
 place_point_labels(f_calls_projection_method, error_norm_projection_method,
-                   h_projection_method, 'red', shift_x=0.3, shift_y=0.1)
+                   h_projection_method, 'red', shift_x=0.3, shift_y=0.5)
 
 plt.yscale("log")
 plt.xlabel("Function calls")
