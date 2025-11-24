@@ -121,6 +121,8 @@ plt.savefig('error_plot_twc_gill_murray.png')
 plt.close()
 
 # New figure, all truncation errors shown in one plot
+plt.figure(figsize=(5,3), dpi=300)
+plt.grid(color='lightgray', linestyle='--', linewidth=0.3)
 plt.plot(f_calls_curtis_reid, error_norm_curtis_reid, 'o-', label='Curtis-Reid', color='blue')
 place_point_labels(f_calls_curtis_reid, error_norm_curtis_reid, h_curtis_reid, 'blue')
 plt.plot(f_calls_gill_murray[-1:], error_norm_gill_murray[-1:], 'o-', label='Gill-Murray', color='purple')
@@ -131,7 +133,7 @@ plt.plot(f_calls_autodx, error_norm_autodx, 'o-', label='AutoDX', color='green')
 place_point_labels(f_calls_autodx, error_norm_autodx, h_auto_dx, 'green', fs=9)
 
 plt.plot(f_calls_projection_method, error_norm_projection_method, 'o-', label='Proj. Method', color='red')
-place_point_labels(f_calls_projection_method, error_norm_projection_method, h_projection_method, 'red', shift_y=0.8, fs=9)
+place_point_labels(f_calls_projection_method, error_norm_projection_method, h_projection_method, 'red', shift_y=0.5, fs=9)
 
 plt.yscale("log")
 plt.xlabel("Function calls")
