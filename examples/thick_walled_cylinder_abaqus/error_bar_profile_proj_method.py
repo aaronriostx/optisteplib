@@ -6,8 +6,8 @@ from pathlib import Path
 
 data = np.load('autodx_progress_data.npz')
 
-deriv_profile = data['deriv'][:, 0][0]
-TE_deriv_norm = data['TE'][0, 0]
+deriv_profile = data['deriv'][:, 0][-1]
+TE_deriv_norm = data['TE'][0, -1]
 
 error_profile = np.ones(len(deriv_profile))*(TE_deriv_norm)
 
@@ -21,7 +21,7 @@ plt.errorbar(r_points, deriv_profile, yerr=error_profile,
              fmt='x-', color='black', 
              markerfacecolor='orange', markeredgecolor='orange',
              ecolor='orange', capsize=5, capthick=2, 
-             elinewidth=2, alpha=0.5)
+             elinewidth=2, alpha=0.9)
 
 plt.xlabel('Radial cooordinate, $r$ [m]')
 plt.savefig('error_profile.png')
