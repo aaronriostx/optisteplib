@@ -129,9 +129,9 @@ plt.text(arbitrary_f_calls_1_percent*shift_factor_x, error_norm_1_percent*shift_
 plt.scatter(arbitrary_f_calls_point1_percent, error_norm_point1_percent, marker='s', color="black", zorder=2)
 plt.text(arbitrary_f_calls_point1_percent*shift_factor_x, error_norm_point1_percent*shift_factor_y, 'h=0.1%', fontsize=7)
 
-def place_point_labels(f_calls, error_norms, h, color, shift_x=1e-16, shift_y=0.5, fs=7):
+def place_point_labels(f_calls, error_norms, h, color, shift_x=1e-16, shift_y=0.5, fs=6):
     for xi, yi, hi in zip(f_calls, error_norms, h):
-        plt.text(xi+(xi*(shift_x)), yi-(yi*(shift_y)), f"{hi:1.1e} %", fontsize=fs, ha='center', va='top', color=color)
+        plt.text(xi+(xi*(shift_x)), yi-(yi*(shift_y)), f"{hi:1.0e} %", fontsize=fs, ha='center', va='top', color=color)
     return
 
 plt.plot(f_calls_curtis_reid, error_norm_curtis_reid, 'o-', label='Curtis-Reid', color='blue')
@@ -144,7 +144,7 @@ plt.plot(f_calls_autodx, error_norm_autodx, 'o-', label='AutoDX', color='green')
 place_point_labels(f_calls_autodx, error_norm_autodx, h_auto_dx, 'green')
 
 plt.plot(f_calls_projection_method, error_norm_projection_method, 'o-', label='Proj. Method', color='red')
-place_point_labels(f_calls_projection_method, error_norm_projection_method, h_projection_method, 'red', shift_x=0.3, shift_y=0.05)
+place_point_labels(f_calls_projection_method, error_norm_projection_method, h_projection_method, 'red', shift_x=0.25, shift_y=0.01)
 
 plt.yscale("log")
 plt.xlabel("Function calls")
