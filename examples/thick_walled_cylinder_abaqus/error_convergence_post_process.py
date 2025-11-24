@@ -134,7 +134,7 @@ place_point_labels(f_calls_autodx, error_norm_autodx, h_auto_dx, 'green')
 
 plt.plot(f_calls_projection_method, error_norm_projection_method, 'o-', label='Proj. Method', color='red')
 place_point_labels(f_calls_projection_method, error_norm_projection_method,
-                   h_projection_method, 'red', shift_x=0.5, shift_y=0.5)
+                   h_projection_method, 'red', shift_x=0.3, shift_y=0.1)
 
 plt.yscale("log")
 plt.xlabel("Function calls")
