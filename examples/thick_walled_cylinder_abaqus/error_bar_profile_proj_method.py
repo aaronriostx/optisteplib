@@ -7,7 +7,7 @@ from pathlib import Path
 projection_method_error_history = np.load('projection_method_progress_data.npz')
 f_calls_projection_method, error_norm_projection_method, h_projection_method  = projection_method_error_history['f_calls'], projection_method_error_history['TE'], projection_method_error_history['h']
 
-data = np.load('projection_method_progress_data')
+data = np.load('projection_method_progress_data.npz')
 
 deriv_profile = data['deriv'][:, 0][-1]
 TE_deriv_norm = data['TE'][-1, 0]
