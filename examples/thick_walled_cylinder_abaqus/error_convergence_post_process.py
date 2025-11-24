@@ -69,7 +69,7 @@ shift_factor_y = 1/20
 # plt.scatter(arbitrary_f_calls, error_norm_point_1_percent, marker='s', color="black", zorder=2)
 # plt.text(arbitrary_f_calls*shift_factor_x, error_norm_point_1_percent*shift_factor_y, 'h=0.1%', fontsize=7)
 
-# Plot data
+# Plot data (AutoDX and Projection method)
 plt.plot(f_calls_autodx, error_norm_autodx, 'o-', label='AutoDX', color='green')
 place_point_labels(f_calls_autodx, error_norm_autodx, h_auto_dx, 'green', fs=9)
 
@@ -118,4 +118,28 @@ plt.ylim([10**(-10), 10**(2)])
 plt.legend()
 plt.tight_layout()
 plt.savefig('error_plot_twc_gill_murray.png')
+plt.close()
+
+# New figure, all truncation errors shown in one plot
+plt.plot(f_calls_curtis_reid, error_norm_curtis_reid, 'o-', label='Curtis-Reid', color='blue')
+place_point_labels(f_calls_curtis_reid, error_norm_curtis_reid, h_curtis_reid, 'blue')
+plt.plot(f_calls_gill_murray[-1:], error_norm_gill_murray[-1:], 'o-', label='Gill-Murray', color='purple')
+place_point_labels(f_calls_gill_murray[-1:], error_norm_gill_murray[-1:], 
+                   h_gill_murray[-1:], color='purple')
+
+plt.plot(f_calls_autodx, error_norm_autodx, 'o-', label='AutoDX', color='green')
+place_point_labels(f_calls_autodx, error_norm_autodx, h_auto_dx, 'green', fs=9)
+
+plt.plot(f_calls_projection_method, error_norm_projection_method, 'o-', label='Proj. Method', color='red')
+place_point_labels(f_calls_projection_method, error_norm_projection_method, h_projection_method, 'red', shift_y=0.8, fs=9)
+
+plt.yscale("log")
+plt.xlabel("Function calls")
+plt.ylabel(r"Normalized Truncation Error, $TE_{E}^{u_{r}}$ [%]")
+plt.xlim([0, int(f_calls_autodx[-1] + 2)])
+plt.xticks(range(1,int(f_calls_autodx[-1] + 2)))
+plt.ylim([10**(-10), 10**(2)])
+plt.legend()
+plt.tight_layout()
+plt.savefig('error_plot_twc_all_methods.png')
 plt.close()
