@@ -22,8 +22,9 @@ r_points = np.linspace(10, 20, num=21, endpoint=True)
 plt.figure(figsize=(4,4), dpi=300)
 
 plt.scatter(r_points, deriv_profile, marker='s', facecolors='none', edgecolors='purple')
-plt.errorbar(r_points, deriv_profile, yerr=error_profile, fmt='o', capsize=5, capthick=2, 
-             ecolor='red', elinewidth=2)
+plt.errorbar(r_points, deriv_profile, yerr=error_profile,
+             ecolor='purple')
 
 plt.xlabel('Radial cooordinate, $r$ [m]')
+plt.yscale('log')
 plt.savefig('error_profile.png')
