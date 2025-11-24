@@ -21,6 +21,8 @@
 .. _PR-22: https://github.com/aaronriostx/optisteplib/pull/22
 .. _Issue-24: https://github.com/aaronriostx/optisteplib/issues/24
 .. _PR-27: https://github.com/aaronriostx/optisteplib/pull/27
+.. _Issue-31: https://github.com/aaronriostx/optisteplib/issues/31
+.. _PR-32: https://github.com/aaronriostx/optisteplib/pull/32
 
 #########
 Changelog
@@ -44,7 +46,7 @@ Internal Changes
 - Renaming the project to OptiStepLib (Issue-15_, PR-21_)
 - Updating jacobian and hessian functions to require f0 evaluation to prevent duplicate evaluations (Issue-19_, PR-22_)
 - Adding projection method and perturbation flags feature to all optistep modules (Issue-24_, PR-27_)
-
+- Adding feature to report progress data. Still need to find out how to handle function calls properly (Issue-31_, PR-32_)
 Documentation
 =============
 - Added project logo to sphinx documentation and README. (Issue-3_, PR-4_)
