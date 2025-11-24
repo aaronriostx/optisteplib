@@ -148,7 +148,7 @@ def central_difference_2nd_order(func, x, hs):
 
     return phi
 
-def jacobian(func, x, h, f0, method="central",  perturbation_flags=None, *args, **kwargs):
+def jacobian(func, x, h, f0=None, method="central",  perturbation_flags=None, *args, **kwargs):
     """
     Compute Jacobian of f: R^m -> R^n using finite differences.
 
@@ -174,11 +174,18 @@ def jacobian(func, x, h, f0, method="central",  perturbation_flags=None, *args, 
     """
     x = np.asarray(x, dtype=float)
     h = np.asarray(h, dtype=float)
-    f0 = np.asarray(f0, dtype=float)
 
     m = x.size
-    n = f0.size
-    J = np.zeros((m, n))
+
+    if (f0 is None) and ((method == "backward") or (method == "forward")):
+        f0 = func(x, *args, **kwargs)
+        f0 = np.asarray(f0, dtype=float)
+    if (method == "backward") or (method == "forward"):
+        n = f0.size
+        J = np.zeros((m, n))
+    else:
+        n = None
+        J = None
 
     # If perturbation_flags exists, only perturb the variables indicated and leave the rest of the rows to be equal to 0.
     if perturbation_flags is not None:
@@ -203,14 +210,23 @@ def jacobian(func, x, h, f0, method="central",  perturbation_flags=None, *args, 
             x_backward = x.copy()
             x_forward[i] += h[i]
             x_backward[i] -= h[i]
-            J[i, :] = (func(x_forward, *args, **kwargs) - func(x_backward, *args, **kwargs)) / (2*h[i])
+
+            # Conditional statment to initialize J if f0 is unknown
+            if (n is None) and (J is None):
+                y_forward = func(x_forward, *args, **kwargs)
+                y_backward = func(x_backward, *args, **kwargs)
+                n = y_forward.size
+                J = np.zeros((m,n))
+                J[i, :] = (y_forward - y_backward) / (2*h[i])
+            else:
+                J[i, :] = (func(x_forward, *args, **kwargs) - func(x_backward, *args, **kwargs)) / (2*h[i])
 
         else:
             raise ValueError("method must be 'forward', 'backward', or 'central'")
 
     return J
 
-def hessian(f, x, h, f0, method="central", perturbation_flags=None, main_only=False, *args, **kwargs):
+def hessian(f, x, h, f0=None, method="central", perturbation_flags=None, main_only=False, *args, **kwargs):
     """
     Compute Hessian(s) of a function f: R^m -> R^n.
     
@@ -239,6 +255,10 @@ def hessian(f, x, h, f0, method="central", perturbation_flags=None, main_only=Fa
     """
     x = np.asarray(x, dtype=float)
     h = np.asarray(h, dtype=float)
+    
+    if (f0 is None):
+        f0 = func(x, *args, **kwargs)
+    
     f0 = np.atleast_1d(f0)
     n = f0.size
     m = len(x)
@@ -275,7 +295,7 @@ def hessian(f, x, h, f0, method="central", perturbation_flags=None, main_only=Fa
             raise ValueError("method must be 'forward', 'backward', or 'central'")
         
         if n == 1:
-            H[i, i] = diff
+            H[i, i] = diff.item()
         else:
             H[:, i, i] = diff
 

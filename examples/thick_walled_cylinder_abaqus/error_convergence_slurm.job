@@ -1,0 +1,37 @@
+#!/bin/bash
+#
+# The following commands specify SLURM configuration:
+# more information can be found on 
+# https://slurm.schedmd.com/sbatch.html
+#
+#SBATCH -J twc_error_convergence_slurm
+#SBATCH -o out.%j.txt    # Name of 'stdout' output file.
+#SBATCH -e err.%j.txt    # Name of 'stderr' error file.
+#SBATCH -p compute1          # Partition
+#SBATCH -N 1                 # Total number of nodes to be requested.
+#SBATCH -n 1               # Total number of tasks to be requested.
+#SBATCH -c 80                 # Number of threads used by each task.
+#SBATCH -t 24:00:00          # Maximum estimated run time (dd-hh:mm:ss)
+#SBATCH --mail-type=ALL      # Mail events to notify (END, FAIL, ALL).
+#SBATCH --mail-user=aaron.rios@my.utsa.edu # Define your email here.
+
+# Load required modules.
+ml intel/oneapi
+ml load anaconda3
+ml load abaqus
+
+# Load conda environment
+conda activate optisteplib-env
+
+# Print start time stamp
+tstart=`date +%s%N` 
+
+# Execute python workflow
+python error_convergence_generate_data.py
+
+# Print end time stamp
+tend=`date +%s%N`
+
+tdiff=$(((tend-tstart)/1000000000 ))
+echo Calculations ended
+echo Total CPU time $tdiff [s]

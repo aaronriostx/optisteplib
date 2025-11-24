@@ -5,7 +5,7 @@ from functools import wraps
 import numpy as np
 
 from ._finite_differences import *
-from ._utils import call_counter
+from ._utils import call_counter, compute_minimum_function_calls, MaxCallsExceeded
 
 np.seterr(divide='ignore', invalid='ignore')
 
@@ -90,15 +90,10 @@ def order_of_accuracy(order, d, method):
 
     return n
 
-def correct_optimal_step_size(h, t, d):
-    t_star = (1+(1/t)**d)/(1-t**n)
-    correction_factor = (t_star)**(-1/(n+d))
-    h_opt = correction_factor*h
-    return h_opt
-
 def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
          TE_tol=0.01, max_iters=100, max_function_calls=100, desired_TE_error=None,
-         p_norm_order=2, verbose=False, h_limit=2**(-52), perturbation_flags=None, *args, **kwargs):
+         p_norm_order=2, verbose=False, h_limit=2**(-52), perturbation_flags=None, f0=None, 
+         progress_data=False, progress_filename='autodx_progress_data', *args, **kwargs):
     """
     Implements an iterative AutoDX-like algorithm to compute the optimize step size,
     and corresponding truncation error estimate for a given function 'f'.
@@ -116,6 +111,9 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
     :param bool verbose: (Optional) Prints algorithm progression to console (Default: False).
     :param float h_limit: (Optional) Limit to prevent step sizes smaller than a specified precision. (Default: 2**(-52))
     :param array-like perturbation_flags: (Optional) Flags to indicate which input variables to perturb. By default, all input variables are perturbed (Default: np.ones(len(x)))
+    :param array-like f0: (Optional) Array containing simulation results for the nominal evaluation. (Default: None)
+    :param bool progress_data: (Optional) Exports tested step sizes and corresponding derivatives to .npz file (Default: False).
+    :param string progress_filename: (Optional) Prefix for .npz file exported for progress data (Default: autodx_progress_data).
 
     :returns: h_opt, FD_derivative
     """
@@ -136,11 +134,18 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
             print('All passed variables flagged to be perturbed')
     perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
 
+    # Check number of minimum function evals
+    total_perturbed_params = np.sum(perturbation_flags)
+    minimum_f_calls = 2*compute_minimum_function_calls(total_perturbed_params, method=method, order=1)
+    if max_function_calls <= minimum_f_calls:
+        raise ValueError(f"Max function calls is less than the required minimum ({max_function_calls} < {minimum_f_calls})")
+
     # Wrap function with call counter
     f = call_counter(f)
 
     # Compute the initial step size
-    h0 = initial_step_size_ADX(x, eps)
+    h0 = np.zeros(x.size)
+    h0[perturbed_indices] = initial_step_size_ADX(x, eps)[perturbed_indices]
 
     # Initialize optimal step size array
     h_opt = np.zeros(h0.size)
@@ -151,129 +156,160 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
     elif (method=='forward') or (method=='backward'):
         n = 1
 
-    # Compute nominal function evaluation before looping
-    f0 = f(x, *args, **kwargs)
+    # Check f0 existence. Compute nominal function evaluation before looping
+    if (f0 is None) and ((method == "backward") or (method == "forward")):
+        f0 = f(x, *args, **kwargs)
+        f0 = np.atleast_1d(f0)
+    elif ((method == "backward") or (method == "forward")):
+        f.calls += 1
+        f0 = np.atleast_1d(f0)
     
     # Compute derivatives with initial step size
-    FD1 = jacobian(f, x, h0, f0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
+    if ((method == "backward") or (method == "forward")):
+        FD1 = jacobian(f, x, h0, f0=f0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
+    elif method == "central":
+        FD1 = jacobian(f, x, h0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
 
     # Initialize optimal derivatives to store already found optimal step sizes
     deriv_opt = np.zeros(FD1.shape)
 
-    # Start loop based on number of iterations
-    while (iters <= max_iters) and (f.calls < max_function_calls):
-
-        # Compute the next step size for each perturbed variable
-        h1 = t*h0
-
-        # Check if the step sizes are not smaller than machine precision
-        if (np.any(h0 <= h_limit)) or (np.any(h1 <= h_limit)):
-
-            # Print error statement and exit algorithm
-            print(f'Step sizes (h0,h1) are smaller than {h_limit}. Algorithm terminated.')
-            break
-
-        # Compute finite difference derivatives and update function calls
-        FD2 = jacobian(f, x, h1, f0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
-
-        # Compute the truncation error and condition error estimate. (TE=Cn*h**n)
-        TE, Cn = t_error_estimate(FD1, FD2, h0, t, n)
-        
-        # Compute the norm of the truncation error for each row in the truncation error array
-        TE_norm = np.linalg.norm(TE, ord=p_norm_order, axis=1)
-
-        # Compute the truncation error slope
-        slope_TE = t_error_slope(TE, TE_prev, h0, h1)
-
-        # Compute the minimum slope deviation from order of accuracy, n
-        slope_deviation = np.min(np.abs(slope_TE-n), axis=1)
-        slope_deviation = np.atleast_1d(slope_deviation)
-
-        if verbose == True:
-            print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Truncation error norm: {TE_norm} | Min slope deviation: {slope_deviation}  | Step size: {h_opt} ')
-
-        # Check how close the truncation error slope is to n for each perturbed variable
-        truncation_flag_indices = np.where(slope_deviation <= TE_tol)[0]
-        empty_flag = np.size(truncation_flag_indices)
-        if empty_flag:
-
-            for te_idx in truncation_flag_indices:
-                
-                if np.all(slope_deviation[te_idx] <= TE_tol) and (valid_truncation_flag[te_idx] == False):
-                    valid_truncation_flag[te_idx] = True
-                    if verbose==True:
-                        print('Valid truncation region detected...')
-                        print(f'Valid truncation flags: {valid_truncation_flag}')
-
-        # Exit condition for roundoff error detection
-        roundoff_flag_indices = np.where(slope_deviation >= TE_tol)[0]
-        empty_flag = np.size(roundoff_flag_indices)
-        if empty_flag:
-
-            for ro_idx in roundoff_flag_indices:
-
-                if np.any(slope_deviation[ro_idx] >= TE_tol) and (valid_truncation_flag[ro_idx] == True) and (h_opt[ro_idx] == 0):
-
-                    # Assign optimal step size
-                    h_opt[ro_idx] = h0[ro_idx]
-
-                    # Assign the corresponding derivative
-                    deriv_opt[ro_idx, :] = FD1[ro_idx, :] 
-
-                    # Update perturbation flags to stop perturbing variable that already has an optimal step size assigned
-                    perturbation_flags[ro_idx] = 0
-
-                    if verbose == True:
-                        print(f'Roundoff region detected by slope deviation for variable {ro_idx}')
-        
-        # Exit if all perturbed variables have an assigned optimal step size
-        if np.all(h_opt[perturbed_indices] != 0):
-
-            if verbose==True:
-                print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
-
-            # Exit algorithm
-            return h_opt, deriv_opt
-
-        # If the desired truncation error is reached, then exit out
-        elif np.all(valid_truncation_flag[perturbed_indices] == True) and (desired_TE_error != None) and np.all(TE_norm[perturbed_indices] <= desired_TE_error):
-
-            # Find indicies where h_opt == 0 and replace with last tested step size
-            zero_indicies = np.where(h_opt[perturbed_indices] == 0)[0]
-            h_opt[zero_indicies] = h1[zero_indicies]
-
-            # Assign derivatives with desired error
-            deriv_opt[zero_indicies] = FD1[zero_indicies]
-
-            if verbose==True:
-                print('All truncation error norms are below desired error tolerance.')
-
-            # Exit algorithm
-            return h_opt, deriv_opt
-            
-        else:
-            # Update the step size and go back to beginnning
-            h0 = h1
-            FD1 = FD2
-
-        # Update iters and TE error variables
-        iters += 1
-        TE_prev = TE
+    if progress_data == True:
+        f_calls_data = np.array([])
+        h_data = np.empty((0, nvars))
+        deriv_data = np.empty((0, deriv_opt.shape[0], deriv_opt.shape[1]))
+        truncation_error_data = np.empty((0, nvars))
     
-    # Check which conditions were met after loop
-    if not (f.calls < max_function_calls) and (verbose == True):
-        print(f"Maximum number of function calls surpassed. Exiting with last tested step size: {h_opt}")
-    elif not (iters < max_iters) and (verbose == True):
-        print(f"Maximum number of iterations surpassed. Exiting with last tested step size: {h_opt}")
-    elif (verbose == True):
-        print("Optimal step sizes found for all perturbed variables successfully.")
+    # Using try and finally to optionally export progress data
+    try:
+        # Start loop based on number of iterations
+        while (iters <= max_iters) and (f.calls <= max_function_calls):
 
-    # Find indicies where h_opt == 0 and replace with last tested step size
-    zero_indicies = np.where(h_opt[perturbed_indices] == 0)[0]
-    h_opt[zero_indicies] = h1[zero_indicies]
+            # Compute the next step size for each perturbed variable
+            h1 = t*h0
 
-    zero_deriv_indices = np.all(deriv_opt == 0, axis=1)
-    deriv_opt[zero_deriv_indices] = FD1[zero_deriv_indices]
+            # Check if the step sizes are not smaller than machine precision
+            if (np.any(h0[perturbed_indices] <= h_limit)) or (np.any(h1[perturbed_indices] <= h_limit)):
 
-    # Exit algorithm
-    return h_opt, deriv_opt
+                # Print error statement and exit algorithm
+                print(f'Step sizes (h0,h1) are smaller than {h_limit}. Algorithm terminated.')
+                break
+
+            # Compute finite difference derivatives and update function calls
+            if ((method == "backward") or (method == "forward")):
+                FD2 = jacobian(f, x, h1, f0=f0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
+            elif method == "central":
+                FD2 = jacobian(f, x, h1, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
+
+            # Compute the truncation error and condition error estimate. (TE=Cn*h**n)
+            TE, Cn = t_error_estimate(FD1, FD2, h0, t, n)
+            
+            # Compute the norm of the truncation error for each row in the truncation error array
+            TE_norm = np.linalg.norm(TE, ord=p_norm_order, axis=1)
+
+            # Compute the truncation error slope
+            slope_TE = t_error_slope(TE, TE_prev, h0, h1)
+
+            # Compute the minimum slope deviation from order of accuracy, n
+            slope_deviation = np.min(np.abs(slope_TE-n), axis=1)
+            slope_deviation = np.atleast_1d(slope_deviation)
+
+            if verbose == True:
+                print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Truncation error norm: {TE_norm} | Min slope deviation: {slope_deviation}  | Step size: {h0} ')
+            
+            if progress_data == True:
+                f_calls_data = np.append(f_calls_data, f.calls)
+                h_data = np.vstack((h_data, h0))
+                deriv_data = np.append(deriv_data, [FD1], axis=0)
+                truncation_error_data = np.vstack((truncation_error_data, TE_norm))
+
+            # Check how close the truncation error slope is to n for each perturbed variable
+            truncation_flag_indices = np.where(slope_deviation <= TE_tol)[0]
+            empty_flag = np.size(truncation_flag_indices)
+            if empty_flag:
+
+                for te_idx in truncation_flag_indices:
+                    
+                    if np.all(slope_deviation[te_idx] <= TE_tol) and (valid_truncation_flag[te_idx] == False):
+                        valid_truncation_flag[te_idx] = True
+                        if verbose==True:
+                            print('Valid truncation region detected...')
+                            print(f'Valid truncation flags: {valid_truncation_flag}')
+
+            # Exit condition for roundoff error detection
+            roundoff_flag_indices = np.where(slope_deviation >= TE_tol)[0]
+            empty_flag = np.size(roundoff_flag_indices)
+            if empty_flag:
+
+                for ro_idx in roundoff_flag_indices:
+
+                    if np.any(slope_deviation[ro_idx] >= TE_tol) and (valid_truncation_flag[ro_idx] == True) and (h_opt[ro_idx] == 0):
+
+                        # Assign optimal step size
+                        h_opt[ro_idx] = h0[ro_idx]
+
+                        # Assign the corresponding derivative
+                        deriv_opt[ro_idx, :] = FD1[ro_idx, :] 
+
+                        # Update perturbation flags to stop perturbing variable that already has an optimal step size assigned
+                        perturbation_flags[ro_idx] = 0
+
+                        if verbose == True:
+                            print(f'Roundoff region detected by slope deviation for variable {ro_idx}')
+            
+            # Exit if all perturbed variables have an assigned optimal step size
+            if np.all(h_opt[perturbed_indices] != 0):
+
+                if verbose==True:
+                    print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
+
+                # Exit algorithm
+                return h_opt, deriv_opt
+
+            # If the desired truncation error is reached, then exit out
+            elif np.all(valid_truncation_flag[perturbed_indices] == True) and (desired_TE_error != None) and np.all(TE_norm[perturbed_indices] <= desired_TE_error):
+
+                # Find indicies where h_opt == 0 and replace with last tested step size
+                zero_indicies = np.where(h_opt[perturbed_indices] == 0)[0]
+                h_opt[zero_indicies] = h1[zero_indicies]
+
+                # Assign derivatives with desired error
+                deriv_opt[zero_indicies] = FD1[zero_indicies]
+
+                if verbose==True:
+                    print('All truncation error norms are below desired error tolerance.')
+
+                # Exit algorithm
+                return h_opt, deriv_opt
+                
+            else:
+                # Update the step size and go back to beginnning
+                h0 = h1
+                FD1 = FD2
+
+            # Update iters and TE error variables
+            iters += 1
+            TE_prev = TE
+        
+        # Check which conditions were met after loop
+        if not (f.calls <= max_function_calls) and (verbose == True):
+            print(f"Maximum number of function calls surpassed. Exiting with last tested step size: {h_opt}")
+        elif not (iters <= max_iters) and (verbose == True):
+            print(f"Maximum number of iterations surpassed. Exiting with last tested step size: {h_opt}")
+        elif (verbose == True):
+            print("Optimal step sizes found for all perturbed variables successfully.")
+
+        # Find indicies where h_opt == 0 and replace with last tested step size
+        zero_indicies = np.where(h_opt[perturbed_indices] == 0)[0]
+        h_opt[zero_indicies] = h1[zero_indicies]
+
+        zero_deriv_indices = np.all(deriv_opt == 0, axis=1)
+        deriv_opt[zero_deriv_indices] = FD1[zero_deriv_indices]
+
+        # Exit algorithm
+        return h_opt, deriv_opt
+    
+    # Using try and finally to optionally export progress data
+    finally:
+        if progress_data == True:
+            np.savez(progress_filename, f_calls=f_calls_data, h=h_data, deriv=deriv_data,
+                     TE=truncation_error_data)

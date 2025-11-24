@@ -3,6 +3,9 @@ import matplotlib.pyplot as plt
 
 from examples.analytical_twc.twc_equations import *
 
+import warnings
+warnings.filterwarnings('ignore')
+
 # Define the parameters
 E = 2100000
 nu = 0.28
@@ -35,6 +38,11 @@ deriv_param_labels = [r"$\frac{\partial u_{r}}{\partial E}$",
 # Temporary r data
 r_points_analytical = np.linspace(10, 20, num=20, endpoint=True)
 r_points = np.linspace(10, 20, num=21, endpoint=True)
+
+# Radial displacement analytical
+radial_displacement_analytical = radial_displacement(PARAMS)
+radial_displacement_analytical_interp = np.interp(r_points, r_points_analytical, radial_displacement_analytical)
+ur_abs_max = np.max(np.abs(radial_displacement_analytical_interp))
 
 # Compute analytical partial derivatives
 J = np.zeros((6,20))
@@ -95,21 +103,40 @@ error_y_labels = [r"$|| \mathbf{E} ||_{\mathbf{u_{r}},E}$",
 # method_labels = ["central", "forward", "central", "central"]
 method_labels = []
 
+# Initialize error norm array
+error_norms = np.zeros((6,4))
+
 # Plot data
 for i, ax in enumerate(axes):
 
     # Compute L2 norm against analytical data for each method
-    relative_error_CR = np.abs(curtis_reid_derivs['derivatives'][i, :] - J_interp[i, :])/np.abs(J_interp[i, :])
-    error_norm_CR = np.linalg.norm(relative_error_CR, ord=2)*100
+    relative_error_CR = np.abs(curtis_reid_derivs['derivatives'][i, :] - J_interp[i, :])/np.abs(J_interp[i, :])*100
+    error_norm_CR = np.linalg.norm(relative_error_CR, ord=2)
 
-    relative_error_GM = np.abs(gill_murray_derivs['derivatives'][i, :] - J_interp[i, :])/np.abs(J_interp[i, :])
-    error_norm_GM = np.linalg.norm(relative_error_GM, ord=2)*100
+#    print(f'Max error Curtis-Reid: {np.max(relative_error_CR)} %')
+#    print(f'Avg. error Curtis-Reid: {np.mean(relative_error_CR)} %')
 
-    relative_error_ADX = np.abs(auto_dx_derivs['derivatives'][i, :] - J_interp[i, :])/np.abs(J_interp[i, :])
-    error_norm_ADX = np.linalg.norm(relative_error_ADX, ord=2)*100
+    relative_error_GM = np.abs(gill_murray_derivs['derivatives'][i, :] - J_interp[i, :])/np.abs(J_interp[i, :])*100
+    error_norm_GM = np.linalg.norm(relative_error_GM, ord=2)
 
-    relative_error_PROJ = np.abs(proj_method_derivs['derivatives'][i, :] - J_interp[i, :])/np.abs(J_interp[i, :])
-    error_norm_PROJ = np.linalg.norm(relative_error_ADX, ord=2)*100
+
+#    print(f'Max error Gill-Murray: {np.max(relative_error_GM)} %')
+#    print(f'Avg. error Gill-Murray: {np.mean(relative_error_GM)} %')
+
+    relative_error_ADX = np.abs(auto_dx_derivs['derivatives'][i, :] - J_interp[i, :])/np.abs(J_interp[i, :])*100
+    error_norm_ADX = np.linalg.norm(relative_error_ADX, ord=2)
+
+#    print(f'Max error AutoDX: {np.max(relative_error_ADX)} %')
+#    print(f'Avg. error AutoDX: {np.mean(relative_error_ADX)} %')
+
+    relative_error_PROJ = np.abs(proj_method_derivs['derivatives'][i, :] - J_interp[i, :])/np.abs(J_interp[i, :])*100
+    error_norm_PROJ = np.linalg.norm(relative_error_PROJ, ord=2)
+
+#    print(f'Max error Projection Method: {np.max(relative_error_PROJ)} %')
+#    print(f'Avg. error Projection Method: {np.mean(relative_error_PROJ)} %')
+
+    # Append to error_norms
+    error_norms[i,:] = np.array([error_norm_CR, error_norm_GM, error_norm_ADX, error_norm_PROJ])
 
     # Plot it
     x = ['Curtis-Reid', 'Gill-Murray', 'AutoDX', 'Proj. Method']
@@ -132,6 +159,34 @@ for i, ax in enumerate(axes):
     ax.set_ylabel(f'{error_y_labels[i]} [%]', fontsize=16)
     ax.set_yscale('log')
     ax.set_ylim([10**(-16), 10**(1)])
+
+# Print error_norms stats 
+# print('Error norm array: ')
+# print(error_norms)
+# print('')
+
+# print('Max error norm:')
+# print(np.max(error_norms, axis=0))
+# print()
+
+# print('Avg. error norm:')
+# print(np.mean(error_norms, axis=0))
+
+# Lets compute the nondimensional errors as well
+factors = np.abs(PARAMS)/ur_abs_max
+nondimensional_error_CR = (np.abs(curtis_reid_derivs['derivatives'] - J_interp)/np.abs(J_interp)*100)
+nondimensional_error_GM = (np.abs(gill_murray_derivs['derivatives'] - J_interp)/np.abs(J_interp)*100)
+nondimensional_error_ADX = (np.abs(auto_dx_derivs['derivatives'] - J_interp)/np.abs(J_interp)*100)
+nondimensional_error_PROJ = (np.abs(proj_method_derivs['derivatives'] - J_interp)/np.abs(J_interp)*100)
+
+# Now print out max and average for each method
+print('Non-dimensionalized max errors:')
+print(f'Curtis-Reid: {np.max(nondimensional_error_CR)} %, Gill-Murray: {np.max(nondimensional_error_GM)} %, AutoDX: {np.max(nondimensional_error_ADX)} %, Proj. Method: {np.max(nondimensional_error_PROJ)} %,')
+print('')
+
+# Now print out max and average for each method
+print('Non-dimensionalized mean errors:')
+print(f'Curtis-Reid: {np.mean(nondimensional_error_CR)} %, Gill-Murray: {np.mean(nondimensional_error_GM)} %, AutoDX: {np.mean(nondimensional_error_ADX)} %, Proj. Method: {np.mean(nondimensional_error_PROJ)} %,')
 
 # Plot settings
 plt.tight_layout()

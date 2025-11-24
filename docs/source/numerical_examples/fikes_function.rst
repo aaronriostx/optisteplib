@@ -104,16 +104,34 @@ Now we define an arbitrary step size selection array, evaluate the first-order f
 
    # Initialize figure
    plt.figure(figsize=(5,5), dpi=300)
+   props = dict(boxstyle='round', facecolor='white', alpha=0.7)
 
    # Plot the data
-   plt.loglog(step_size_array[0,:], relative_error_forward[0,:], 'k', label='Forward', alpha=0.3)
+   # plt.loglog(step_size_array[0,:], relative_error_forward[0,:], 'k', label='Forward', alpha=0.3)
    plt.loglog(step_size_array[0,:], relative_error_central[0,:], 'r', label='Central', alpha=0.3)
+
+   a = 10**(-5) 
+   b = 1
+   plt.axvspan(a, b, color='r', alpha=0.2, lw=0)
+
+   x = 10**(-1)
+   y = 10**(-3)
+   plt.text(x, y, 'Truncation Error', fontsize=11, bbox=props)
+
+   a = 10**(-5) 
+   b = 10**(-15)
+   plt.axvspan(a, b, color='b', alpha=0.2, lw=0)
+
+   x = 10**(-6)
+   plt.text(x, y, 'Roundoff Error', fontsize=11, bbox=props)
 
    # Plot settings
    plt.xlabel('Step size, h')
    plt.ylabel('Relative error')
    plt.gca().invert_xaxis()
-   plt.legend()
+   plt.xlim([1, 10**(-10)])
+   plt.ylim([10**(-15), 1])
+   # plt.legend()
 
    # Show figure
    plt.show()
@@ -130,23 +148,42 @@ the Gill-Murray returns one for a forward difference derivative. For this exampl
    relative_error_PROJ = np.abs(true_dfdx - fd_PROJ) / np.abs(true_dfdx)
 
    # Initialize figure
-   plt.figure(figsize=(5,5), dpi=300)
+   plt.figure(figsize=(4,4), dpi=300)
 
    # Plot the data
    plt.loglog(step_size_array[0,:], relative_error_forward[0,:], 'k', label='Forward', alpha=0.3)
    plt.loglog(step_size_array[0,:], relative_error_central[0,:], 'r', label='Central', alpha=0.3)
 
    # Plot the errors and the corresponding optimal step sizes
-   plt.plot(h_opt_GM, relative_error_GM, 'kx', markersize=8, label='Gill-Murray (forward)')
-   plt.plot(h_opt_CR, relative_error_CR, 'ro', markersize=8, label='Curtis-Reid (central)')
-   plt.plot(h_opt_ADX, relative_error_ADX, 'rx', markersize=8, label='AutoDX (central)')
-   plt.plot(h_opt_PROJ, relative_error_PROJ, 'rd', markersize=8, label='Proj. Method (central)')
+   plt.plot(h_opt_GM, relative_error_GM, 'kx', markersize=8, label='Gill-Murray')
+   plt.plot(h_opt_CR, relative_error_CR, 'ro', markersize=8, label='Curtis-Reid')
+   plt.plot(h_opt_ADX, relative_error_ADX, 'rx', markersize=8, label='AutoDX')
+   plt.plot(h_opt_PROJ, relative_error_PROJ, 'rd', markersize=8, label='Proj. Method')
+
+   # Shaded regions
+   props = dict(boxstyle='round', facecolor='white', alpha=0.7)
+   a = 10**(-7) 
+   b = 1
+   plt.axvspan(a, b, color='r', alpha=0.2, lw=0)
+
+   x = 10**(-0.5)
+   y = 10**(-6)
+   plt.text(x, y, 'Truncation Error', fontsize=11, bbox=props)
+
+   a = 10**(-7) 
+   b = 10**(-15)
+   plt.axvspan(a, b, color='b', alpha=0.2, lw=0)
+
+   x = 10**(-8.5)
+   plt.text(x, y, 'Roundoff Error', fontsize=11, bbox=props)
 
    # Plot settings
    plt.xlabel('Step size, h')
    plt.ylabel('Relative error')
    plt.gca().invert_xaxis()
-   plt.legend()
+   plt.legend(ncols=3, fontsize=7, loc="upper center")
+   plt.xlim([1, 10**(-15)])
+
 
    # Show figure
    plt.show()
