@@ -6,16 +6,15 @@ from pathlib import Path
 
 data = np.load('autodx_progress_data.npz')
 
-deriv_profile = data['deriv'][:, 0][-1]
-TE_deriv_norm = data['TE'][0, -1]
-
-error_profile = np.ones(len(deriv_profile))*(TE_deriv_norm)
-
 # Lets plot the derivative profile 
 r_points = np.linspace(10, 20, num=21, endpoint=True)
 
 # Create the plot with error bars
 plt.figure(figsize=(4,4), dpi=300)
+
+deriv_profile = data['deriv'][:, 0][0]
+TE_deriv_norm = data['TE'][0, 0]
+error_profile = np.ones(len(deriv_profile))*(TE_deriv_norm)
 
 plt.errorbar(r_points, deriv_profile, yerr=error_profile,
              fmt='x-', color='black', 
@@ -24,4 +23,35 @@ plt.errorbar(r_points, deriv_profile, yerr=error_profile,
              elinewidth=2, alpha=0.9)
 
 plt.xlabel('Radial cooordinate, $r$ [m]')
-plt.savefig('error_profile.png')
+plt.tight_layout()
+plt.savefig('error_profile_iter_0.png')
+
+plt.clf()
+deriv_profile = data['deriv'][:, 0][4]
+TE_deriv_norm = data['TE'][4, 0]
+error_profile = np.ones(len(deriv_profile))*(TE_deriv_norm)
+
+plt.errorbar(r_points, deriv_profile, yerr=error_profile,
+             fmt='x-', color='black', 
+             markerfacecolor='orange', markeredgecolor='orange',
+             ecolor='orange', capsize=5, capthick=2, 
+             elinewidth=2, alpha=0.9)
+
+plt.xlabel('Radial cooordinate, $r$ [m]')
+plt.tight_layout()
+plt.savefig('error_profile_iter_3.png')
+
+plt.clf()
+deriv_profile = data['deriv'][:, 0][-1]
+TE_deriv_norm = data['TE'][-1, 0]
+error_profile = np.ones(len(deriv_profile))*(TE_deriv_norm)
+
+plt.errorbar(r_points, deriv_profile, yerr=error_profile,
+             fmt='x-', color='black', 
+             markerfacecolor='orange', markeredgecolor='orange',
+             ecolor='orange', capsize=5, capthick=2, 
+             elinewidth=2, alpha=0.9)
+
+plt.xlabel('Radial cooordinate, $r$ [m]')
+plt.tight_layout()
+plt.savefig('error_profile_last_iter.png')
