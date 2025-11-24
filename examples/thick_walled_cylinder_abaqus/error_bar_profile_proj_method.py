@@ -19,9 +19,10 @@ error_profile = np.ones(len(deriv_profile))*(TE_deriv_norm + RE_deriv_norm)
 r_points = np.linspace(10, 20, num=21, endpoint=True)
 
 # Create the plot with error bars
+plt.figure(figsize=(4,4), dpi=300)
 plt.errorbar(r_points, deriv_profile, yerr=error_profile, fmt='o', capsize=5, capthick=2, 
              ecolor='red', elinewidth=2)
 
 plt.xlabel('Radial cooordinate, $r$ [m]')
 plt.legend()
-plt.show()
+plt.savefig('error_profile.png')
