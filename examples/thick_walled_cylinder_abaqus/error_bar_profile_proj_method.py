@@ -27,8 +27,8 @@ plt.tight_layout()
 plt.savefig('error_profile_iter_0.png')
 
 plt.clf()
-deriv_profile = data['deriv'][:, 0][4]
-TE_deriv_norm = data['TE'][4, 0]
+deriv_profile = data['deriv'][:, 0][1]
+TE_deriv_norm = data['TE'][1, 0]
 error_profile = np.ones(len(deriv_profile))*(TE_deriv_norm)
 
 plt.errorbar(r_points, deriv_profile, yerr=error_profile,
@@ -39,7 +39,7 @@ plt.errorbar(r_points, deriv_profile, yerr=error_profile,
 
 plt.xlabel('Radial cooordinate, $r$ [m]')
 plt.tight_layout()
-plt.savefig('error_profile_iter_3.png')
+plt.savefig('error_profile_iter_1.png')
 
 plt.clf()
 deriv_profile = data['deriv'][:, 0][-1]
