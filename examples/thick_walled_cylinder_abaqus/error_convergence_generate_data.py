@@ -46,9 +46,9 @@ post_processing_script = "extract_odb2npy.py"
 start_node_ID = 1
 end_node_ID = 20161
 step_length = 1008
-# NOI_index = np.arange(start_node_ID, (end_node_ID+step_length), step_length, dtype=int)-1
+NOI_index = np.arange(start_node_ID, (end_node_ID+step_length), step_length, dtype=int)-1
 
-NOI_index = np.array([1]) # One node at the internal radius (Using Node ID #1)
+# NOI_index = np.array([1]) # One node at the internal radius (Using Node ID #1)
 
 # Define the model workflow
 def twc_model(PARAMS, parameter_labels=parameter_labels,
