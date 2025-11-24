@@ -206,16 +206,16 @@ p_flags[0] = 1
 #                                                                                        reference_array=dudE_true_interp, f0=f0)
 
 # AutoDX (Central)
-# npz_filename = "autodx_progress_data.npz"
-# module = opti.auto_dx
-# f_calls_autodx, error_norm_autodx, h_auto_dx = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
-#                                                                          reference_array=dudE_true_interp, f0=f0)
+npz_filename = "autodx_progress_data.npz"
+module = opti.auto_dx
+f_calls_autodx, error_norm_autodx, h_auto_dx = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
+                                                                         reference_array=dudE_true_interp, f0=f0)
 
 # Projection Method (Central)
-npz_filename = "projection_method_progress_data.npz"
-module = opti.projection_method
-f_calls_projection_method, error_norm_projection_method, h_projection_method = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
-                                                                                                         reference_array=dudE_true_interp, f0=f0)
+# npz_filename = "projection_method_progress_data.npz"
+# module = opti.projection_method
+# f_calls_projection_method, error_norm_projection_method, h_projection_method = generate_error_norm_array(npz_filename, module, PARAMS_nominal, 
+#                                                                                                          reference_array=dudE_true_interp, f0=f0)
 
 # Export data to .npz file
 # error_data_filename = "curtis_reid_error_history.npz"
@@ -224,12 +224,12 @@ f_calls_projection_method, error_norm_projection_method, h_projection_method = g
 # error_data_filename = "gill_murray_error_history.npz"
 # np.savez(error_data_filename, f_calls=f_calls_gill_murray, error_norms=error_norm_gill_murray, h=h_gill_murray)
 #
-# error_data_filename = "auto_dx_error_history.npz"
-# np.savez(error_data_filename, f_calls=f_calls_autodx, error_norms=error_norm_autodx, h=h_auto_dx)
+error_data_filename = "auto_dx_error_history.npz"
+np.savez(error_data_filename, f_calls=f_calls_autodx, error_norms=error_norm_autodx, h=h_auto_dx)
 
-error_data_filename = "projection_method_error_history.npz"
-np.savez(error_data_filename, f_calls=f_calls_projection_method, error_norms=error_norm_projection_method, h=h_projection_method)
-
+# error_data_filename = "projection_method_error_history.npz"
+# np.savez(error_data_filename, f_calls=f_calls_projection_method, error_norms=error_norm_projection_method, h=h_projection_method)
+#
 # # Apply arbitrary step sizes and compute derivatives
 # percent = [0.1, 0.01, 0.001]
 #
