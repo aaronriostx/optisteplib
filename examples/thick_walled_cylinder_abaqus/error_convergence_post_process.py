@@ -121,7 +121,7 @@ plt.savefig('error_plot_twc_gill_murray.png')
 plt.close()
 
 # New figure, all truncation errors shown in one plot
-plt.figure(figsize=(6,5), dpi=300)
+plt.figure(figsize=(7,4), dpi=300)
 plt.grid(color='lightgray', linestyle='--', linewidth=0.3)
 plt.plot(f_calls_curtis_reid, error_norm_curtis_reid, 'o-', label='Curtis-Reid', color='blue')
 place_point_labels(f_calls_curtis_reid, error_norm_curtis_reid, h_curtis_reid, 'blue')
@@ -137,8 +137,8 @@ place_point_labels(f_calls_projection_method, error_norm_projection_method,
                    h_projection_method, 'red', shift_x=0.45, shift_y=0.5)
 
 plt.yscale("log")
-plt.xlabel("Function calls")
-plt.ylabel(r"Normalized Truncation Error, $TE_{E}^{u_{r}}$ [%]")
+plt.xlabel("Function calls", fontsize=14)
+plt.ylabel(r"Normalized Truncation Error, $TE_{E}^{u_{r}}$ [%]", fontsize=14)
 plt.xlim([0, int(f_calls_autodx[-1] + 2)])
 plt.xticks(range(1,int(f_calls_autodx[-1] + 2)))
 plt.ylim([10**(-10), 10**(2)])
