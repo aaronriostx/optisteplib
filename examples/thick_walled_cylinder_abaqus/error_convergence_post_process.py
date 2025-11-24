@@ -137,8 +137,8 @@ place_point_labels(f_calls_projection_method, error_norm_projection_method,
                    h_projection_method, 'red', shift_x=0.25, shift_y=0)
 
 plt.yscale("log")
-plt.xlabel("Function calls", fontsize=14)
-plt.ylabel(r"Normalized Truncation Error, $TE_{E}^{u_{r}}$ [%]", fontsize=14)
+plt.xlabel("Function calls", fontsize=13)
+plt.ylabel(r"Normalized Truncation Error, $TE_{E}^{u_{r}}$ [%]", fontsize=13)
 plt.xlim([0, int(f_calls_autodx[-1] + 2)])
 plt.xticks(range(1,int(f_calls_autodx[-1] + 2)))
 plt.ylim([10**(-10), 10**(2)])
