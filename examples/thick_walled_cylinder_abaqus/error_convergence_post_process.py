@@ -121,7 +121,7 @@ plt.savefig('error_plot_twc_gill_murray.png')
 plt.close()
 
 # New figure, all truncation errors shown in one plot
-plt.figure(figsize=(7,3), dpi=300)
+plt.figure(figsize=(6,5), dpi=300)
 plt.grid(color='lightgray', linestyle='--', linewidth=0.3)
 plt.plot(f_calls_curtis_reid, error_norm_curtis_reid, 'o-', label='Curtis-Reid', color='blue')
 place_point_labels(f_calls_curtis_reid, error_norm_curtis_reid, h_curtis_reid, 'blue')
