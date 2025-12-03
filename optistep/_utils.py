@@ -66,5 +66,23 @@ def compute_minimum_function_calls(nvars, method, order=1):
             minimum_f_calls = (2*nvars) + 1
         elif order == 2:
             minimum_f_calls = (2*nvars)*(nvars + 1) + 1
-    
+
     return minimum_f_calls
+
+def check_function_call_budget(current_calls, calls_needed, max_calls, verbose=False):
+    """
+    Check if making additional function calls would exceed the budget.
+
+    :param int current_calls: Current number of function calls made
+    :param int calls_needed: Number of additional function calls needed
+    :param int max_calls: Maximum allowed function calls
+    :param bool verbose: Whether to print a message when budget would be exceeded
+
+    :returns: True if we can proceed, False if we should stop.
+    """
+    if current_calls + calls_needed > max_calls:
+        if verbose:
+            print(f"Stopping: would exceed max_function_calls "
+                  f"({current_calls} + {calls_needed} > {max_calls})")
+        return False
+    return True
