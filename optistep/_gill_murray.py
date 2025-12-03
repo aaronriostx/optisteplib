@@ -259,6 +259,22 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
                 n = int(np.sum(perturbation_flags))
                 calls_needed = 2*n*(n+1)
             if not check_function_call_budget(f.calls, calls_needed, max_function_calls, verbose):
+                # Compute h_opt and deriv_opt from last computed phi before returning
+                zero_h_values_indices = np.where(h_opt == 0)[0].tolist()
+                if zero_h_values_indices:
+                    h_opt[zero_h_values_indices] = optimal_step_size(error_bound, phi)[zero_h_values_indices]
+
+                zero_deriv_indices = np.all(deriv_opt == 0, axis=1)
+                if np.any(zero_deriv_indices):
+                    # Check if we have budget for at least the forward jacobian call
+                    remaining_budget = max_function_calls - f.calls
+                    num_zero_derivs = np.sum(zero_deriv_indices)
+                    if remaining_budget >= num_zero_derivs:
+                        # Create perturbation flags for only the zero derivative indices
+                        temp_flags = np.zeros(nvars)
+                        temp_flags[zero_deriv_indices] = 1
+                        deriv_opt[zero_deriv_indices] = jacobian(f, x, h_opt, f0=f0, perturbation_flags=temp_flags, method="forward", *args, **kwargs)[zero_deriv_indices]
+
                 if verbose:
                     print(f"Exiting with last computed derivatives at {f.calls} function calls.")
                 return h_opt, deriv_opt

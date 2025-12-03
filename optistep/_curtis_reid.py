@@ -111,6 +111,7 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     # Initialize optimal derivatives to store already found optimal step sizes
     mresponses = len(f0)
     deriv_opt = np.zeros((nvars, mresponses))
+    central_fd = None  # Store last computed central finite differences
 
     if progress_data == True:
         f_calls_data = np.array([])
@@ -132,7 +133,7 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
                     print(f"Exiting with last computed derivatives at {f.calls} function calls.")
                 return h_opt, deriv_opt
 
-            # Compute the finite differences
+            # Compute the finite differences and save central_fd for potential early exit
             forward_fd = jacobian(f, x, h_i, f0=f0, method="forward", perturbation_flags=perturbation_flags, *args, **kwargs)
             central_fd = jacobian(f, x, h_i, method="central", perturbation_flags=perturbation_flags, *args, **kwargs)
 
@@ -222,6 +223,12 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
                 # Check if we have budget for final jacobian call
                 calls_needed = 2 * int(np.sum(perturbation_flags))
                 if not check_function_call_budget(f.calls, calls_needed, max_function_calls, verbose):
+                    # Use last computed central_fd for any variables that don't have derivatives yet
+                    if central_fd is not None:
+                        perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
+                        for idx in perturbed_indices:
+                            if np.all(deriv_opt[idx, :] == 0):
+                                deriv_opt[idx, :] = central_fd[idx, :]
                     # Return last computed derivatives
                     if verbose:
                         print(f"Exiting with last computed derivatives at {f.calls} function calls.")
