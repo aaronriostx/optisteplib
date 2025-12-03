@@ -5,7 +5,7 @@ from functools import wraps
 import numpy as np
 
 from ._finite_differences import *
-from ._utils import call_counter, compute_minimum_function_calls, MaxCallsExceeded
+from ._utils import call_counter, compute_minimum_function_calls, MaxCallsExceeded, check_function_call_budget
 
 np.seterr(divide='ignore', invalid='ignore')
 
@@ -193,6 +193,20 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
                 # Print error statement and exit algorithm
                 print(f'Step sizes (h0,h1) are smaller than {h_limit}. Algorithm terminated.')
                 break
+
+            # Check if we have budget for the jacobian call
+            if method == "central":
+                calls_needed = 2 * int(np.sum(perturbation_flags))
+            else:  # forward or backward
+                calls_needed = int(np.sum(perturbation_flags))
+            if not check_function_call_budget(f.calls, calls_needed, max_function_calls, verbose):
+                if verbose:
+                    print(f"Exiting with last computed derivatives at {f.calls} function calls.")
+                # For variables that haven't found optimal yet, use the last computed values
+                zero_indices = np.where(h_opt == 0)[0]
+                h_opt[zero_indices] = h0[zero_indices]
+                deriv_opt[zero_indices, :] = FD1[zero_indices, :]
+                return h_opt, deriv_opt
 
             # Compute finite difference derivatives and update function calls
             if ((method == "backward") or (method == "forward")):

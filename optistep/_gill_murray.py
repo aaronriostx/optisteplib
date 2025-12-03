@@ -5,7 +5,7 @@ import sys
 import numpy as np
 
 from ._finite_differences import *
-from ._utils import call_counter, compute_minimum_function_calls, MaxCallsExceeded
+from ._utils import call_counter, compute_minimum_function_calls, MaxCallsExceeded, check_function_call_budget
 
 np.seterr(divide='ignore', invalid='ignore')
 
@@ -248,7 +248,21 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
                 if verbose == True:
                     print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
                 return h_opt, deriv_opt
-            
+
+            # Check if we have budget for the hessian call
+            # Hessian with central differences needs 2*nvars calls for diagonal (main_only=True)
+            # or more if main_only=False
+            if main_only:
+                calls_needed = 2 * int(np.sum(perturbation_flags))
+            else:
+                # For full hessian with mixed partials: 4*n*(n-1)/2 + 2*n where n is perturbed params
+                n = int(np.sum(perturbation_flags))
+                calls_needed = 2*n*(n+1)
+            if not check_function_call_budget(f.calls, calls_needed, max_function_calls, verbose):
+                if verbose:
+                    print(f"Exiting with last computed derivatives at {f.calls} function calls.")
+                return h_opt, deriv_opt
+
             # Compute phi with updated step sizes
             phi = hessian(f, x, hs, f0=f0, method="central", perturbation_flags=perturbation_flags, main_only=main_only, *args, **kwargs)
 

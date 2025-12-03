@@ -5,7 +5,7 @@ import sys
 import numpy as np
 
 from ._finite_differences import *
-from ._utils import call_counter, compute_minimum_function_calls, MaxCallsExceeded
+from ._utils import call_counter, compute_minimum_function_calls, MaxCallsExceeded, check_function_call_budget
 
 np.seterr(divide='ignore', invalid='ignore')
 
@@ -124,7 +124,14 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     try:
         # Start optimization loop
         while (iters <= max_iters) and (f.calls <= max_function_calls):
-            
+
+            # Check if we have budget for the jacobian calls needed in this iteration
+            calls_needed = int(total_perturbed_params) + 2 * int(total_perturbed_params)
+            if not check_function_call_budget(f.calls, calls_needed, max_function_calls, verbose):
+                if verbose:
+                    print(f"Exiting with last computed derivatives at {f.calls} function calls.")
+                return h_opt, deriv_opt
+
             # Compute the finite differences
             forward_fd = jacobian(f, x, h_i, f0=f0, method="forward", perturbation_flags=perturbation_flags, *args, **kwargs)
             central_fd = jacobian(f, x, h_i, method="central", perturbation_flags=perturbation_flags, *args, **kwargs)
@@ -211,7 +218,15 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
 
                         elif h <= h_min[idx]:
                             h_opt[idx] = h_min[idx]
-                
+
+                # Check if we have budget for final jacobian call
+                calls_needed = 2 * int(np.sum(perturbation_flags))
+                if not check_function_call_budget(f.calls, calls_needed, max_function_calls, verbose):
+                    # Return last computed derivatives
+                    if verbose:
+                        print(f"Exiting with last computed derivatives at {f.calls} function calls.")
+                    return h_opt, deriv_opt
+
                 # Compute missing derivatives after assigning h_opt
                 last_derivs = jacobian(f, x, h_opt, method="central", perturbation_flags=perturbation_flags, *args, **kwargs)
                 perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
