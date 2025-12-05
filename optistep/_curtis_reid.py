@@ -5,7 +5,7 @@ import sys
 import numpy as np
 
 from ._finite_differences import *
-from ._utils import call_counter, compute_minimum_function_calls, MaxCallsExceeded, check_function_call_budget
+from ._utils import call_counter, compute_minimum_function_calls, MaxCallsExceeded, check_function_call_budget, filter_by_abs_max
 
 np.seterr(divide='ignore', invalid='ignore')
 
@@ -36,7 +36,8 @@ def update_step_size(h_i, u_i, u_target):
 
 def curtis_reid(f, x, h_range=None, target_ratio=100, 
                 machine_epsilon=np.finfo(float).eps, max_iters=100,
-                max_function_calls=100, p_norm_order=2, verbose=False, small_eps=1e-5, perturbation_flags=None, f0=None, 
+                max_function_calls=100, p_norm_order=2, optimize_max_gradient=False, verbose=False, 
+                small_eps=1e-5, perturbation_flags=None, f0=None, 
                 progress_data=False, progress_filename='curtis_reid_progress_data', *args, **kwargs):
     """Runs the Curtis-Reid algorithm to determine optimal step size for first derivative of a function
 
@@ -53,7 +54,8 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     :param int max_iters: (Optional) Number of maximum iterations to find optimal step size (Default: 100)
     :param int max_function_calls: (Optional) Maximum number of function calls for the algorithm (Default: 100).
     :param int p_norm_order: Order of the error p-norm. Defaults to L2 norm (Default: 2)
-    :param boolean verbose: (Optional) Prints algorithm progression to console (Default: False)
+    :param bool optimize_max_gradient: (Optional) Finds absolute max gradient in array and optimizes against that particular value (Default: False)
+    :param bool verbose: (Optional) Prints algorithm progression to console (Default: False)
     :param float small_eps: (Optional) Small positive constant to accomodate input parameters that are 0. (Default: 10**(-5))
     :param array-like perturbation_flags: (Optional) Flags to indicate which input variables to perturb. By default, all input variables are perturbed (Default: np.ones(len(x)))
     :param array-like f0: (Optional) Array containing simulation results for the nominal evaluation. (Default: None)
@@ -136,14 +138,20 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
             # Compute the finite differences and save central_fd for potential early exit
             forward_fd = jacobian(f, x, h_i, f0=f0, method="forward", perturbation_flags=perturbation_flags, *args, **kwargs)
             central_fd = jacobian(f, x, h_i, method="central", perturbation_flags=perturbation_flags, *args, **kwargs)
+            
+            # Compute error arrays
+            epsilon_t_all = truncation_error_estimate(forward_fd, central_fd)
+            epsilon_r_all = rounding_error_estimate(f, x, machine_epsilon, h_i, f0=f0, *args, **kwargs)
 
-            # Compute the truncation error norm
-            epsilon_t = np.linalg.norm(truncation_error_estimate(forward_fd, central_fd), ord=p_norm_order, axis=1)
-
-            # Compute the roundoff error norm
-            epsilon_r = np.linalg.norm(rounding_error_estimate(f, x, machine_epsilon, h_i, f0=f0, *args, **kwargs), ord=p_norm_order, axis=1)
-
-            # Compute total error for data requests
+            # Compute the truncation and roundoff error to optimize to
+            if optimize_max_gradient == True:
+                indices, epsilon_t = filter_by_abs_max(central_fd, epsilon_t_all)
+                indices, epsilon_r = filter_by_abs_max(central_fd, epsilon_r_all)
+            else:
+                epsilon_t = np.linalg.norm(epsilon_t_all, ord=p_norm_order, axis=1)
+                epsilon_r = np.linalg.norm(epsilon_r_all, ord=p_norm_order, axis=1)
+            
+            # Compute total error
             total_epsilon = epsilon_t + epsilon_r
 
             # Update the current global error ratio

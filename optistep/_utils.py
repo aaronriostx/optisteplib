@@ -86,3 +86,30 @@ def check_function_call_budget(current_calls, calls_needed, max_calls, verbose=F
                   f"({current_calls} + {calls_needed} > {max_calls})")
         return False
     return True
+
+import numpy as np
+
+def filter_by_abs_max(arr1, arr2):
+    """
+    Find the column indices of the absolute maximum value in each row of arr1,
+    then use those indices to extract corresponding values from arr2.
+    
+    Parameters:
+    -----------
+    arr1 : np.array of shape (M, N)
+        Array used to determine the indices
+    arr2 : np.array of shape (M, N)
+        Array to filter using the indices from arr1
+    
+    Returns:
+    --------
+    filtered_values : np.array of shape (M,)
+        Values from arr2 at the positions of absolute max from arr1
+    """
+    # Get indices of absolute maximum in each row of arr1
+    indices = np.argmax(np.abs(arr1), axis=1)
+    
+    # Extract corresponding values from arr2
+    filtered_values = arr2[np.arange(arr2.shape[0]), indices]
+    
+    return indices, filtered_values
