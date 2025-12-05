@@ -122,6 +122,8 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
         truncation_error_data = np.empty((0, nvars))
         roundoff_error_data = np.empty((0, nvars))
         total_error_data = np.empty((0, nvars))
+        truncation_error_all_data = np.empty((0, deriv_opt.shape[0], deriv_opt.shape[1]))
+        roundoff_error_all_data = np.empty((0, deriv_opt.shape[0], deriv_opt.shape[1]))
 
     # Using try and finally to optionally export progress data
     try:
@@ -185,6 +187,8 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
                     truncation_error_data = np.vstack((truncation_error_data, epsilon_t))
                     roundoff_error_data = np.vstack((roundoff_error_data, epsilon_r))
                     total_error_data = np.vstack((total_error_data, total_epsilon))
+                    truncation_error_all_data = np.append(truncation_error_all_data, [epsilon_t_all], axis=0)
+                    roundoff_error_all_data = np.append(roundoff_error_all_data, [epsilon_r_all], axis=0)
                 return h_opt, deriv_opt
 
             if progress_data == True:
@@ -194,6 +198,8 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
                 truncation_error_data = np.vstack((truncation_error_data, epsilon_t))
                 roundoff_error_data = np.vstack((roundoff_error_data, epsilon_r))
                 total_error_data = np.vstack((total_error_data, total_epsilon)) 
+                truncation_error_all_data = np.append(truncation_error_all_data, [epsilon_t_all], axis=0)
+                roundoff_error_all_data = np.append(roundoff_error_all_data, [epsilon_r_all], axis=0)
 
             # Check if all the step sizes didn't change and break
             if np.allclose(h_opt, h_i):
@@ -267,4 +273,5 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     finally:
         if progress_data == True:
             np.savez(progress_filename, f_calls=f_calls_data, h=h_data, deriv=deriv_data,
-                     epsilon_t=truncation_error_data, epsilon_r=roundoff_error_data, total_epsilon=total_error_data)
+                     epsilon_t=truncation_error_data, epsilon_r=roundoff_error_data, total_epsilon=total_error_data,
+                     epsilon_t_all=truncation_error_all_data, epsilon_r_all=roundoff_error_all_data)
