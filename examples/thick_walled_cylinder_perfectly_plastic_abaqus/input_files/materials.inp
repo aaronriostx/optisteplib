@@ -2,4 +2,6 @@
 *Material, name=metal
 *ELASTIC
 @E@, @nu@
+*PLASTIC
+@sigma_y@, 0.0
 **
