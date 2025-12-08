@@ -146,6 +146,8 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
         deriv_data = np.empty((0, deriv_opt.shape[0], deriv_opt.shape[1]))
         truncation_error_data = np.empty((0, nvars))
         roundoff_error_data = np.empty((0, nvars))
+        truncation_error_all_data = np.empty((0, deriv_opt.shape[0], deriv_opt.shape[1]))
+        roundoff_error_all_data = np.empty((0, deriv_opt.shape[0], deriv_opt.shape[1]))
     
     # Using try and finally to optionally export progress data
     try:
@@ -284,6 +286,8 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
                     deriv_data = np.append(deriv_data, [deriv_opt], axis=0)
                     truncation_error_data = np.vstack((truncation_error_data, TE_norm))
                     roundoff_error_data = np.vstack((roundoff_error_data, RE_norm))
+                    truncation_error_all_data = np.append(truncation_error_all_data, [TE], axis=0)
+                    roundoff_error_all_data = np.append(roundoff_error_all_data, [RE], axis=0)
 
                 # Exit algorithm
                 return h_opt, deriv_opt
@@ -293,11 +297,14 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
                 h_data = np.vstack((h_data, h0))
                 deriv_data = np.append(deriv_data, [deriv_opt], axis=0)
                 truncation_error_data = np.vstack((truncation_error_data, TE_norm))
+                truncation_error_all_data = np.append(truncation_error_all_data, [TE], axis=0)
                 try:
                     roundoff_error_data = np.vstack((roundoff_error_data, RE_norm))
+                    roundoff_error_all_data = np.append(roundoff_error_all_data, [RE], axis=0)
                 except:
                     RE_norm = np.zeros((1, nvars))
                     roundoff_error_data = np.vstack((roundoff_error_data, RE_norm))
+                    roundoff_error_all_data = np.append(roundoff_error_all_data, [RE], axis=0)
             
             # Update the step size and go back to beginnning
             h0 = h1
@@ -329,4 +336,5 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
     finally:
         if progress_data == True:
             np.savez(progress_filename, f_calls=f_calls_data, h=h_data, deriv=deriv_data,
-                     TE=truncation_error_data, RE=roundoff_error_data)
+                     TE=truncation_error_data, RE=roundoff_error_data,
+                     TE_all=truncation_error_all_data, RE_all=roundoff_error_all_data)

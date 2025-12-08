@@ -179,7 +179,8 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
         h_data = np.empty((0, nvars))
         deriv_data = np.empty((0, deriv_opt.shape[0], deriv_opt.shape[1]))
         truncation_error_data = np.empty((0, nvars))
-    
+        truncation_error_all_data = np.empty((0, deriv_opt.shape[0], deriv_opt.shape[1]))
+
     # Using try and finally to optionally export progress data
     try:
         # Start loop based on number of iterations
@@ -203,6 +204,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
             if not check_function_call_budget(f.calls, calls_needed, max_function_calls, verbose):
                 if verbose:
                     print(f"Exiting with last computed derivatives at {f.calls} function calls.")
+
                 # For variables that haven't found optimal yet, use the last computed values
                 zero_indices = np.where(h_opt == 0)[0]
                 h_opt[zero_indices] = h0[zero_indices]
@@ -217,9 +219,14 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
 
             # Compute the truncation error and condition error estimate. (TE=Cn*h**n)
             TE, Cn = t_error_estimate(FD1, FD2, h0, t, n)
-            
-            # Compute the norm of the truncation error for each row in the truncation error array
-            TE_norm = np.linalg.norm(TE, ord=p_norm_order, axis=1)
+
+
+            # Compute the truncation and roundoff error to optimize to
+            if optimize_max_gradient == True:
+                indices, TE_norm = filter_by_abs_max(FD1, TE)
+            else:                
+                # Compute the norm of the truncation error for each row in the truncation error array
+                TE_norm = np.linalg.norm(TE, ord=p_norm_order, axis=1)
 
             # Compute the truncation error slope
             slope_TE = t_error_slope(TE, TE_prev, h0, h1)
@@ -236,6 +243,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
                 h_data = np.vstack((h_data, h0))
                 deriv_data = np.append(deriv_data, [FD1], axis=0)
                 truncation_error_data = np.vstack((truncation_error_data, TE_norm))
+                truncation_error_all_data = np.append(truncation_error_all_data, [TE], axis=0)
 
             # Check how close the truncation error slope is to n for each perturbed variable
             truncation_flag_indices = np.where(slope_deviation <= TE_tol)[0]
@@ -327,4 +335,4 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
     finally:
         if progress_data == True:
             np.savez(progress_filename, f_calls=f_calls_data, h=h_data, deriv=deriv_data,
-                     TE=truncation_error_data)
+                     TE=truncation_error_data, TE_all=truncation_error_all_data)
