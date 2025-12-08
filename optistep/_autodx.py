@@ -1,8 +1,6 @@
 #! /usr/bin/env python
 
-from functools import wraps
-
-import numpy as np
+import sys
 
 from ._finite_differences import *
 from ._utils import call_counter, compute_minimum_function_calls, MaxCallsExceeded, check_function_call_budget, filter_by_abs_max
