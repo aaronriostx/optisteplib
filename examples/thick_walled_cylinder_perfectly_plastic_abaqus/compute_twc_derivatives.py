@@ -46,6 +46,9 @@ end_node_ID = 20161
 step_length = 1008
 NOI_index = np.arange(start_node_ID, (end_node_ID+step_length), step_length, dtype=int)-1
 
+# Consistent time array
+consistent_time_array = np.linspace(0, 1, num=11)
+
 # Wrap the model
 def twc_model(PARAMS, parameter_labels=parameter_labels,
               input_file_list=input_file_list, 
@@ -99,13 +102,17 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
     npz_data = np.load(f"{job_name}.npz")
 
     # Return radial displacement history at node 1 (internal surface) through time
-    output_data = npz_data['U'][:][:, 0][start_node_ID]
-    print(output_data)
+    time = npz_data['time']
+    output_data = npz_data['U'][:][:, 0][:, (start_node_ID-1)]
+
+    # Ensure consistent time points by interpolation
+    interpolated_output_data = np.interp(consistent_time_array, time, output_data)
+    print(interpolated_output_data)
 
     # Return to parent directory
     os.chdir("../../")
 
-    return output_data
+    return interpolated_output_data
 
 # Setup some arguments
 max_iters = 100
