@@ -1,5 +1,5 @@
 ** 
-*Step, name=Step-1, inc=10000
+*Step, name=Step-1, inc=10000, unsymm=YES
 *Static
 0.1, 1., 1e-10, 0.1 
 ** 
