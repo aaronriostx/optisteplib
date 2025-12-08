@@ -12,9 +12,9 @@ E = 30*(10**6) # psi
 nu = 0.30 # [-]
 ri = 1 # in
 ro = 2 # in
-pi = 50000 # psi
+pi = 36000 # psi
 po = 0 # Pa
-sigma_y = 36000 # psi
+sigma_y = 50000 # psi
 
 # Define labels for parameter substitution
 parameter_labels = ["E", "nu", "ri", "ro", "pi", "po", "sigma_y"]
