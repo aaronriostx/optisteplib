@@ -92,8 +92,8 @@ def order_of_accuracy(order, d, method):
 
 def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
          TE_tol=0.01, max_iters=100, max_function_calls=100, desired_TE_error=None,
-         p_norm_order=2, verbose=False, h_limit=2**(-52), perturbation_flags=None, f0=None, 
-         progress_data=False, progress_filename='autodx_progress_data', *args, **kwargs):
+         p_norm_order=2, optimize_max_gradient=False, verbose=False, h_limit=2**(-52),
+         perturbation_flags=None, f0=None, progress_data=False, progress_filename='autodx_progress_data', *args, **kwargs):
     """
     Implements an iterative AutoDX-like algorithm to compute the optimize step size,
     and corresponding truncation error estimate for a given function 'f'.
@@ -108,6 +108,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
     :param int max_function_calls: (Optional) Maximum number of function calls for the algorithm (Default: 100).
     :param float or None desired_TE_error: (Optional) Desired truncation error threshold (Default: None).
     :param int p_norm_order: Order of the error p-norm. Defaults to L2 norm (Default: 2)
+    :param bool optimize_max_gradient: (Optional) Finds absolute max gradient in array and optimizes against that particular value (Default: False)
     :param bool verbose: (Optional) Prints algorithm progression to console (Default: False).
     :param float h_limit: (Optional) Limit to prevent step sizes smaller than a specified precision. (Default: 2**(-52))
     :param array-like perturbation_flags: (Optional) Flags to indicate which input variables to perturb. By default, all input variables are perturbed (Default: np.ones(len(x)))

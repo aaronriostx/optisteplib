@@ -61,8 +61,8 @@ def projected_h_opt(Cn, RE, machine_epsilon, condition_error, h, method):
 def projection_method(f, x, method='central', h_range=None, target_ratio=100, 
                 machine_epsilon=np.finfo(float).eps, max_iters=100, TE_tol=0.01,
                 max_function_calls=100, p_norm_order=2, scale_factor=1e3, condition_error=np.finfo(float).eps, 
-                verbose=False, h_limit=2**(-52), step_size_reduction_ratio=0.5, perturbation_flags=None, f0=None,
-                progress_data=False, progress_filename='projection_method_progress_data', *args, **kwargs):
+                optimize_max_gradient=False, verbose=False, h_limit=2**(-52), step_size_reduction_ratio=0.5,
+                perturbation_flags=None, f0=None, progress_data=False, progress_filename='projection_method_progress_data', *args, **kwargs):
     """Runs the projection method algorithm to determine optimal step size for first derivative of a function
 
     :param callable f: The function to differentiate.
@@ -74,8 +74,9 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
     :param float machine_epsilon: (Optional) Floating-point decimal precision (Default: 2**(-53))
     :param int max_iters: (Optional) Number of maximum iterations to find optimal step size (Default: 100)
     :param int max_function_calls: (Optional) Maximum number of function calls for the algorithm (Default: 100).
-    :param int p_norm_order: Order of the error p-norm. Defaults to L2 norm (Default: 2)
-    :param boolean verbose: (Optional) Prints algorithm progression to console (Default: False)
+    :param int p_norm_order: Order of the error p-norm. Defaults to L2 norm (Default: 2).
+    :param bool optimize_max_gradient: (Optional) Finds absolute max gradient in array and optimizes against that particular value (Default: False)
+    :param bool verbose: (Optional) Prints algorithm progression to console (Default: False)
     :param float h_limit: (Optional) Limit from testing too small of step size (Default: 2**(-52)).
     :param float step_size_reduction_ratio: (Optional) Step size reduction ratio. Typically an inverse power of 2 (Default: 0.5).
     :param array-like perturbation_flags: (Optional) Flags to indicate which input variables to perturb. By default, all input variables are perturbed (Default: np.ones(len(x)))

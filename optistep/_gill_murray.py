@@ -108,8 +108,8 @@ def optimal_step_size(error_bound, phi):
 
 def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10, 
                 error_bound=sys.float_info.epsilon, max_iters=100, main_only=True, 
-                max_function_calls=100, p_norm_order=2, verbose=False, perturbation_flags=None, f0=None,
-                progress_data=False, progress_filename='gill_murray_progress_data', *args, **kwargs):
+                max_function_calls=100, p_norm_order=2, optimize_max_gradient=False, verbose=False,
+                perturbation_flags=None, f0=None, progress_data=False, progress_filename='gill_murray_progress_data', *args, **kwargs):
     
     """Runs the Gill-Murray algorithm to determine optimal step size for first derivative of a function
 
@@ -126,7 +126,8 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
     :param bool main_only: (Optional) Option to compute mixed derivatives in hessian function. (Default: False)
     :param int max_function_calls: (Optional) Maximum number of function calls for the algorithm (Default: 100).
     :param int p_norm_order: Order of the error p-norm. Defaults to L2 norm (Default: 2)
-    :param boolean verbose: (Optional) Prints algorithm progression to console (Default: False)
+    :param bool optimize_max_gradient: (Optional) Finds absolute max gradient in array and optimizes against that particular value (Default: False)
+    :param bool verbose: (Optional) Prints algorithm progression to console (Default: False)
     :param array-like perturbation_flags: (Optional) Flags to indicate which input variables to perturb. By default, all input variables are perturbed (Default: np.ones(len(x)))
     :param array-like f0: (Optional) Array containing simulation results for the nominal evaluation. (Default: None)
     :param bool progress_data: (Optional) Exports tested step sizes and corresponding derivatives to .npz file (Default: False).
