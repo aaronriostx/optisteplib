@@ -98,8 +98,9 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
     # Load the NPZ
     npz_data = np.load(f"{job_name}.npz")
 
-    # Return the radial displacement data. Get the last frame, the radial displacement at the selected nodes
-    output_data = npz_data['U'][-1][:, 0][NOI_index_array]
+    # Return radial displacement history at node 1 (internal surface) through time
+    output_data = npz_data['U'][:][:, 0][start_node_ID]
+    print(output_data)
 
     # Return to parent directory
     os.chdir("../../")
