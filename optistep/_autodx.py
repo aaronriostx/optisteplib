@@ -220,7 +220,6 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
             # Compute the truncation error and condition error estimate. (TE=Cn*h**n)
             TE, Cn = t_error_estimate(FD1, FD2, h0, t, n)
 
-
             # Compute the truncation and roundoff error to optimize to
             if optimize_max_gradient == True:
                 indices, TE_norm = filter_by_abs_max(FD1, TE)

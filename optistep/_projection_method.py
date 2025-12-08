@@ -184,9 +184,14 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
             # Compute the truncation error and condition error estimate. (TE=Cn*h**n)
             TE, Cn = t_error_estimate(FD1, FD2, h0, step_size_reduction_ratio, n)
 
-            # Compute the norm of the truncation error for each row in the truncation error array
-            Cn_norm = np.linalg.norm(Cn, ord=p_norm_order, axis=1)
-            TE_norm = np.linalg.norm(TE, ord=p_norm_order, axis=1)
+            # Compute the truncation and roundoff error to optimize to
+            if optimize_max_gradient == True:
+                indices, TE_norm = filter_by_abs_max(FD1, TE)
+                indices, Cn_norm = filter_by_abs_max(FD1, Cn_norm)
+            else:
+                # Compute the norm of the truncation error for each row in the truncation error array
+                Cn_norm = np.linalg.norm(Cn, ord=p_norm_order, axis=1)
+                TE_norm = np.linalg.norm(TE, ord=p_norm_order, axis=1)
 
             # Compute the truncation error slope
             slope_TE = t_error_slope(TE, TE_prev, h0, h1)
@@ -209,8 +214,11 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
                         # Compute the roundoff error estimate at the same step size
                         RE = roundoff_error_estimate(f0, machine_epsilon, condition_error, h0, method)
 
-                        # Compute the norm of the roundoff error for each row in the roundoff error array
-                        RE_norm = np.linalg.norm(RE, ord=p_norm_order, axis=1)
+                        if optimize_max_gradient == True:
+                            indices, RE_norm = filter_by_abs_max(FD1, RE)
+                        else:
+                            # Compute the norm of the roundoff error for each row in the roundoff error array
+                            RE_norm = np.linalg.norm(RE, ord=p_norm_order, axis=1)
 
                         # Project the optimal step size location
                         h_opt[te_idx] = projected_h_opt(Cn_norm, RE_norm, machine_epsilon, condition_error, h0, method)[te_idx]
@@ -223,8 +231,10 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
                         if not check_function_call_budget(f.calls, calls_needed, max_function_calls, verbose):
                             if verbose:
                                 print(f"Exiting with last computed derivatives at {f.calls} function calls.")
+                            
                             # Use last computed derivative for this variable since we can't evaluate at h_opt
                             deriv_opt[te_idx, :] = FD1[te_idx, :]
+
                             # Fill in any other zeros with last computed values
                             zero_indices = np.where(h_opt == 0)[0]
                             h_opt[zero_indices] = h0[zero_indices]
@@ -264,7 +274,6 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
                             deriv_opt_plus_1[te_idx, :] = jacobian(f, x, h_opt_plus_1, method=method, perturbation_flags=single_perturbed_flags, *args, **kwargs)[te_idx, :]
                         TE_opt, Cn_opt = t_error_estimate(deriv_opt, deriv_opt_plus_1, h_opt, step_size_reduction_ratio, n)
                         TE_opt_norm = np.linalg.norm(TE_opt, ord=p_norm_order, axis=1)
-                        print(TE_opt_norm)
                        
                         # Save the truncation error for the particular derivative
                         TE_norm[te_idx] = TE_opt_norm[te_idx]
