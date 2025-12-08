@@ -7,14 +7,14 @@ import optistep as opti
 
 from datetime import datetime
 
-# Define default parameters
-E = 2100000
-nu = 0.28
-ri = 10
-ro = 20
-pi = 10
-po = 1000
-sigma_y = 344
+# Define default parameters (SI)
+E = 210000000000 # Pa
+nu = 0.30 # [-]
+ri = 10 # m
+ro = 20 # m
+pi = 10 # Pa
+po = 1000 # Pa
+sigma_y = 344000000 # Pa
 
 # Define labels for parameter substitution
 parameter_labels = ["E", "nu", "ri", "ro", "pi", "po", "sigma_y"]
