@@ -2,7 +2,4 @@
 ** Name: Pi   Type: Pressure
 *Dsload
 A.thick-walled-cylinder.INTERNAL-SURFACE, P, @pi@
-** Name: Po   Type: Pressure
-**Dsload
-**A.thick-walled-cylinder.EXTERNAL-SURFACE, P, @po@
 **
