@@ -13,11 +13,10 @@ nu = 0.30 # [-]
 ri = 1 # in
 ro = 2 # in
 pi = 36000 # psi
-po = 0 # Pa
 sigma_y = 50000 # psi
 
 # Define labels for parameter substitution
-parameter_labels = ["E", "nu", "ri", "ro", "pi", "po", "sigma_y"]
+parameter_labels = ["E", "nu", "ri", "ro", "pi", "sigma_y"]
 
 # Define list of pre-processing scripts
 preprocessing_scripts = ["twc_perturbed_nodes.py"]
@@ -113,7 +112,7 @@ error_bound = 1e-5
 eps = 1e-1
 
 # Define nominal parameters in array
-PARAMS_nominal = np.array([E, nu, ri, ro, pi, po, sigma_y])
+PARAMS_nominal = np.array([E, nu, ri, ro, pi, sigma_y])
 
 # Compute nominal analysis 
 f0 = twc_model(PARAMS_nominal)
