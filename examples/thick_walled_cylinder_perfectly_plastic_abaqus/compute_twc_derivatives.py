@@ -14,7 +14,7 @@ ri = 1 # in
 ro = 2 # in
 pi = 50000 # psi
 po = 0 # Pa
-sigma_y = pi # psi
+sigma_y = 36000 # psi
 
 # Define labels for parameter substitution
 parameter_labels = ["E", "nu", "ri", "ro", "pi", "po", "sigma_y"]
