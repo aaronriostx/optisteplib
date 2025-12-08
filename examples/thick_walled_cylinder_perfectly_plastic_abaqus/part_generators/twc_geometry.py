@@ -38,7 +38,8 @@ def main(ri, ro, model_name='thick-walled-cylinder'):
     p = mdb.models['Model-1'].Part(name=model_name, 
         dimensionality=THREE_D, type=DEFORMABLE_BODY)
     p = mdb.models['Model-1'].parts[model_name]
-    p.BaseSolidExtrude(sketch=sketch, depth=10.0)
+    wall_depth = ro-ri
+    p.BaseSolidExtrude(sketch=sketch, depth=wall_depth)
 
     # Save as .cae file
     output_file = os.path.splitext(model_name)[0] + ".cae"

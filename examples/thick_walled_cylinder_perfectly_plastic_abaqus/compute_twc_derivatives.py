@@ -10,10 +10,10 @@ from datetime import datetime
 # Define default parameters (SI)
 E = 210000000000 # Pa
 nu = 0.30 # [-]
-ri = 10 # m
-ro = 20 # m
-pi = 10 # Pa
-po = 1000 # Pa
+ri = 0.0254 # m
+ro = 0.0508 # m
+pi = 344000000 # Pa
+po = 0 # Pa
 sigma_y = 344000000 # Pa
 
 # Define labels for parameter substitution
