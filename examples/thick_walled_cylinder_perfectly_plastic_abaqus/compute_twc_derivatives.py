@@ -111,7 +111,7 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
     print(interpolated_output_data)
 
     # Plot displacement vs. time response in build directory
-    plt.figure(figsize=(3, 3))
+    plt.figure(figsize=(4, 4))
     plt.plot(consistent_time_array, interpolated_output_data)
     plt.xlabel('Time [s]')
     plt.ylabel(r'Radial displacement $u_{r}(r=r_{i})$')
