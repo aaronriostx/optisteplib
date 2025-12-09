@@ -139,15 +139,15 @@ f0 = twc_model(PARAMS_nominal)
 print(f'f0: {f0}')
 
 # Pass model into optistep
-# p_flags = np.zeros(len(PARAMS_nominal))
-# p_flags[-1] = 1 # Only activating sigma_y
-# h_opt, deriv = opti.curtis_reid(twc_model, PARAMS_nominal, 
-#                               verbose=True, max_iters=max_iters, machine_epsilon=error_bound, 
-#                               f0=f0, progress_data=True, perturbation_flags=p_flags)
-# print(f"Curtis-Reid h_opt: {h_opt}")
-# print(f"Curtis-Reid derivatives: {deriv}")
-# output_npz_filename = "twc_derivatives_curtis_reid.npz"
-# np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
+p_flags = np.zeros(len(PARAMS_nominal))
+p_flags[-1] = 1 # Only activating sigma_y
+h_opt, deriv = opti.curtis_reid(twc_model, PARAMS_nominal, 
+                              verbose=True, max_iters=max_iters, 
+                              f0=f0, progress_data=True, perturbation_flags=p_flags)
+print(f"Curtis-Reid h_opt: {h_opt}")
+print(f"Curtis-Reid derivatives: {deriv}")
+output_npz_filename = "twc_derivatives_curtis_reid.npz"
+np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
 
 # p_flags = np.zeros(len(PARAMS_nominal))
 # p_flags[-1] = 1 # Only activating sigma_y
@@ -169,12 +169,12 @@ print(f'f0: {f0}')
 # output_npz_filename = "twc_derivatives_auto_dx.npz"
 # np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
 
-p_flags = np.zeros(len(PARAMS_nominal))
-p_flags[-1] = 1 # Only activating sigma_y
-h_opt, deriv = opti.projection_method(twc_model, PARAMS_nominal,
-                          verbose=True, max_iters=max_iters, f0=f0,
-                          progress_data=True, perturbation_flags=p_flags)
-print(f"Proj. Method h_opt: {h_opt}")
-print(f"Proj. Method derivatives: {deriv}")
-output_npz_filename = "twc_derivatives_projection_method.npz"
-np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
+# p_flags = np.zeros(len(PARAMS_nominal))
+# p_flags[-1] = 1 # Only activating sigma_y
+# h_opt, deriv = opti.projection_method(twc_model, PARAMS_nominal,
+#                           verbose=True, max_iters=max_iters, f0=f0,
+#                           progress_data=True, perturbation_flags=p_flags)
+# print(f"Proj. Method h_opt: {h_opt}")
+# print(f"Proj. Method derivatives: {deriv}")
+# output_npz_filename = "twc_derivatives_projection_method.npz"
+# np.savez(output_npz_filename, h_opt=h_opt, derivatives=deriv)
