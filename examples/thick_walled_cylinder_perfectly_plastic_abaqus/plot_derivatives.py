@@ -61,15 +61,15 @@ fig = plt.figure(figsize=(12, 8))
 ax = fig.add_subplot(111, projection='3d')
 
 # Create surface
-surf = ax.plot_surface(T, I, truncation_error_values, cmap='viridis', 
+surf = ax.plot_surface(I, T, truncation_error_values, cmap='viridis', 
                        edgecolor='none', alpha=0.8)
 
 # Make z-axis logarithmic
 ax.set_zscale('log')
 
 # Labels and title
-ax.set_xlabel('Time (seconds)', fontsize=12)
-ax.set_ylabel('Iteration', fontsize=12)
+ax.set_xlabel('Iteration', fontsize=12)
+ax.set_ylabel('Time (seconds)', fontsize=12)
 ax.set_zlabel('Truncation error values', fontsize=12)
 
 # Add colorbar
