@@ -38,6 +38,7 @@ plt.figure(figsize=(4, 4))
 for idx, method in enumerate(combined_derivs):
     deriv = method['derivatives'][-1, :]
     sensitivity = (sigma_y/abs_max)*deriv
+    print(sensitivity)
     plt.scatter(consistent_time_array, sensitivity, label=labels[idx], marker=markers[idx], facecolors='none', edgecolors=colors[idx], zorder=2)
 
 plt.xlabel('Time [s]')
