@@ -1,5 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D
 
 import warnings
 warnings.filterwarnings('ignore')
@@ -47,57 +48,43 @@ plt.legend()
 plt.tight_layout()
 plt.savefig('sensitivity_wrt_sigma_y.png', dpi=300)
 
-# Surface plot of iterations, time points and error
-data = np.load('autodx_progress_data.npz')
-truncation_error_values = data['TE_all'][:, -1, :][1:]
-total_iters = truncation_error_values.shape[0]
-iter_array = np.arange(1, total_iters+1)
+import numpy as np
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D
 
-# Create meshgrid for surface plot
-T, I = np.meshgrid(consistent_time_array, iter_array)
+# Your data setup
+iterations = 5
+time_points = 10
 
-# Surface plot of iterations, time points and error
-data = np.load('projection_method_progress_data.npz')
-truncation_error_values2 = data['TE_all'][:, -1, :]
-total_iters = truncation_error_values2.shape[0]
-iter_array = np.arange(1, total_iters+1)
+iteration_nums = np.arange(1, iterations + 1)
+time = np.linspace(0, 1, time_points)
 
-# Create meshgrid for surface plot
-T2, I2 = np.meshgrid(consistent_time_array, iter_array)
+# Swap the order: Iteration on x-axis, Time on y-axis
+I, T = np.meshgrid(iteration_nums, time)
 
-# Create the 3D surface plot
+# Your error values - shape: (5 iterations, 10 time points)
+error_values = np.random.rand(iterations, time_points) * 10 + 0.1
+
+# Create the 3D plot
 fig = plt.figure(figsize=(12, 8))
 ax = fig.add_subplot(111, projection='3d')
 
-# Create surface
-# surf = ax.scatter(T, I, truncation_error_values, cmap='viridis', 
-#                        edgecolor='none', s=100, alpha=0.8, label='AutoDX')
-# Wireframe with colored markers at data points
-ax.plot_wireframe(T, I, truncation_error_values, color='gray', 
-                  linewidth=0.5, alpha=0.3)
-scatter = ax.scatter(T, I, truncation_error_values, c=truncation_error_values, 
-                     cmap='viridis', s=50, alpha=1.0)
-# surf2 = ax.plot_surface(T2, I2, truncation_error_values2, cmap='plasma', 
-#                        edgecolor='none', alpha=0.8, label='Proj. Method')
+# Plot lines for each iteration (error vs. time)
+for i in range(iterations):
+    ax.plot(iteration_nums[i] * np.ones(time_points), 
+            time, 
+            error_values[i, :], 
+            color='blue', linewidth=2, alpha=0.8)
+    
+wire = ax.plot_wireframe(I, T, error_values.T, color='black',
+                         linewidth=1.5, alpha=0.1)
 
-# Make z-axis logarithmic
-# ax.set_zscale('log')
+ax.set_xlabel('Iteration', fontsize=12)
+ax.set_ylabel('Time (seconds)', fontsize=12)
+ax.set_zlabel('Error Value', fontsize=12)
+ax.set_title('Error vs Time for Each Iteration', fontsize=14)
 
-# Reverse the x-axis
-# ax.invert_xaxis()
-
-# Labels and title
-ax.set_xlabel('Time (seconds)', fontsize=12)
-ax.set_ylabel('Iteration', fontsize=12)
-ax.set_zlabel('Truncation error values', fontsize=12)
-ax.legend()
-
-# Add colorbar
-fig.colorbar(scatter, ax=ax, shrink=0.5, aspect=5)
-# fig.colorbar(surf2, ax=ax, shrink=0.5, aspect=5)
-
-# Adjust viewing angle for better visualization
 ax.view_init(elev=20, azim=45)
 
 plt.tight_layout()
-plt.savefig('error_values_evolution_autodx.png', dpi=300)
+plt.show()
