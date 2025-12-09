@@ -70,11 +70,15 @@ fig = plt.figure(figsize=(12, 8))
 ax = fig.add_subplot(111, projection='3d')
 
 # Create surface
-surf = ax.plot_surface(T, I, truncation_error_values, cmap='viridis', 
-                       edgecolor='none', alpha=0.8, label='AutoDX')
-
-surf2 = ax.plot_surface(T2, I2, truncation_error_values2, cmap='plasma', 
-                       edgecolor='none', alpha=0.8, label='Proj. Method')
+# surf = ax.scatter(T, I, truncation_error_values, cmap='viridis', 
+#                        edgecolor='none', s=100, alpha=0.8, label='AutoDX')
+# Wireframe with colored markers at data points
+ax.plot_wireframe(T, I, truncation_error_values, color='gray', 
+                  linewidth=0.5, alpha=0.3)
+scatter = ax.scatter(T, I, truncation_error_values, c=truncation_error_values, 
+                     cmap='viridis', s=50, alpha=1.0)
+# surf2 = ax.plot_surface(T2, I2, truncation_error_values2, cmap='plasma', 
+#                        edgecolor='none', alpha=0.8, label='Proj. Method')
 
 # Make z-axis logarithmic
 # ax.set_zscale('log')
@@ -90,7 +94,7 @@ ax.legend()
 
 # Add colorbar
 fig.colorbar(surf, ax=ax, shrink=0.5, aspect=5)
-fig.colorbar(surf2, ax=ax, shrink=0.5, aspect=5)
+# fig.colorbar(surf2, ax=ax, shrink=0.5, aspect=5)
 
 # Adjust viewing angle for better visualization
 ax.view_init(elev=20, azim=45)
