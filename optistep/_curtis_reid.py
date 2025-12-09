@@ -246,10 +246,11 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
                         print(f"Exiting with last computed derivatives at {f.calls} function calls.")
                     return h_opt, deriv_opt
 
-                # Compute missing derivatives after assigning h_opt
-                last_derivs = jacobian(f, x, h_opt, method="central", perturbation_flags=perturbation_flags, *args, **kwargs)
-                perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
-                deriv_opt[perturbed_indices, :] = last_derivs[perturbed_indices, :]
+                # Only call jacobian if there are variables left to perturb
+                if np.sum(perturbation_flags) > 0:
+                    last_derivs = jacobian(f, x, h_opt, method="central", perturbation_flags=perturbation_flags, *args, **kwargs)
+                    perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
+                    deriv_opt[perturbed_indices, :] = last_derivs[perturbed_indices, :]
                 
                 # Update before looping        
                 h_i = h_i_plus_1
