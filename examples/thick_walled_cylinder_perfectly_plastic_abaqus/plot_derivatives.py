@@ -4,10 +4,19 @@ import matplotlib.pyplot as plt
 import warnings
 warnings.filterwarnings('ignore')
 
-from compute_twc_derivatives import E, nu, ri, ro, pi, sigma_y, consistent_time_array
+# from compute_twc_derivatives import E, nu, ri, ro, pi, sigma_y, consistent_time_array
 
 # Define the parameters
+E = 30*(10**6) # psi
+nu = 0.30 # [-]
+ri = 1 # in
+ro = 2 # in
+pi = 36000 # psi
+sigma_y = 50000 # psi
 PARAMS = np.array([E, nu, ri, ro, pi, sigma_y])
+
+# Consistent time array
+consistent_time_array = np.linspace(0, 1, num=11)
 
 # Import .npz derivative results
 curtis_reid_derivs = np.load('twc_derivatives_curtis_reid.npz')
