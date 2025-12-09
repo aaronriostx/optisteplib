@@ -93,7 +93,7 @@ ax.set_zlabel('Truncation error values', fontsize=12)
 ax.legend()
 
 # Add colorbar
-fig.colorbar(surf, ax=ax, shrink=0.5, aspect=5)
+fig.colorbar(scatter, ax=ax, shrink=0.5, aspect=5)
 # fig.colorbar(surf2, ax=ax, shrink=0.5, aspect=5)
 
 # Adjust viewing angle for better visualization
