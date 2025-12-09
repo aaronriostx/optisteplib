@@ -73,7 +73,7 @@ ax = fig.add_subplot(111, projection='3d')
 surf = ax.plot_surface(T, I, truncation_error_values, cmap='viridis', 
                        edgecolor='none', alpha=0.8, label='AutoDX')
 
-surf2 = ax.plot_surface(T2, I2, truncation_error_values2, cmap='viridis', 
+surf2 = ax.plot_surface(T2, I2, truncation_error_values2, cmap='plasma', 
                        edgecolor='none', alpha=0.8, label='Proj. Method')
 
 # Make z-axis logarithmic
