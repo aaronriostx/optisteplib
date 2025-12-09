@@ -86,6 +86,7 @@ surf2 = ax.plot_surface(T2, I2, truncation_error_values2, cmap='viridis',
 ax.set_xlabel('Time (seconds)', fontsize=12)
 ax.set_ylabel('Iteration', fontsize=12)
 ax.set_zlabel('Truncation error values', fontsize=12)
+ax.legend()
 
 # Add colorbar
 fig.colorbar(surf, ax=ax, shrink=0.5, aspect=5)
