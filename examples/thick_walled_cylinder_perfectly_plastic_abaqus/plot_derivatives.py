@@ -70,8 +70,8 @@ fig = plt.figure(figsize=(12, 8))
 ax = fig.add_subplot(111, projection='3d')
 
 # Create surface
-# surf = ax.plot_surface(T, I, truncation_error_values, cmap='viridis', 
-#                        edgecolor='none', alpha=0.8, label='AutoDX')
+surf = ax.plot_surface(T, I, truncation_error_values, cmap='viridis', 
+                       edgecolor='none', alpha=0.8, label='AutoDX')
 
 surf2 = ax.plot_surface(T2, I2, truncation_error_values2, cmap='plasma', 
                        edgecolor='none', alpha=0.8, label='Proj. Method')
@@ -89,7 +89,7 @@ ax.set_zlabel('Truncation error values', fontsize=12)
 ax.legend()
 
 # Add colorbar
-# fig.colorbar(surf, ax=ax, shrink=0.5, aspect=5)
+fig.colorbar(surf, ax=ax, shrink=0.5, aspect=5)
 fig.colorbar(surf2, ax=ax, shrink=0.5, aspect=5)
 
 # Adjust viewing angle for better visualization
