@@ -34,7 +34,7 @@ abs_max = 0.0033 # Hard-coded
 # Figure: normalized sensitivity w.r.t sigma_y vs. time
 plt.figure(figsize=(4, 4))
 for idx, method in enumerate(combined_derivs):
-    deriv = method[-1, :]
+    deriv = method['derivatives'][-1, :]
     sensitivity = (sigma_y/abs_max)*deriv
     plt.plot(consistent_time_array, sensitivity, label=labels[idx])
 
