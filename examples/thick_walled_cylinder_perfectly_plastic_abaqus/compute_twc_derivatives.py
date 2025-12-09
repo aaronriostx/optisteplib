@@ -108,7 +108,6 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
 
     # Ensure consistent time points by interpolation
     interpolated_output_data = np.interp(consistent_time_array, time, output_data)
-    print(interpolated_output_data)
 
     # Plot displacement vs. time response in build directory
     plt.figure(figsize=(4, 4))
