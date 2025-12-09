@@ -65,7 +65,7 @@ surf = ax.plot_surface(T, I, truncation_error_values, cmap='viridis',
                        edgecolor='none', alpha=0.8)
 
 # Make z-axis logarithmic
-ax.set_zscale('log')
+# ax.set_zscale('log')
 
 # Reverse the x-axis
 ax.invert_xaxis()
