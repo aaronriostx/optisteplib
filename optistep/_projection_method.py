@@ -310,6 +310,7 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
                     roundoff_error_all_data = np.append(roundoff_error_all_data, [RE], axis=0)
                 except:
                     RE_norm = np.zeros((1, nvars))
+                    RE = np.zeros((FD1.shape[0], FD1.shape[1]))
                     roundoff_error_data = np.vstack((roundoff_error_data, RE_norm))
                     roundoff_error_all_data = np.append(roundoff_error_all_data, [RE], axis=0)
             
