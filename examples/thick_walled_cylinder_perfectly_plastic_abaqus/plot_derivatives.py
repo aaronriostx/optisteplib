@@ -58,7 +58,7 @@ T, I = np.meshgrid(consistent_time_array, iter_array)
 
 # Surface plot of iterations, time points and error
 data = np.load('projection_method_progress_data.npz')
-truncation_error_values2 = data['TE_all'][:, -1, :][1:]
+truncation_error_values2 = data['TE_all'][:, -1, :]
 total_iters = truncation_error_values2.shape[0]
 iter_array = np.arange(1, total_iters+1)
 
