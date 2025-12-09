@@ -39,7 +39,7 @@ for idx, method in enumerate(combined_derivs):
     deriv = method['derivatives'][-1, :]
     sensitivity = (sigma_y/abs_max)*deriv
     print(sensitivity)
-    plt.scatter(consistent_time_array, sensitivity, label=labels[idx], marker=markers[idx], facecolors='none', edgecolors=colors[idx], zorder=2)
+    plt.scatter(consistent_time_array, sensitivity, label=labels[idx], marker=markers[idx], facecolors='none', edgecolors=colors[idx])
 
 plt.xlabel('Time [s]')
 plt.ylabel(r'$S_{\sigma_{y}}^{u_{r}(r=r_{i})}$')
