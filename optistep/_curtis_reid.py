@@ -138,7 +138,9 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
             # Compute the finite differences and save central_fd for potential early exit
             forward_fd = jacobian(f, x, h_i, f0=f0, method="forward", perturbation_flags=perturbation_flags, *args, **kwargs)
             central_fd = jacobian(f, x, h_i, method="central", perturbation_flags=perturbation_flags, *args, **kwargs)
-            
+            print(f'forward_fd: {forward_fd}')
+            print(f'central_fd: {central_fd}')
+
             # Compute error arrays
             epsilon_t_all = truncation_error_estimate(forward_fd, central_fd)
             epsilon_r_all = rounding_error_estimate(f, x, machine_epsilon, h_i, f0=f0, *args, **kwargs)
