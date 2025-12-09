@@ -138,6 +138,7 @@ p_flags[-1] = 1 # Only activating sigma_y
 
 # Compute nominal analysis 
 f0 = twc_model(PARAMS_nominal)
+print(f0.type)
 
 # Pass model into optistep
 h_opt, deriv = opti.curtis_reid(twc_model, PARAMS_nominal, 
