@@ -56,19 +56,31 @@ iter_array = np.arange(1, total_iters+1)
 # Create meshgrid for surface plot
 T, I = np.meshgrid(consistent_time_array, iter_array)
 
+# Surface plot of iterations, time points and error
+data = np.load('projection_method_progress_data.npz')
+truncation_error_values2 = data['TE_all'][:, -1, :][1:]
+total_iters = truncation_error_values2.shape[0]
+iter_array = np.arange(1, total_iters+1)
+
+# Create meshgrid for surface plot
+T2, I2 = np.meshgrid(consistent_time_array, iter_array)
+
 # Create the 3D surface plot
 fig = plt.figure(figsize=(12, 8))
 ax = fig.add_subplot(111, projection='3d')
 
 # Create surface
 surf = ax.plot_surface(T, I, truncation_error_values, cmap='viridis', 
-                       edgecolor='none', alpha=0.8)
+                       edgecolor='none', alpha=0.8, label='AutoDX')
+
+surf = ax.plot_surface(T2, I2, truncation_error_values2, cmap='viridis', 
+                       edgecolor='none', alpha=0.8, label='Proj. Method')
 
 # Make z-axis logarithmic
 # ax.set_zscale('log')
 
 # Reverse the x-axis
-ax.invert_xaxis()
+# ax.invert_xaxis()
 
 # Labels and title
 ax.set_xlabel('Time (seconds)', fontsize=12)
