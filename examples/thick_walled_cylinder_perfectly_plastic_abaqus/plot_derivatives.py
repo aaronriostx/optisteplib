@@ -46,3 +46,34 @@ plt.ylabel(r'$S_{\sigma_{y}}^{u_{r}(r=r_{i})}$')
 plt.legend()
 plt.tight_layout()
 plt.savefig('sensitivity_wrt_sigma_y.png', dpi=300)
+
+# Surface plot of iterations, time points and error
+data = np.load('autodx_progress_data.npz')
+truncation_error_values = data['TE_all'][:, -1, :]
+total_iters = TE_all.shape[0]
+iter_array = np.arange(1, total_iters+1)
+
+# Create meshgrid for surface plot
+T, I = np.meshgrid(consistent_time_array, iter_array)
+
+# Create the 3D surface plot
+fig = plt.figure(figsize=(12, 8))
+ax = fig.add_subplot(111, projection='3d')
+
+# Create surface
+surf = ax.plot_surface(T, I, truncation_error_values, cmap='viridis', 
+                       edgecolor='none', alpha=0.8)
+
+# Labels and title
+ax.set_xlabel('Time (seconds)', fontsize=12)
+ax.set_ylabel('Iteration', fontsize=12)
+ax.set_zlabel('Truncation error values', fontsize=12)
+
+# Add colorbar
+fig.colorbar(surf, ax=ax, shrink=0.5, aspect=5)
+
+# Adjust viewing angle for better visualization
+ax.view_init(elev=20, azim=45)
+
+plt.tight_layout()
+plt.savefig('error_values_evolution_autodx.png', dpi=300)
