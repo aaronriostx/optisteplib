@@ -49,7 +49,7 @@ plt.savefig('sensitivity_wrt_sigma_y.png', dpi=300)
 
 # Surface plot of iterations, time points and error
 data = np.load('autodx_progress_data.npz')
-truncation_error_values = data['TE_all'][:, -1, :]
+truncation_error_values = data['TE_all'][:, -1, :][1:]
 total_iters = truncation_error_values.shape[0]
 iter_array = np.arange(1, total_iters+1)
 
