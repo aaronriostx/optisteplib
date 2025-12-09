@@ -2,6 +2,7 @@ import os
 import subprocess
 
 import h5py as h5
+import matplotlib.pyplot as plt
 import numpy as np
 import optistep as opti
 
@@ -108,6 +109,12 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
     # Ensure consistent time points by interpolation
     interpolated_output_data = np.interp(consistent_time_array, time, output_data)
     print(interpolated_output_data)
+
+    # Plot displacement vs. time response in build directory
+    plt.figure(3, 3)
+    plt.plot(consistent_time_array, interpolated_output_data)
+    plt.xlabel('Time [s]')
+    plt.ylabel(r'Radial displacement $u_{r}(r=r_{i})$')
 
     # Return to parent directory
     os.chdir("../../")
