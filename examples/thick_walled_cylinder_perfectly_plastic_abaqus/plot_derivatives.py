@@ -54,7 +54,7 @@ total_iters = truncation_error_values.shape[0]
 iter_array = np.arange(1, total_iters+1)
 
 # Create meshgrid for surface plot
-T, I = np.meshgrid(consistent_time_array, iter_array)
+I, T = np.meshgrid(iter_array, consistent_time_array)
 
 # Create the 3D surface plot
 fig = plt.figure(figsize=(12, 8))
@@ -63,6 +63,9 @@ ax = fig.add_subplot(111, projection='3d')
 # Create surface
 surf = ax.plot_surface(T, I, truncation_error_values, cmap='viridis', 
                        edgecolor='none', alpha=0.8)
+
+# Make z-axis logarithmic
+ax.set_zscale('log')
 
 # Labels and title
 ax.set_xlabel('Time (seconds)', fontsize=12)
