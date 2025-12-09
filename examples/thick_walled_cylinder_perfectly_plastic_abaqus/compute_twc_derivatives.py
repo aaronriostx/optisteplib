@@ -115,6 +115,8 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
     plt.plot(consistent_time_array, interpolated_output_data)
     plt.xlabel('Time [s]')
     plt.ylabel(r'Radial displacement $u_{r}(r=r_{i})$')
+    plt.tight_layout()
+    plt.savefig('radial_displacement_history.png', dpi=300)
 
     # Return to parent directory
     os.chdir("../../")
