@@ -90,6 +90,7 @@ ax.legend()
 
 # Add colorbar
 fig.colorbar(surf, ax=ax, shrink=0.5, aspect=5)
+fig.colorbar(surf2, ax=ax, shrink=0.5, aspect=5)
 
 # Adjust viewing angle for better visualization
 ax.view_init(elev=20, azim=45)
