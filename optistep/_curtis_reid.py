@@ -177,7 +177,7 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
                     perturbation_flags[idx] = 0
             
             # Exit if all perturbed variables have an assigned optimal step size
-            if np.all(h_opt[perturbed_indices] != 0) and np.all(deriv_opt[perturbed_indices] != 0):
+            if np.all(h_opt[perturbed_indices] != 0) and np.any(deriv_opt[perturbed_indices] != 0):
                 if verbose == True:
                     print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
                 if progress_data == True:
@@ -249,10 +249,9 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
                     return h_opt, deriv_opt
 
                 # Only call jacobian if there are variables left to perturb
-                if np.sum(perturbation_flags) > 0:
-                    last_derivs = jacobian(f, x, h_opt, method="central", perturbation_flags=perturbation_flags, *args, **kwargs)
-                    perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
-                    deriv_opt[perturbed_indices, :] = last_derivs[perturbed_indices, :]
+                last_derivs = jacobian(f, x, h_opt, method="central", perturbation_flags=perturbation_flags, *args, **kwargs)
+                perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
+                deriv_opt[perturbed_indices, :] = last_derivs[perturbed_indices, :]
                 
                 # Update before looping        
                 h_i = h_i_plus_1
