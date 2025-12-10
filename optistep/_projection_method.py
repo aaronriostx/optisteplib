@@ -85,14 +85,16 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
     :returns: h_opt, first_order_FD_derivative
     """
 
-    # Initialize  variables
-    iters = 0
-    valid_truncation_flag = np.zeros(x.size, dtype=bool)
-    d = 1 # Order of derivative
-    TE_prev = 0
-
     # Compute the number of perturbed variables and check perturbation flags
     nvars = x.size
+
+    # Initialize  variables
+    iters = 0
+    valid_truncation_flag = np.zeros(nvars, dtype=bool)
+    d = 1 # Order of derivative
+    TE_prev = 0
+    TE_norm = np.zeros(nvars)
+    Cn_norm = np.zeros(nvars)
 
     # Check if perturbation_flags was passed
     if perturbation_flags is None:
@@ -100,6 +102,7 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
         if verbose == True:
             print('All passed variables flagged to be perturbed')
     perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
+    perturbed_indices_intermediate = np.copy(perturbed_indices)
 
     # Check number of minimum function evals
     total_perturbed_params = np.sum(perturbation_flags)
@@ -184,12 +187,14 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
 
             # Compute the truncation and roundoff error to optimize to
             if optimize_max_gradient == True:
-                indices, TE_norm = filter_by_abs_max(FD1, TE)
-                indices, Cn_norm = filter_by_abs_max(FD1, Cn)
+                indices, Cn_norm_temp = filter_by_abs_max(FD1, Cn)
+                indices, TE_norm_temp = filter_by_abs_max(FD1, TE)
+                Cn_norm[perturbed_indices_intermediate] = Cn_norm_temp[perturbed_indices_intermediate]
+                TE_norm[perturbed_indices_intermediate] = TE_norm_temp[perturbed_indices_intermediate]
             else:
                 # Compute the norm of the truncation error for each row in the truncation error array
-                Cn_norm = np.linalg.norm(Cn, ord=p_norm_order, axis=1)
-                TE_norm = np.linalg.norm(TE, ord=p_norm_order, axis=1)
+                Cn_norm[perturbed_indices_intermediate] = np.linalg.norm(Cn, ord=p_norm_order, axis=1)[perturbed_indices_intermediate]
+                TE_norm[perturbed_indices_intermediate] = np.linalg.norm(TE, ord=p_norm_order, axis=1)[perturbed_indices_intermediate]
 
             # Compute the truncation error slope
             slope_TE = t_error_slope(TE, TE_prev, h0, h1)
@@ -270,14 +275,25 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
                             deriv_opt_plus_1[te_idx, :] = jacobian(f, x, h_opt_plus_1, f0=f0, method=method, perturbation_flags=single_perturbed_flags, *args, **kwargs)[te_idx, :]
                         elif method == "central":
                             deriv_opt_plus_1[te_idx, :] = jacobian(f, x, h_opt_plus_1, method=method, perturbation_flags=single_perturbed_flags, *args, **kwargs)[te_idx, :]
+                        
                         TE_opt, Cn_opt = t_error_estimate(deriv_opt, deriv_opt_plus_1, h_opt, step_size_reduction_ratio, n)
-                        TE_opt_norm = np.linalg.norm(TE_opt, ord=p_norm_order, axis=1)
+
+                        if optimize_max_gradient == True:
+                            _, Cn_opt_norm = filter_by_abs_max(FD1, Cn_opt)
+                            _, TE_opt_norm = filter_by_abs_max(FD1, TE_opt)
+                        else:
+                            Cn_opt_norm = np.linalg.norm(Cn_opt, ord=p_norm_order, axis=1)
+                            TE_opt_norm = np.linalg.norm(TE_opt, ord=p_norm_order, axis=1)
                        
                         # Save the truncation error for the particular derivative
                         TE_norm[te_idx] = TE_opt_norm[te_idx]
 
                         # Update perturbation flags to stop perturbing variable that already has an optimal step size assigned
                         perturbation_flags[te_idx] = 0
+                        perturbed_indices_intermediate = np.where(perturbation_flags == 1)[0].tolist()
+
+                        # Update h0 now that we have the optimal step size
+                        h0[te_idx] = h_opt[te_idx]
 
             if verbose == True:
                 print(f'Iteration: {iters:^3} | Number of function calls: {f.calls:^3} | Truncation error norm: {TE_norm} | Min slope deviation: {slope_deviation}  | Step size: {h0} ')
@@ -315,7 +331,7 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
                     roundoff_error_all_data = np.append(roundoff_error_all_data, [RE], axis=0)
             
             # Update the step size and go back to beginnning
-            h0 = h1
+            h0[perturbed_indices_intermediate] = h1[perturbed_indices_intermediate]
             FD1 = FD2
 
             # Update iters and TE error variables
