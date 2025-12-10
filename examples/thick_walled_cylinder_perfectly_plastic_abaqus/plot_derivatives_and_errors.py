@@ -33,16 +33,22 @@ combined_errors = np.array([curtis_reid_data['epsilon_t_all'][-1, -1],
                    auto_dx_data['TE_all'][-1, -1],
                    proj_method_data['TE_all'][-1, -1]])
 
+combined_step_sizes = np.array([curtis_reid_data['h'][-1, -1],
+                   auto_dx_data['h'][-1, -1],
+                   proj_method_data['h'][-1, -1]])
+
 # Normalize derivatives and errors
 sensitivities = (sigma_y/abs_max)*combined_derivs
 normalized_errors = (sigma_y/abs_max)*combined_errors
 
-labels = ["Curtis-Reid", "AutoDX", "Proj. Method"]
+labels = [f"Curtis-Reid (h: {combined_step_sizes[0]:.3e})",
+          "AutoDX (h: {combined_step_sizes[1]:.3e})",
+          "Proj. Method (h: {combined_step_sizes[2]:.3e})"]
 markers = ["o", "x", "s"]
 colors = ["red", "orange", "purple"]
 
 # Create figure and primary axis
-fig, ax1 = plt.subplots(figsize=(12, 6))
+fig, ax1 = plt.subplots(figsize=(10, 5))
 
 # Plot line plots on primary y-axis
 color1, color2, color3 = colors[0], colors[1], colors[2]
