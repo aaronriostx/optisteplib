@@ -42,8 +42,8 @@ sensitivities = (sigma_y/abs_max)*combined_derivs
 normalized_errors = (sigma_y/abs_max)*combined_errors
 
 labels = [f"Curtis-Reid (h: {combined_step_sizes[0]:.3e})",
-          "AutoDX (h: {combined_step_sizes[1]:.3e})",
-          "Proj. Method (h: {combined_step_sizes[2]:.3e})"]
+          f"AutoDX (h: {combined_step_sizes[1]:.3e})",
+          f"Proj. Method (h: {combined_step_sizes[2]:.3e})"]
 markers = ["o", "x", "s"]
 colors = ["red", "orange", "purple"]
 
