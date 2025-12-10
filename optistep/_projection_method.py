@@ -185,7 +185,7 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
             # Compute the truncation and roundoff error to optimize to
             if optimize_max_gradient == True:
                 indices, TE_norm = filter_by_abs_max(FD1, TE)
-                indices, Cn_norm = filter_by_abs_max(FD1, Cn_norm)
+                indices, Cn_norm = filter_by_abs_max(FD1, Cn)
             else:
                 # Compute the norm of the truncation error for each row in the truncation error array
                 Cn_norm = np.linalg.norm(Cn, ord=p_norm_order, axis=1)
