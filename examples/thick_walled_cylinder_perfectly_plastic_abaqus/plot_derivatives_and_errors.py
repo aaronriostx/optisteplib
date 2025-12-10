@@ -59,7 +59,7 @@ ax1.plot(consistent_time_array, sensitivities[2], 'o-', color=color3, label=labe
 ax1.set_xlabel('Time (s)', fontsize=12)
 ax1.set_ylabel(r'$S_{\sigma_{y}}^{u_{r}(r=r_{i})}$')
 ax1.tick_params(axis='y', labelcolor='black')
-ax1.legend(loc='upper left')
+ax1.legend(loc='lower left')
 ax1.grid(True, alpha=0.3)
 
 # Create secondary y-axis
