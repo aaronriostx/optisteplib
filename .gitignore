@@ -8,7 +8,7 @@ docs/build/
 *.cae*
 *err.*
 *out.*
-
+*archive_data*
 examples/**/*.png
 examples/**/*.gif
 
