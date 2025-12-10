@@ -64,7 +64,7 @@ bar_width = 0.025  # Width of each bar
 offset = bar_width  # Spacing between bars
 
 # Plot bars for each time point
-for i, t in enumerate(time):
+for i, t in enumerate(consistent_time_array):
     ax2.bar(t - offset, normalized_errors[0][i], bar_width, color=color1, alpha=0.6)
     ax2.bar(t, normalized_errors[1][i], bar_width, color=color2, alpha=0.6)
     ax2.bar(t + offset, normalized_errors[2][i], bar_width, color=color3, alpha=0.6)
