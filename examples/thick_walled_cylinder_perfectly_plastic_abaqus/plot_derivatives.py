@@ -48,43 +48,43 @@ plt.legend()
 plt.tight_layout()
 plt.savefig('sensitivity_wrt_sigma_y.png', dpi=300)
 
-import numpy as np
-import matplotlib.pyplot as plt
-from mpl_toolkits.mplot3d import Axes3D
+# import numpy as np
+# import matplotlib.pyplot as plt
+# from mpl_toolkits.mplot3d import Axes3D
 
-# Your data setup
-iterations = 5
-time_points = 10
+# # Your data setup
+# iterations = 5
+# time_points = 10
 
-iteration_nums = np.arange(1, iterations + 1)
-time = np.linspace(0, 1, time_points)
+# iteration_nums = np.arange(1, iterations + 1)
+# time = np.linspace(0, 1, time_points)
 
-# Swap the order: Iteration on x-axis, Time on y-axis
-I, T = np.meshgrid(iteration_nums, time)
+# # Swap the order: Iteration on x-axis, Time on y-axis
+# I, T = np.meshgrid(iteration_nums, time)
 
-# Your error values - shape: (5 iterations, 10 time points)
-error_values = np.random.rand(iterations, time_points) * 10 + 0.1
+# # Your error values - shape: (5 iterations, 10 time points)
+# error_values = np.random.rand(iterations, time_points) * 10 + 0.1
 
-# Create the 3D plot
-fig = plt.figure(figsize=(12, 8))
-ax = fig.add_subplot(111, projection='3d')
+# # Create the 3D plot
+# fig = plt.figure(figsize=(12, 8))
+# ax = fig.add_subplot(111, projection='3d')
 
-# Plot lines for each iteration (error vs. time)
-for i in range(iterations):
-    ax.plot(iteration_nums[i] * np.ones(time_points), 
-            time, 
-            error_values[i, :], 
-            color='blue', linewidth=2, alpha=0.8)
+# # Plot lines for each iteration (error vs. time)
+# for i in range(iterations):
+#     ax.plot(iteration_nums[i] * np.ones(time_points), 
+#             time, 
+#             error_values[i, :], 
+#             color='blue', linewidth=2, alpha=0.8)
     
-wire = ax.plot_wireframe(I, T, error_values.T, color='black',
-                         linewidth=1.5, alpha=0.1)
+# wire = ax.plot_wireframe(I, T, error_values.T, color='black',
+#                          linewidth=1.0, alpha=0.1)
 
-ax.set_xlabel('Iteration', fontsize=12)
-ax.set_ylabel('Time (seconds)', fontsize=12)
-ax.set_zlabel('Error Value', fontsize=12)
-ax.set_title('Error vs Time for Each Iteration', fontsize=14)
+# ax.set_xlabel('Iteration', fontsize=12)
+# ax.set_ylabel('Time (seconds)', fontsize=12)
+# ax.set_zlabel('Error Value', fontsize=12)
+# ax.set_title('Error vs Time for Each Iteration', fontsize=14)
 
-ax.view_init(elev=20, azim=45)
+# ax.view_init(elev=20, azim=45)
 
-plt.tight_layout()
-plt.show()
+# plt.tight_layout()
+# plt.show()
