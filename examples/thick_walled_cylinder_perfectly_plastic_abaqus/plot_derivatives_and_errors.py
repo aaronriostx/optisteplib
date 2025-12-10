@@ -71,6 +71,7 @@ for i, t in enumerate(consistent_time_array):
 
 ax2.set_ylabel('Normalized Truncation Error', fontsize=12, color='black')
 ax2.tick_params(axis='y', labelcolor='black')
+ax2.set_yscale('log')  # Set secondary y-axis to logarithmic scale
 
 # Set title
 plt.title('Returned sensitivity and error estimates', fontsize=14, fontweight='bold')
