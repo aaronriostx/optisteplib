@@ -25,13 +25,13 @@ proj_method_data= np.load('projection_method_progress_data.npz')
 abs_max = 0.0033 # Hard-coded
 
 # Get last derivatives and errors
-combined_derivs = [curtis_reid_data['deriv'][-1, -1],
+combined_derivs = np.array([curtis_reid_data['deriv'][-1, -1],
                    auto_dx_data['deriv'][-1, -1],
-                   proj_method_data['deriv'][-1, -1]]
+                   proj_method_data['deriv'][-1, -1]])
 
-combined_errors = [curtis_reid_data['epsilon_t_all'][-1, -1],
+combined_errors = np.array([curtis_reid_data['epsilon_t_all'][-1, -1],
                    auto_dx_data['TE_all'][-1, -1],
-                   proj_method_data['TE_all'][-1, -1]]
+                   proj_method_data['TE_all'][-1, -1]])
 
 # Normalize derivatives and errors
 sensitivities = (sigma_y/abs_max)*combined_derivs
