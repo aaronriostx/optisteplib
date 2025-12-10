@@ -92,9 +92,6 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
     iters = 0
     valid_truncation_flag = np.zeros(nvars, dtype=bool)
     d = 1 # Order of derivative
-    TE_prev = 0
-    TE_norm = np.zeros(nvars)
-    Cn_norm = np.zeros(nvars)
 
     # Check if perturbation_flags was passed
     if perturbation_flags is None:
@@ -149,6 +146,13 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
         roundoff_error_data = np.empty((0, nvars))
         truncation_error_all_data = np.empty((0, deriv_opt.shape[0], deriv_opt.shape[1]))
         roundoff_error_all_data = np.empty((0, deriv_opt.shape[0], deriv_opt.shape[1]))
+
+    # Initialize state-dependent variables
+    Cn = np.zeros((nvars, deriv_opt.shape[1]))
+    TE = np.zeros((nvars, deriv_opt.shape[1]))
+    TE_prev = np.zeros((nvars, deriv_opt.shape[1]))
+    TE_norm = np.zeros(nvars)
+    Cn_norm = np.zeros(nvars)
     
     # Using try and finally to optionally export progress data
     try:
@@ -183,7 +187,9 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
                 FD2 = jacobian(f, x, h1, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
 
             # Compute the truncation error and condition error estimate. (TE=Cn*h**n)
-            TE, Cn = t_error_estimate(FD1, FD2, h0, step_size_reduction_ratio, n)
+            TE_temp, Cn_temp = t_error_estimate(FD1, FD2, h0, step_size_reduction_ratio, n)
+            Cn[perturbed_indices_intermediate, :] = Cn_temp[perturbed_indices_intermediate, :]
+            TE[perturbed_indices_intermediate, :] = TE_temp[perturbed_indices_intermediate, :]
 
             # Compute the truncation and roundoff error to optimize to
             if optimize_max_gradient == True:
@@ -287,6 +293,8 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
                        
                         # Save the truncation error for the particular derivative
                         TE_norm[te_idx] = TE_opt_norm[te_idx]
+                        TE[te_idx, :] = TE_opt[te_idx, :]
+                        Cn[te_idx, :] = Cn_opt[te_idx, :]
 
                         # Update perturbation flags to stop perturbing variable that already has an optimal step size assigned
                         perturbation_flags[te_idx] = 0
@@ -332,11 +340,11 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
             
             # Update the step size and go back to beginnning
             h0[perturbed_indices_intermediate] = h1[perturbed_indices_intermediate]
-            FD1 = FD2
+            FD1[perturbed_indices_intermediate, :] = FD2[perturbed_indices_intermediate, :]
 
             # Update iters and TE error variables
             iters += 1
-            TE_prev = TE
+            TE_prev[perturbed_indices_intermediate, :] = TE[perturbed_indices_intermediate, :]
 
         # Out of the while loop means that some of the perturbed variables do not have an optimal step size
         # Replace 0 entries in h_opt and deriv_opt with last tested step sizes
