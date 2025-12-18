@@ -20,7 +20,7 @@ pi = 10 # Pa
 po = 1000 # Pa
 
 # Define array for external pressure
-po_array = np.array([0, 1, 10])
+po_array = np.array([0, 1, 10, 100, 1000])
 
 # Define the 1d mesh
 r_points = np.linspace(ri, ro, num=20)
