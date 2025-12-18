@@ -23,7 +23,7 @@ po = 1000 # Pa
 po_array = np.array([0, 1, 10])
 
 # Define the 1d mesh
-r_points = np.linspace(10, 20, num=21, endpoint=True)
+r_points = np.linspace(ri, ro, num=20)
 r_points_fea = np.linspace(10, 20, num=21, endpoint=True)
 
 # Define labels for parameter substitution
