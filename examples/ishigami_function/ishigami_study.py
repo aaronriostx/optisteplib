@@ -48,16 +48,16 @@ max_calls = 15
 max_iters = 0 
 
 # Use default optistep parameters and compute derivatives
-h_opt_CR2, deriv_CR2 = opti.curtis_reid(ishigami, X, max_iters=max_iters, verbose=True, progress_data=True)
+h_opt_CR2, deriv_CR2 = opti.curtis_reid(ishigami, X, max_function_calls=max_calls, verbose=True, progress_data=True)
 CR2_f_calls = np.load('curtis_reid_progress_data.npz')['f_calls'][-1]
 
-h_opt_GM2, deriv_GM2 = opti.gill_murray(ishigami, X, max_iters=max_iters, verbose=True, progress_data=True)
+h_opt_GM2, deriv_GM2 = opti.gill_murray(ishigami, X, max_function_calls=max_calls, verbose=True, progress_data=True)
 GM2_f_calls = np.load('gill_murray_progress_data.npz')['f_calls'][-1]
 
-h_opt_ADX2, deriv_ADX2 = opti.auto_dx(ishigami, X, max_iters=max_iters, verbose=True, progress_data=True)
+h_opt_ADX2, deriv_ADX2 = opti.auto_dx(ishigami, X, max_function_calls=max_calls, verbose=True, progress_data=True)
 ADX2_f_calls = np.load('autodx_progress_data.npz')['f_calls'][-1]
 
-h_opt_proj2, deriv_proj2 = opti.projection_method(ishigami, X, max_iters=max_iters, verbose=True, progress_data=True)
+h_opt_proj2, deriv_proj2 = opti.projection_method(ishigami, X, max_function_calls=max_calls, verbose=True, progress_data=True)
 PROJ2_f_calls = np.load('projection_method_progress_data.npz')['f_calls'][-1]
 
 # Compute relative errors (%)
@@ -71,22 +71,20 @@ fig, axes = plt.subplots(1, 2, figsize=(8,3), dpi=300, sharey=True)
 axes = axes.flatten()
 
 # Example data
-datapoints = ['Curtis-Reid', 'Gill-Murray', 'AutoDX', 'Proj. Method']
+datapoints = ['Curtis-Reid', 'AutoDX', 'Proj. Method']
 
 # Errors for each method at each datapoint
-errors = np.array([[rel_error_CR, rel_error_GM, rel_error_ADX, rel_error_proj],
-                   [rel_error_CR2, rel_error_GM2, rel_error_ADX2, rel_error_proj2]])
+errors = np.array([[rel_error_CR, rel_error_ADX, rel_error_proj],
+                   [rel_error_CR2, rel_error_ADX2, rel_error_proj2]])
 
 # Set up bar positions
 x = np.arange(len(datapoints))  # positions for D1, D2, D3
 width = 0.25  # width of each bar
 
-max_fcn_calls = ['None', '1']
+max_fcn_calls = ['None', f'{max_calls}']
 
-func_calls = [100, 90, 80, 76]
-
-ishigami_calls = np.array([[CR_f_calls, GM_f_calls, ADX_f_calls, PROJ_f_calls],
-                          [CR2_f_calls, GM2_f_calls, ADX2_f_calls, PROJ2_f_calls]])
+ishigami_calls = np.array([[CR_f_calls, ADX_f_calls, PROJ_f_calls],
+                          [CR2_f_calls, ADX2_f_calls, PROJ2_f_calls]])
 
 # Create the grouped bars
 for i, ax in enumerate(axes):
@@ -105,17 +103,17 @@ for i, ax in enumerate(axes):
 
     else:
         ax2.set_yticks([])
-    ax2.set_ylim([0, 100])
+    ax2.set_ylim([0, 80])
 
     # Add labels and formatting
     if i == 0:
         ax.set_ylabel('Relative error [%]')
-    ax.set_title(f'Case {i+1}: Max iterations: {max_fcn_calls[i]}')
+    ax.set_title(f'Case {i+1}: Max f. calls: {max_fcn_calls[i]}')
     ax.set_xticks(x)
     ax.set_xticklabels(datapoints)
     ax.set_xticklabels(datapoints, rotation=45, fontsize=8)
     ax.set_yscale("log")
-    ax.set_ylim([10**(-14), 10**(0)])
+    ax.set_ylim([10**(-14), 10**(2)])
     ax.legend(ncol=3, fontsize=10, loc="upper center")
 
 plt.tight_layout()
