@@ -136,7 +136,7 @@ for idx, po in enumerate(po_array):
     plt.plot(r_points, radial_displacement_array, 'k', label='Analytical')
 
     # Plot FEA
-    plt.plot(r_points_fea, radial_displacement_FEA, 'r-', label='Abaqus')
+    plt.plot(r_points_fea, radial_displacement_FEA, 'ro', label='Abaqus')
 
     # Plot settings
     plt.legend()
