@@ -1,6 +1,12 @@
+import os
+import subprocess
+
+import h5py as h5
 import numpy as np
 import optistep as opti
 import matplotlib.pyplot as plt
+
+from datetime import datetime
 
 # Import the twc equations
 from examples.analytical_twc.twc_equations import *
