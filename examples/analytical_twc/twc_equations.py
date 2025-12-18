@@ -1,6 +1,6 @@
 import numpy as np
 
-def radial_displacement(PARAMS):
+def radial_displacement(PARAMS, num_nodes=20):
 
     # Define model parameters
     E = PARAMS[0]
@@ -11,7 +11,7 @@ def radial_displacement(PARAMS):
     po = PARAMS[5]
 
     # Define the 1d mesh
-    r_points = np.linspace(ri, ro, num=20)
+    r_points = np.linspace(ri, ro, num=num_nodes, endpoint=True)
 
     # Compute radial displacement
     A = ((ri**2)*(ro**2)*(po-pi))/((ro**2)-(ri**2))

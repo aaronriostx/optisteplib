@@ -22,9 +22,9 @@ po = 1000 # Pa
 # Define array for external pressure
 po_array = np.array([0, 1, 10, 100, 1000])
 
-# Define the 1d mesh
-r_points = np.linspace(ri, ro, num=20)
-r_points_fea = np.linspace(10, 20, num=21, endpoint=True)
+# Define the 1d mesh for analytical and FEA
+num_nodes = 21
+r_points = np.linspace(10, 20, num=num_nodes, endpoint=True)
 
 # Define labels for parameter substitution
 parameter_labels = ["E", "nu", "ri", "ro", "pi", "po"]
@@ -121,22 +121,23 @@ def twc_model(PARAMS, parameter_labels=parameter_labels,
 for idx, po in enumerate(po_array):
 
     # Initialize figure
-    plt.figure(figsize=(3,3), dpi=300)
+    plt.figure(figsize=(4,4), dpi=300)
 
     # Define the parameter array
     PARAMS = np.array([E, nu, ri, ro, pi, po])
 
     # Solve with analytical 
-    radial_displacement_array = radial_displacement(PARAMS)
+    radial_displacement_analytical = radial_displacement(PARAMS, num_nodes=num_nodes)
 
     # Solve with Abaqus
     radial_displacement_FEA = twc_model(PARAMS)
 
     # Plot analytical 
-    plt.plot(r_points, radial_displacement_array, 'k', label='Analytical')
+    plt.plot(r_points, radial_displacement_analytical, 'k', alpha=0.3)
+    plt.scatter(r_points, radial_displacement_analytical, marker='o', facecolors='none', edgecolors='black', label='Analytical', zorder=2)
 
     # Plot FEA
-    plt.plot(r_points_fea, radial_displacement_FEA, 'ro', label='Abaqus')
+    plt.scatter(r_points, radial_displacement_FEA, marker='x', facecolors='none', edgecolors='red', label='Abaqus', zorder=2)
 
     # Plot settings
     plt.legend()
