@@ -137,9 +137,10 @@ for idx, po in enumerate(po_array):
     plt.scatter(r_points, radial_displacement_analytical, marker='o', facecolors='none', edgecolors='black', label='Analytical', zorder=2)
 
     # Plot FEA
-    plt.scatter(r_points, radial_displacement_FEA, marker='x', edgecolors='red', label='Abaqus', zorder=2)
+    plt.scatter(r_points, radial_displacement_FEA, marker='x', facecolors='red', label='Abaqus', zorder=2)
 
     # Plot settings
+    plt.title(f'Ext. Pressure $P_o$: {po:.2f}')
     plt.legend()
     plt.xlabel('Radial cooordinate, $r$ [m]', fontsize=16)
     plt.ylabel('Radial displacement, $u_{r}(r)$ [m]', fontsize=16)
