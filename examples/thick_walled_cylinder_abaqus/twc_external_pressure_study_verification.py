@@ -137,7 +137,7 @@ for idx, po in enumerate(po_array):
     plt.scatter(r_points, radial_displacement_analytical, marker='o', facecolors='none', edgecolors='black', label='Analytical', zorder=2)
 
     # Plot FEA
-    plt.scatter(r_points, radial_displacement_FEA, marker='x', facecolors='none', edgecolors='red', label='Abaqus', zorder=2)
+    plt.scatter(r_points, radial_displacement_FEA, marker='x', edgecolors='red', label='Abaqus', zorder=2)
 
     # Plot settings
     plt.legend()
