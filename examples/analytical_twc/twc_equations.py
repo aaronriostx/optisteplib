@@ -205,3 +205,47 @@ def DuDro_analytical(PARAMS):
     deriv = dudro + (dudr*DrDro) 
 
     return deriv
+
+def radial_stress(PARAMS, num_nodes=20):
+
+    # Define model parameters
+    E = PARAMS[0]
+    nu = PARAMS[1]
+    ri = PARAMS[2]
+    ro = PARAMS[3]
+    pi = PARAMS[4]
+    po = PARAMS[5]
+
+    # Define the 1d mesh
+    r_points = np.linspace(ri, ro, num=num_nodes, endpoint=True)
+
+    # Compute constants
+    A = ((ri**2)*(ro**2)*(po-pi))/((ro**2)-(ri**2))
+    B = (((ri**2)*pi) - ((ro**2)*po) )/((ro**2)-(ri**2))
+
+    # Compute stress
+    sigma_r = A/(r_points**2) + B
+    
+    return sigma_r
+
+def hoop_stress(PARAMS, num_nodes=20):
+
+    # Define model parameters
+    E = PARAMS[0]
+    nu = PARAMS[1]
+    ri = PARAMS[2]
+    ro = PARAMS[3]
+    pi = PARAMS[4]
+    po = PARAMS[5]
+
+    # Define the 1d mesh
+    r_points = np.linspace(ri, ro, num=num_nodes, endpoint=True)
+
+    # Compute constants
+    A = ((ri**2)*(ro**2)*(po-pi))/((ro**2)-(ri**2))
+    B = (((ri**2)*pi) - ((ro**2)*po) )/((ro**2)-(ri**2))
+
+    # Compute stress
+    sigma_theta = -(A/(r_points**2)) + B
+    
+    return sigma_theta
