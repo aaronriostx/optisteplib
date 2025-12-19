@@ -147,3 +147,20 @@ for idx, po in enumerate(po_array):
     plt.tight_layout()
     plt.savefig(f'external_pressure_case_{idx}.png')
     plt.close()
+
+    # Initialize figure 2 
+    plt.figure(figsize=(4,4), dpi=300)
+
+    # Compute relative error at each point and plot
+    relative_error_profile = np.abs(radial_displacement_analytical - radial_displacement_FEA)/np.abs(radial_displacement_analytical)
+    relative_error_profile = 100*relative_error_profile
+    plt.plot(r_points, relative_error_profile, 'ro-')
+
+    # Plot settings
+    plt.title(f'Ext. Pressure $P_o$: {po:.1f} Pa')
+    plt.legend()
+    plt.xlabel('Radial cooordinate, $r$ [m]', fontsize=16)
+    plt.ylabel('Relative Error [%]', fontsize=16)
+    plt.tight_layout()
+    plt.savefig(f'external_pressure_case_{idx}_relative_error.png')
+    plt.close()
