@@ -158,7 +158,6 @@ for idx, po in enumerate(po_array):
 
     # Plot settings
     plt.title(f'Ext. Pressure $P_o$: {po:.1f} Pa')
-    plt.legend()
     plt.xlabel('Radial cooordinate, $r$ [m]', fontsize=16)
     plt.ylabel('Relative Error [%]', fontsize=16)
     plt.yscale("log")
