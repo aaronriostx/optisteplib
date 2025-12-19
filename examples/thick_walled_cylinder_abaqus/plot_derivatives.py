@@ -83,7 +83,7 @@ fig.tight_layout()
 plt.savefig('twc_derivative_profiles.png', dpi=300)
 
 # Second plot. Same figures but now plotting relative error profiles for each sensitivity
-fig, axes = plt.subplots(2, 3, figsize=(10,5), dpi=300)
+fig, axes = plt.subplots(2, 3, figsize=(10,5), dpi=300, sharey=True)
 axes = axes.flatten()
 
 # Plot data
@@ -99,9 +99,13 @@ for i, ax in enumerate(axes):
     ax.scatter(r_points, rel_error_GM, marker='+', label='Gill-Murray', zorder=2)
     ax.scatter(r_points, rel_error_ADX, marker='x', label='AutoDX', zorder=2)
     ax.scatter(r_points, rel_error_PROJ, marker='s', facecolors='none', edgecolors='purple', label='Proj. Method', zorder=2)
+    
+    if (i == 0) or (i == 3):
+        ax.set_ylabel(f'{deriv_param_labels[i]} Rel. Error [%]', fontsize=16)
+
     if i >= 3:
         ax.set_xlabel('Radial cooordinate, $r$ [m]')
-    ax.set_ylabel(f'{deriv_param_labels[i]} Rel. Error [%]', fontsize=16)
+    
     ax.tick_params(axis="y")
     ax.set_yscale("log")
     ax.set_ylim([10**(-5), 10**(0)])
