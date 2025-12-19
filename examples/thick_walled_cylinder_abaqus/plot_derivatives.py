@@ -103,7 +103,7 @@ for i, ax in enumerate(axes):
         ax.set_xlabel('Radial cooordinate, $r$ [m]')
     ax.set_ylabel(f'{deriv_param_labels[i]} Rel. Error [%]', fontsize=16)
     ax.tick_params(axis="y")
-    ax.set_xscale("log")
+    ax.set_yscale("log")
 
 # Create one shared legend
 fig.legend(
