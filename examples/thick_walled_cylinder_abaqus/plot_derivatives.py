@@ -83,7 +83,7 @@ fig.tight_layout()
 plt.savefig('twc_derivative_profiles.png', dpi=300)
 
 # Second plot. Same figures but now plotting relative error profiles for each sensitivity
-fig, axes = plt.subplots(2, 3, figsize=(8,10), dpi=300)
+fig, axes = plt.subplots(2, 3, figsize=(10,5), dpi=300)
 axes = axes.flatten()
 
 # Plot data
