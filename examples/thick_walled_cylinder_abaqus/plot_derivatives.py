@@ -116,7 +116,7 @@ fig.legend(
 )
 
 # Plot settings
-fig.tight_layout()
+# fig.tight_layout()
 plt.savefig('twc_derivative_profiles_relative_error.png', dpi=300)
 
 # # First let's interpolate
