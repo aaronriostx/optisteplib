@@ -101,7 +101,7 @@ for i, ax in enumerate(axes):
     ax.scatter(r_points, rel_error_PROJ, marker='s', facecolors='none', edgecolors='purple', label='Proj. Method', zorder=2)
     
     if (i == 0) or (i == 3):
-        ax.set_ylabel(f'{deriv_param_labels[i]} Rel. Error [%]', fontsize=16)
+        ax.set_ylabel(f'Rel. Error [%]', fontsize=16)
 
     if i >= 3:
         ax.set_xlabel('Radial cooordinate, $r$ [m]')
