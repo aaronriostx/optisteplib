@@ -1,6 +1,8 @@
 import numpy as np
 import optistep as opti
 import matplotlib.pyplot as plt
+from matplotlib import cm
+from matplotlib.colors import BoundaryNorm, ListedColormap
 
 import math
 
@@ -15,6 +17,13 @@ def radial_displacement_truncated(PARAMS, num_accurate_decimals=None):
     if num_accurate_decimals:
         ur_ri = truncate_decimals(ur_ri, num_accurate_decimals)
     return np.array([ur_ri])
+
+# Specific function to automatically truncate dudE at the inner radius
+def dudE_truncated(PARAMS, num_accurate_decimals=None):
+    dudE_ri = dudE_analytical(PARAMS)[0]
+    if num_accurate_decimals:
+        dudE_ri = truncate_decimals(dudE_ri, num_accurate_decimals)
+    return np.array([dudE_ri])
 
 
 # Import the twc equations
@@ -80,13 +89,84 @@ for num_a_d in num_accurate_decimals_array:
     relative_h_opt_array.append(relative_h_opt)
     sensitivity_array.append(sensitivity)
 
-# Make a plot
+# Create figure with 2 subplots
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 5), dpi=200)
 
-plt.figure(figsize=(5,5), dpi=300)
-plt.plot(num_accurate_decimals_array, TOTAL_error_normalized_array, 'o-')
-plt.gca().invert_xaxis()
-plt.xlabel('Num. of accurate decimals')
-plt.ylabel('Normalized Truncation Error, $TE_{E}^{u_{r}}$ [%]')
-plt.xticks(range(1,17))
-plt.yscale('log')
+# First subplot
+ax1.plot(num_accurate_decimals_array, TE_normalized_array, 'o-')
+ax1.set_xlabel('Num. of accurate decimals')
+ax1.set_ylabel('Normalized Truncation Error, $TE_{E}^{u_{r}}$ [%]')
+ax1.grid(True)
+ax1.invert_xaxis()
+ax1.set_yscale('log')
+ax1.set_xticks(range(1,17))
+
+# Second subplot
+ax2.plot(num_accurate_decimals_array, sensitivity_array, 'o-')
+ax2.set_xlabel('Num. of accurate decimals')
+ax2.set_ylabel('Normalized sensitivity [%]')
+ax2.grid(True)
+ax2.invert_xaxis()
+ax2.set_xticks(range(1,17))
+
+# Adjust layout to prevent overlap
+plt.tight_layout()
 plt.show()
+
+# Another study. A simple step size sweep and vary number of accurate decimal places
+h_sweep = np.logspace(-12, 5, num=200)
+num_accurate_decimals_array = np.arange(1,17)
+# Initalize figure
+fig, ax = plt.subplots(figsize=(8, 5), dpi=200)
+
+# Choose a colormap
+cmap = cm.get_cmap('coolwarm')  # You can use 'plasma', 'coolwarm', 'jet', etc.
+bounds = np.arange(16 + 1)  # [0, 1, 2, ..., 16]
+norm = BoundaryNorm(bounds, cmap.N)
+
+for i, num_a_d in enumerate(num_accurate_decimals_array):
+
+    # Compute analytical dudE given a fixed number of accurate decimals
+    dudE_analytical_ri = dudE_truncated(PARAMS)
+
+    # Initial FD array
+    dudE_FD_array = []
+
+    # Sweep through step sizes
+    for h in h_sweep:
+        h_input = np.ones(len(PARAMS))*h
+        p_flags = np.zeros(len(PARAMS))
+        p_flags[0] = 1
+        f_kwargs = {
+        'num_accurate_decimals': num_a_d}
+
+        # Compute FD given a fixed number of accurate decimals and append
+        dudE_FD = opti.jacobian(radial_displacement_truncated, PARAMS, h_input, perturbation_flags=p_flags, **f_kwargs)[0]
+        dudE_FD_array.append(dudE_FD)
+    
+    # Compute relative error [%]
+    relative_error = (np.abs(dudE_analytical_ri - dudE_FD_array)/np.abs(dudE_analytical_ri))*100
+
+    # Set line color
+    color = cmap(norm(i))
+
+    # Plot data
+    plt.plot(h_sweep, relative_error, color=color, label=f'Num. of accurate decimals: {num_a_d}')
+
+# Plot settings
+# Add colorbar
+sm = cm.ScalarMappable(cmap=cmap, norm=norm)
+sm.set_array([])  # Required for the colorbar to work
+cbar = plt.colorbar(sm, ax=ax, boundaries=bounds, ticks=np.arange(16))
+cbar.set_label('Num. of accurate decimals', rotation=270, labelpad=20)
+
+plt.xlabel('h')
+plt.ylabel('Relative error [%]')
+plt.xscale("log")
+plt.yscale("log")
+plt.xlim([10**(-5), 10**(5)])
+plt.gca().invert_xaxis()
+plt.tight_layout()
+plt.show()
+
+
