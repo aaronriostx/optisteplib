@@ -169,7 +169,7 @@ def DuDri_analytical(PARAMS, num_nodes=20):
     dudr = first_term + second_term
 
     # Assume that DrDri is 1
-    DrDri = 1 - np.arange(0, (20), 1)/(20-1)
+    DrDri = 1 - np.arange(0, (num_nodes), 1)/(num_nodes-1)
 
     deriv = dudri + (dudr*DrDri) 
 
@@ -200,7 +200,7 @@ def DuDro_analytical(PARAMS, num_nodes=20):
     dudr = first_term + second_term
 
     # Assume that DrDro is 1
-    DrDro = np.arange(0, (20), 1)/(20-1)
+    DrDro = np.arange(0, (num_nodes), 1)/(num_nodes-1)
 
     deriv = dudro + (dudr*DrDro) 
 
