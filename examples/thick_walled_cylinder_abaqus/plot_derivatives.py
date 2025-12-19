@@ -104,6 +104,7 @@ for i, ax in enumerate(axes):
     ax.set_ylabel(f'{deriv_param_labels[i]} Rel. Error [%]', fontsize=16)
     ax.tick_params(axis="y")
     ax.set_yscale("log")
+    ax.set_ylim([10**(-5), 10**(1)])
 
 # Create one shared legend
 fig.legend(
