@@ -158,7 +158,7 @@ def DuDri_analytical(PARAMS, num_nodes=20):
     r_points = np.linspace(ri, ro, num=num_nodes, endpoint=True)
 
     # Compute partial wrt ri
-    dudri = dudri_analytical(PARAMS)
+    dudri = dudri_analytical(PARAMS, num_nodes=num_nodes)
 
     # Compute partial wrt r
     A = ((ri**2)*(ro**2)*(po-pi))/((ro**2)-(ri**2))
@@ -189,7 +189,7 @@ def DuDro_analytical(PARAMS, num_nodes=20):
     r_points = np.linspace(ri, ro, num=num_nodes, endpoint=True)
 
     # Compute partial wrt ro
-    dudro = dudro_analytical(PARAMS)
+    dudro = dudro_analytical(PARAMS, num_nodes=num_nodes)
 
     # Compute partial wrt r
     A = ((ri**2)*(ro**2)*(po-pi))/((ro**2)-(ri**2))
