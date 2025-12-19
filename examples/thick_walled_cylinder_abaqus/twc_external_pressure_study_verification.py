@@ -161,6 +161,7 @@ for idx, po in enumerate(po_array):
     plt.legend()
     plt.xlabel('Radial cooordinate, $r$ [m]', fontsize=16)
     plt.ylabel('Relative Error [%]', fontsize=16)
+    plt.yscale("log")
     plt.tight_layout()
     plt.savefig(f'external_pressure_case_{idx}_relative_error.png')
     plt.close()
