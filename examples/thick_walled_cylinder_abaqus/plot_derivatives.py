@@ -142,7 +142,7 @@ method_labels = []
 error_norms = np.zeros((6,4))
 
 # Specify the option for np.linalg.norm
-norm_option = np.inf 
+norm_option = 2
 
 # Plot data
 for i, ax in enumerate(axes):
@@ -154,10 +154,10 @@ for i, ax in enumerate(axes):
     rel_error_PROJ = (np.abs(J[i, :] - proj_method_derivs['derivatives'][i, :])/np.abs(J[i, :] ))
 
     # Compute error norms
-    error_norm_CR = np.linalg.norm(rel_error_CR, ord=norm_option)*100
-    error_norm_GM = np.linalg.norm(rel_error_GM, ord=norm_option)*100
-    error_norm_ADX = np.linalg.norm(rel_error_ADX, ord=norm_option)*100
-    error_norm_PROJ = np.linalg.norm(rel_error_PROJ, ord=norm_option)*100
+    error_norm_CR = np.linalg.norm(rel_error_CR, ord=norm_option)/np.sqrt(len(rel_error_CR))*100
+    error_norm_GM = np.linalg.norm(rel_error_GM, ord=norm_option)/np.sqrt(len(rel_error_CR))*100
+    error_norm_ADX = np.linalg.norm(rel_error_ADX, ord=norm_option)/np.sqrt(len(rel_error_CR))*100
+    error_norm_PROJ = np.linalg.norm(rel_error_PROJ, ord=norm_option)/np.sqrt(len(rel_error_CR))*100
 
     # Append to error_norms
     error_norms[i,:] = np.array([error_norm_CR, error_norm_GM, error_norm_ADX, error_norm_PROJ])
