@@ -40,10 +40,6 @@ def generate_error_norm_array(npz_filename, module, reference_array, parameter_i
     h_history = np.array(h_history)
     print(h_history)
 
-    # Replace last step size with optimal step size. temporary fix 
-    # h_history[-1] = h_opt[0]
-    # h_history = np.delete(h_history, 0)
-
     # Format the step size into a relative step size of E and make it into a percentage
     h_history = (1/PARAMS[0])*h_history*100 
 
@@ -131,20 +127,20 @@ plt.text(arbitrary_f_calls_point1_percent*shift_factor_x, error_norm_point1_perc
 
 def place_point_labels(f_calls, error_norms, h, color, shift_x=1e-16, shift_y=0.5, fs=6):
     for xi, yi, hi in zip(f_calls, error_norms, h):
-        plt.text(xi+(xi*(shift_x)), yi-(yi*(shift_y)), f"{hi:1.0e} %", fontsize=fs, ha='center', va='top', color=color)
+        plt.text(xi+(xi*(shift_x)), yi-(yi*(shift_y)), f"{hi:1.1e} %", fontsize=fs, ha='center', va='top', color=color)
     return
 
 plt.plot(f_calls_curtis_reid, error_norm_curtis_reid, 'o-', label='Curtis-Reid', color='blue')
-place_point_labels(f_calls_curtis_reid, error_norm_curtis_reid, h_curtis_reid, 'blue', shift_x=0.1)
+place_point_labels(f_calls_curtis_reid, error_norm_curtis_reid, h_curtis_reid, 'blue', shift_x=0.1, shift_y=0.6)
 
-plt.plot(f_calls_gill_murray[1:], error_norm_gill_murray[1:], 'o-', label='Gill-Murray', color='purple')
-place_point_labels(f_calls_gill_murray[1:], error_norm_gill_murray[1:], h_gill_murray[1:], color='purple', shift_x=0.22, shift_y=0)
+plt.plot(f_calls_gill_murray[-1:], error_norm_gill_murray[-1:], 'o-', label='Gill-Murray', color='purple')
+place_point_labels(f_calls_gill_murray[-1:], error_norm_gill_murray[-1:], h_gill_murray[-1:], color='purple', shift_x=0.22, shift_y=0)
 
 plt.plot(f_calls_autodx, error_norm_autodx, 'o-', label='AutoDX', color='green')
 place_point_labels(f_calls_autodx, error_norm_autodx, h_auto_dx, 'green')
 
 plt.plot(f_calls_projection_method, error_norm_projection_method, 'o-', label='Proj. Method', color='red')
-place_point_labels(f_calls_projection_method, error_norm_projection_method, h_projection_method, 'red', shift_x=0.25, shift_y=0.01)
+place_point_labels(f_calls_projection_method, error_norm_projection_method, h_projection_method, 'red', shift_x=-0.11, shift_y=0.6)
 
 plt.yscale("log")
 plt.xlabel("Function calls")
@@ -154,7 +150,7 @@ else:
     plt.ylabel("Relative Error [%]")
 plt.xlim([0, 20])
 plt.xticks(range(1,20))
-plt.ylim([10**(-10), 10**(4)])
+plt.ylim([10**(-10), 10**(2)])
 plt.legend()
 plt.tight_layout()
 plt.savefig('error_plot_twc.png')
