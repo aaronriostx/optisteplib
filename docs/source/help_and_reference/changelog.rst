@@ -23,6 +23,8 @@
 .. _PR-27: https://github.com/aaronriostx/optisteplib/pull/27
 .. _Issue-31: https://github.com/aaronriostx/optisteplib/issues/31
 .. _PR-32: https://github.com/aaronriostx/optisteplib/pull/32
+.. _Issue-33: https://github.com/aaronriostx/optisteplib/issues/33
+.. _PR-34: https://github.com/aaronriostx/optisteplib/pull/34
 
 #########
 Changelog
@@ -47,6 +49,8 @@ Internal Changes
 - Updating jacobian and hessian functions to require f0 evaluation to prevent duplicate evaluations (Issue-19_, PR-22_)
 - Adding projection method and perturbation flags feature to all optistep modules (Issue-24_, PR-27_)
 - Adding feature to report progress data. Still need to find out how to handle function calls properly (Issue-31_, PR-32_)
+- Adding feature to optimize with respect to max gradient. Not applicable to Gill-Murray algorithm. (Issue-33_, PR-34_)
+
 Documentation
 =============
 - Added project logo to sphinx documentation and README. (Issue-3_, PR-4_)
