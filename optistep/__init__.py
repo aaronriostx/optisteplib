@@ -18,7 +18,7 @@ welcome_logo = r"""
 ██║   ██║██╔═══╝    ██║   ██║╚════██║   ██║   ██╔══╝  ██╔═══╝ ██║     ██║██╔══██╗
 ╚██████╔╝██║        ██║   ██║███████║   ██║   ███████╗██║     ███████╗██║██████╔╝
  ╚═════╝ ╚═╝        ╚═╝   ╚═╝╚══════╝   ╚═╝   ╚══════╝╚═╝     ╚══════╝╚═╝╚═════╝ 
-      A library for optimal step size search for accurate finite differences     
+      A library for optimal step size search and accurate finite differences     
                                                                                  
                                    v0.1.0-beta                                   
                               Author: G. Aaron Rios                              
