@@ -84,7 +84,8 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
         raise ValueError(f"Max function calls is less than the required minimum ({max_function_calls} < {minimum_f_calls})")
     
     # Compute a single initial step size
-    h0 = initial_step_size_CR(x, machine_epsilon, small_eps=small_eps)
+    h0 = np.zeros(x.size)
+    h0[perturbed_indices] = initial_step_size_CR(x, machine_epsilon, small_eps=small_eps)[perturbed_indices]
     if h_range == None:
         h_range = np.array([1e-3*h0, 1e3*h0])
 

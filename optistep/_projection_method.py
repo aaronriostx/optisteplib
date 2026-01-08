@@ -113,7 +113,8 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
     f = call_counter(f)
 
     # Compute the initial step size
-    h0 = initial_large_step_size(x, scale_factor, method, condition_error)
+    h0 = np.zeros(x.size)
+    h0[perturbed_indices] = initial_large_step_size(x, scale_factor, method, condition_error)[perturbed_indices]
 
     # Initialize optimal step size array
     h_opt = np.zeros(h0.size)
@@ -165,7 +166,7 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
             h1 = step_size_reduction_ratio*h0
         
             # Check if the step sizes are not smaller than machine precision
-            if (np.any(h0 <= h_limit)) or (np.any(h1 <= h_limit)):
+            if (np.any(h0[perturbed_indices] <= h_limit)) or (np.any(h1[perturbed_indices] <= h_limit)):
                 raise ValueError(f'Step sizes (h0,h1) are smaller than {h_limit}. Algorithm terminated.')
 
             # Check if we have budget for the jacobian call
