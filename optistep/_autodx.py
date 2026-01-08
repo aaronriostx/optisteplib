@@ -131,6 +131,8 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
         perturbation_flags = np.ones(nvars)
         if verbose == True:
             print('All passed variables flagged to be perturbed')
+    else:
+        perturbation_flags = np.copy(perturbation_flags)
     perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
 
     # Check number of minimum function evals

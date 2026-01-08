@@ -98,6 +98,8 @@ def projection_method(f, x, method='central', h_range=None, target_ratio=100,
         perturbation_flags = np.ones(nvars)
         if verbose == True:
             print('All passed variables flagged to be perturbed')
+    else:
+        perturbation_flags = np.copy(perturbation_flags)
     perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
     perturbed_indices_intermediate = np.copy(perturbed_indices)
 
