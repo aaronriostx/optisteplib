@@ -67,7 +67,7 @@ rel_error_ADX2 = relative_error(deriv_true, deriv_ADX2[:, 0])*100
 rel_error_proj2 = relative_error(deriv_true, deriv_proj2[:, 0])*100
 
 # Initialize figure
-fig, axes = plt.subplots(1, 2, figsize=(8,3), dpi=300, sharey=True)
+fig, axes = plt.subplots(1, 2, figsize=(8,3), dpi=300, sharey=False)
 axes = axes.flatten()
 
 # Example data
@@ -97,13 +97,13 @@ for i, ax in enumerate(axes):
     ax2.plot(ishigami_calls[i, :], 'bo-', label='Function Calls')
     ax2.tick_params(axis='y', labelcolor='blue')
 
-    if i ==1:
+    if i == 1:
         ax2.set_ylabel('Function Calls')
         ax2.set_ylabel('Function Calls', color='blue')
-
     else:
         ax2.set_yticks([])
-    ax2.set_ylim([0, 80])
+    ax2.set_ylim([0, 50])
+    ax2.set_yticks(np.arange(0, 51, 5))
 
     # Add labels and formatting
     if i == 0:
@@ -111,13 +111,18 @@ for i, ax in enumerate(axes):
     ax.set_title(f'Case {i+1}: Max f. calls: {max_fcn_calls[i]}')
     ax.set_xticks(x)
     ax.set_xticklabels(datapoints)
-    ax.set_xticklabels(datapoints, rotation=45, fontsize=8)
+    ax.set_xticklabels(datapoints, rotation=30, fontsize=8)
     ax.set_yscale("log")
     ax.set_ylim([10**(-14), 10**(2)])
-    ax.legend(ncol=3, fontsize=10, loc="upper center")
+    # ax.legend(ncol=3, fontsize=10, loc="upper center")
+
+# Create a single legend below the figure
+handles, labels = axes[0].get_legend_handles_labels()
+fig.legend(handles, labels, loc='lower center', ncol=3, bbox_to_anchor=(0.5, -0.15), fontsize=14)
+plt.subplots_adjust(bottom=0.15)
 
 plt.tight_layout()
-plt.savefig('ishigami_errors.png', dpi=300)
+plt.savefig('ishigami_errors.png', dpi=300, bbox_inches='tight')
 
 # # Perturbation flags study
 # ishigami_calls = np.zeros((4, 3))
