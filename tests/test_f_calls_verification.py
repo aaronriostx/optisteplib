@@ -24,11 +24,16 @@ func.reset_calls()
 opti.jacobian(func, X, h, method="central")
 print(func.calls)
 
-# Tests 
+# Tests
 def test_curtis_reid_calls():
     func.reset_calls()
     nvars = X.size
-    num_calls_check = (3*nvars) + 1
+    # With max_iters=0, one complete iteration is performed:
+    # - f0: 1 call
+    # - forward jacobian: nvars calls
+    # - central jacobian: 2*nvars calls
+    # - final central jacobian for updated derivatives: 2*nvars calls
+    num_calls_check = 1 + nvars + 2*nvars + 2*nvars
     opti.curtis_reid(func, X, verbose=True, max_iters=0)
     assert func.calls == num_calls_check
 opti.curtis_reid(func, X, verbose=True, max_iters=max_iters)

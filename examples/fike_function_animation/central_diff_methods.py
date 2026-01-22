@@ -81,15 +81,15 @@ b = 1
 ax.axvspan(a, b, color='r', alpha=0.2, lw=0)
 
 x = 10**(-1)
-y = 10**(-3)
-ax.text(x, y, 'Truncation Error', fontsize=11, bbox=props)
+y = 10**(-6)
+ax.text(x, y, 'Truncation Error', fontsize=12, bbox=props)
 
 a = 10**(-5) 
 b = 10**(-15)
 ax.axvspan(a, b, color='b', alpha=0.2, lw=0)
 
 x = 10**(-6)
-ax.text(x, y, 'Roundoff Error', fontsize=11, bbox=props)
+ax.text(x, y, 'Roundoff Error', fontsize=12, bbox=props)
 
 # Plot OptiStep data
 plt.plot(h_opt_CR, errors_CR[-1], 'ro', markersize=8, label='Curtis-Reid')
@@ -97,11 +97,12 @@ plt.plot(h_opt_ADX, errors_ADX[-1], 'rx', markersize=8, label='AutoDX')
 plt.plot(h_opt_PM, errors_PM[-1], 'rd', markersize=8, label='Proj. Method')
 
 # Plot settings
-ax.set_xlabel('Step size, h')
-ax.set_ylabel('Relative error')
+ax.set_xlabel('Step size, h', fontsize=18)
+ax.set_ylabel('Relative error', fontsize=18)
+ax.tick_params(labelsize=14)  # For all ticks
 ax.invert_xaxis()
 ax.set_xlim([1, 10**(-10)])
 ax.set_ylim([10**(-12), 1])
-ax.legend()
+ax.legend(fontsize=16)
 fig.tight_layout()
 plt.savefig('central_methods.png', dpi=300)

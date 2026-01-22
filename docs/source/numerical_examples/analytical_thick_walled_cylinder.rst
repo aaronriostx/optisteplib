@@ -67,8 +67,8 @@ The analytical displacement against the radial cooordinate is shown by executing
     plt.plot(r_points, radial_displacement_array, '-o')
 
     # Plot settings
-    plt.xlabel('Radial cooordinate, $r$')
-    plt.ylabel('Radial displacement, $u_{r}(r)$')
+    plt.xlabel('Radial cooordinate, $r$ [m]', fontsize=16)
+    plt.ylabel('Radial displacement, $u_{r}(r)$ [m]', fontsize=16)
     plt.tight_layout()
     plt.show()
 

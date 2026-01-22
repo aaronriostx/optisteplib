@@ -1,11 +1,9 @@
 #! /usr/bin/env python
 
-from functools import wraps
-
-import numpy as np
+import sys
 
 from ._finite_differences import *
-from ._utils import call_counter, compute_minimum_function_calls, MaxCallsExceeded
+from ._utils import call_counter, compute_minimum_function_calls, MaxCallsExceeded, check_function_call_budget, filter_by_abs_max
 
 np.seterr(divide='ignore', invalid='ignore')
 
@@ -92,8 +90,8 @@ def order_of_accuracy(order, d, method):
 
 def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
          TE_tol=0.01, max_iters=100, max_function_calls=100, desired_TE_error=None,
-         p_norm_order=2, verbose=False, h_limit=2**(-52), perturbation_flags=None, f0=None, 
-         progress_data=False, progress_filename='autodx_progress_data', *args, **kwargs):
+         p_norm_order=2, optimize_max_gradient=False, verbose=False, h_limit=2**(-52),
+         perturbation_flags=None, f0=None, progress_data=False, progress_filename='autodx_progress_data', *args, **kwargs):
     """
     Implements an iterative AutoDX-like algorithm to compute the optimize step size,
     and corresponding truncation error estimate for a given function 'f'.
@@ -108,6 +106,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
     :param int max_function_calls: (Optional) Maximum number of function calls for the algorithm (Default: 100).
     :param float or None desired_TE_error: (Optional) Desired truncation error threshold (Default: None).
     :param int p_norm_order: Order of the error p-norm. Defaults to L2 norm (Default: 2)
+    :param bool optimize_max_gradient: (Optional) Finds absolute max gradient in array and optimizes against that particular value (Default: False)
     :param bool verbose: (Optional) Prints algorithm progression to console (Default: False).
     :param float h_limit: (Optional) Limit to prevent step sizes smaller than a specified precision. (Default: 2**(-52))
     :param array-like perturbation_flags: (Optional) Flags to indicate which input variables to perturb. By default, all input variables are perturbed (Default: np.ones(len(x)))
@@ -132,6 +131,8 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
         perturbation_flags = np.ones(nvars)
         if verbose == True:
             print('All passed variables flagged to be perturbed')
+    else:
+        perturbation_flags = np.copy(perturbation_flags)
     perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
 
     # Check number of minimum function evals
@@ -178,7 +179,8 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
         h_data = np.empty((0, nvars))
         deriv_data = np.empty((0, deriv_opt.shape[0], deriv_opt.shape[1]))
         truncation_error_data = np.empty((0, nvars))
-    
+        truncation_error_all_data = np.empty((0, deriv_opt.shape[0], deriv_opt.shape[1]))
+
     # Using try and finally to optionally export progress data
     try:
         # Start loop based on number of iterations
@@ -194,6 +196,21 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
                 print(f'Step sizes (h0,h1) are smaller than {h_limit}. Algorithm terminated.')
                 break
 
+            # Check if we have budget for the jacobian call
+            if method == "central":
+                calls_needed = 2 * int(np.sum(perturbation_flags))
+            else:  # forward or backward
+                calls_needed = int(np.sum(perturbation_flags))
+            if not check_function_call_budget(f.calls, calls_needed, max_function_calls, verbose):
+                if verbose:
+                    print(f"Exiting with last computed derivatives at {f.calls} function calls.")
+
+                # For variables that haven't found optimal yet, use the last computed values
+                zero_indices = np.where(h_opt == 0)[0]
+                h_opt[zero_indices] = h0[zero_indices]
+                deriv_opt[zero_indices, :] = FD1[zero_indices, :]
+                return h_opt, deriv_opt
+
             # Compute finite difference derivatives and update function calls
             if ((method == "backward") or (method == "forward")):
                 FD2 = jacobian(f, x, h1, f0=f0, method=method, perturbation_flags=perturbation_flags, *args, **kwargs)
@@ -202,9 +219,13 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
 
             # Compute the truncation error and condition error estimate. (TE=Cn*h**n)
             TE, Cn = t_error_estimate(FD1, FD2, h0, t, n)
-            
-            # Compute the norm of the truncation error for each row in the truncation error array
-            TE_norm = np.linalg.norm(TE, ord=p_norm_order, axis=1)
+
+            # Compute the truncation and roundoff error to optimize to
+            if optimize_max_gradient == True:
+                indices, TE_norm = filter_by_abs_max(FD1, TE)
+            else:                
+                # Compute the norm of the truncation error for each row in the truncation error array
+                TE_norm = np.linalg.norm(TE, ord=p_norm_order, axis=1)
 
             # Compute the truncation error slope
             slope_TE = t_error_slope(TE, TE_prev, h0, h1)
@@ -221,6 +242,7 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
                 h_data = np.vstack((h_data, h0))
                 deriv_data = np.append(deriv_data, [FD1], axis=0)
                 truncation_error_data = np.vstack((truncation_error_data, TE_norm))
+                truncation_error_all_data = np.append(truncation_error_all_data, [TE], axis=0)
 
             # Check how close the truncation error slope is to n for each perturbed variable
             truncation_flag_indices = np.where(slope_deviation <= TE_tol)[0]
@@ -312,4 +334,4 @@ def auto_dx(f, x, method='central', eps=1e-3, t=0.5,
     finally:
         if progress_data == True:
             np.savez(progress_filename, f_calls=f_calls_data, h=h_data, deriv=deriv_data,
-                     TE=truncation_error_data)
+                     TE=truncation_error_data, TE_all=truncation_error_all_data)

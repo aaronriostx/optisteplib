@@ -36,6 +36,7 @@ extensions = [
     "sphinx_design",
     "jupyter_sphinx",
     "sphinxcontrib.bibtex",
+    "sphinx_copybutton",
     "coverage_report",  # Custom coverage script in _ext/
 ]
 

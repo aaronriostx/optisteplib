@@ -2,10 +2,8 @@
 
 import sys
 
-import numpy as np
-
 from ._finite_differences import *
-from ._utils import call_counter, compute_minimum_function_calls, MaxCallsExceeded
+from ._utils import call_counter, compute_minimum_function_calls, MaxCallsExceeded, check_function_call_budget, filter_by_abs_max
 
 np.seterr(divide='ignore', invalid='ignore')
 
@@ -108,8 +106,8 @@ def optimal_step_size(error_bound, phi):
 
 def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10, 
                 error_bound=sys.float_info.epsilon, max_iters=100, main_only=True, 
-                max_function_calls=100, p_norm_order=2, verbose=False, perturbation_flags=None, f0=None,
-                progress_data=False, progress_filename='gill_murray_progress_data', *args, **kwargs):
+                max_function_calls=100, p_norm_order=2, verbose=False,
+                perturbation_flags=None, f0=None, progress_data=False, progress_filename='gill_murray_progress_data', *args, **kwargs):
     
     """Runs the Gill-Murray algorithm to determine optimal step size for first derivative of a function
 
@@ -126,7 +124,7 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
     :param bool main_only: (Optional) Option to compute mixed derivatives in hessian function. (Default: False)
     :param int max_function_calls: (Optional) Maximum number of function calls for the algorithm (Default: 100).
     :param int p_norm_order: Order of the error p-norm. Defaults to L2 norm (Default: 2)
-    :param boolean verbose: (Optional) Prints algorithm progression to console (Default: False)
+    :param bool verbose: (Optional) Prints algorithm progression to console (Default: False)
     :param array-like perturbation_flags: (Optional) Flags to indicate which input variables to perturb. By default, all input variables are perturbed (Default: np.ones(len(x)))
     :param array-like f0: (Optional) Array containing simulation results for the nominal evaluation. (Default: None)
     :param bool progress_data: (Optional) Exports tested step sizes and corresponding derivatives to .npz file (Default: False).
@@ -142,6 +140,8 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
         perturbation_flags = np.ones(nvars)
         if verbose == True:
             print('All passed variables flagged to be perturbed')
+    else:
+        perturbation_flags = np.copy(perturbation_flags)
     perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
 
     # Check number of minimum function evals
@@ -248,7 +248,37 @@ def gill_murray(f, x, lower_c_bound=0.001, upper_c_bound=0.10,
                 if verbose == True:
                     print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
                 return h_opt, deriv_opt
-            
+
+            # Check if we have budget for the hessian call
+            # Hessian with central differences needs 2*nvars calls for diagonal (main_only=True)
+            # or more if main_only=False
+            if main_only:
+                calls_needed = 2 * int(np.sum(perturbation_flags))
+            else:
+                # For full hessian with mixed partials: 4*n*(n-1)/2 + 2*n where n is perturbed params
+                n = int(np.sum(perturbation_flags))
+                calls_needed = 2*n*(n+1)
+            if not check_function_call_budget(f.calls, calls_needed, max_function_calls, verbose):
+                # Compute h_opt and deriv_opt from last computed phi before returning
+                zero_h_values_indices = np.where(h_opt == 0)[0].tolist()
+                if zero_h_values_indices:
+                    h_opt[zero_h_values_indices] = optimal_step_size(error_bound, phi)[zero_h_values_indices]
+
+                zero_deriv_indices = np.all(deriv_opt == 0, axis=1)
+                if np.any(zero_deriv_indices):
+                    # Check if we have budget for at least the forward jacobian call
+                    remaining_budget = max_function_calls - f.calls
+                    num_zero_derivs = np.sum(zero_deriv_indices)
+                    if remaining_budget >= num_zero_derivs:
+                        # Create perturbation flags for only the zero derivative indices
+                        temp_flags = np.zeros(nvars)
+                        temp_flags[zero_deriv_indices] = 1
+                        deriv_opt[zero_deriv_indices] = jacobian(f, x, h_opt, f0=f0, perturbation_flags=temp_flags, method="forward", *args, **kwargs)[zero_deriv_indices]
+
+                if verbose:
+                    print(f"Exiting with last computed derivatives at {f.calls} function calls.")
+                return h_opt, deriv_opt
+
             # Compute phi with updated step sizes
             phi = hessian(f, x, hs, f0=f0, method="central", perturbation_flags=perturbation_flags, main_only=main_only, *args, **kwargs)
 

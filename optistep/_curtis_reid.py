@@ -2,10 +2,8 @@
 
 import sys
 
-import numpy as np
-
 from ._finite_differences import *
-from ._utils import call_counter, compute_minimum_function_calls, MaxCallsExceeded
+from ._utils import call_counter, compute_minimum_function_calls, MaxCallsExceeded, check_function_call_budget, filter_by_abs_max
 
 np.seterr(divide='ignore', invalid='ignore')
 
@@ -36,7 +34,8 @@ def update_step_size(h_i, u_i, u_target):
 
 def curtis_reid(f, x, h_range=None, target_ratio=100, 
                 machine_epsilon=np.finfo(float).eps, max_iters=100,
-                max_function_calls=100, p_norm_order=2, verbose=False, small_eps=1e-5, perturbation_flags=None, f0=None, 
+                max_function_calls=100, p_norm_order=2, optimize_max_gradient=False, verbose=False, 
+                small_eps=1e-5, perturbation_flags=None, f0=None, 
                 progress_data=False, progress_filename='curtis_reid_progress_data', *args, **kwargs):
     """Runs the Curtis-Reid algorithm to determine optimal step size for first derivative of a function
 
@@ -53,7 +52,8 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     :param int max_iters: (Optional) Number of maximum iterations to find optimal step size (Default: 100)
     :param int max_function_calls: (Optional) Maximum number of function calls for the algorithm (Default: 100).
     :param int p_norm_order: Order of the error p-norm. Defaults to L2 norm (Default: 2)
-    :param boolean verbose: (Optional) Prints algorithm progression to console (Default: False)
+    :param bool optimize_max_gradient: (Optional) Finds absolute max gradient in array and optimizes against that particular value (Default: False)
+    :param bool verbose: (Optional) Prints algorithm progression to console (Default: False)
     :param float small_eps: (Optional) Small positive constant to accomodate input parameters that are 0. (Default: 10**(-5))
     :param array-like perturbation_flags: (Optional) Flags to indicate which input variables to perturb. By default, all input variables are perturbed (Default: np.ones(len(x)))
     :param array-like f0: (Optional) Array containing simulation results for the nominal evaluation. (Default: None)
@@ -71,6 +71,8 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
         perturbation_flags = np.ones(nvars)
         if verbose == True:
             print('All passed variables flagged to be perturbed')
+    else:
+        perturbation_flags = np.copy(perturbation_flags)
     perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
 
     # Check number of minimum function evals
@@ -82,7 +84,8 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
         raise ValueError(f"Max function calls is less than the required minimum ({max_function_calls} < {minimum_f_calls})")
     
     # Compute a single initial step size
-    h0 = initial_step_size_CR(x, machine_epsilon, small_eps=small_eps)
+    h0 = np.zeros(x.size)
+    h0[perturbed_indices] = initial_step_size_CR(x, machine_epsilon, small_eps=small_eps)[perturbed_indices]
     if h_range == None:
         h_range = np.array([1e-3*h0, 1e3*h0])
 
@@ -111,6 +114,7 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     # Initialize optimal derivatives to store already found optimal step sizes
     mresponses = len(f0)
     deriv_opt = np.zeros((nvars, mresponses))
+    central_fd = None  # Store last computed central finite differences
 
     if progress_data == True:
         f_calls_data = np.array([])
@@ -119,23 +123,38 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
         truncation_error_data = np.empty((0, nvars))
         roundoff_error_data = np.empty((0, nvars))
         total_error_data = np.empty((0, nvars))
+        truncation_error_all_data = np.empty((0, deriv_opt.shape[0], deriv_opt.shape[1]))
+        roundoff_error_all_data = np.empty((0, deriv_opt.shape[0], deriv_opt.shape[1]))
 
     # Using try and finally to optionally export progress data
     try:
         # Start optimization loop
         while (iters <= max_iters) and (f.calls <= max_function_calls):
-            
-            # Compute the finite differences
+
+            # Check if we have budget for the jacobian calls needed in this iteration
+            calls_needed = int(total_perturbed_params) + 2 * int(total_perturbed_params)
+            if not check_function_call_budget(f.calls, calls_needed, max_function_calls, verbose):
+                if verbose:
+                    print(f"Exiting with last computed derivatives at {f.calls} function calls.")
+                return h_opt, deriv_opt
+
+            # Compute the finite differences and save central_fd for potential early exit
             forward_fd = jacobian(f, x, h_i, f0=f0, method="forward", perturbation_flags=perturbation_flags, *args, **kwargs)
             central_fd = jacobian(f, x, h_i, method="central", perturbation_flags=perturbation_flags, *args, **kwargs)
 
-            # Compute the truncation error norm
-            epsilon_t = np.linalg.norm(truncation_error_estimate(forward_fd, central_fd), ord=p_norm_order, axis=1)
+            # Compute error arrays
+            epsilon_t_all = truncation_error_estimate(forward_fd, central_fd)
+            epsilon_r_all = rounding_error_estimate(f, x, machine_epsilon, h_i, f0=f0, *args, **kwargs)
 
-            # Compute the roundoff error norm
-            epsilon_r = np.linalg.norm(rounding_error_estimate(f, x, machine_epsilon, h_i, f0=f0, *args, **kwargs), ord=p_norm_order, axis=1)
-
-            # Compute total error for data requests
+            # Compute the truncation and roundoff error to optimize to
+            if optimize_max_gradient == True:
+                indices, epsilon_t = filter_by_abs_max(central_fd, epsilon_t_all)
+                indices, epsilon_r = filter_by_abs_max(central_fd, epsilon_r_all)
+            else:
+                epsilon_t = np.linalg.norm(epsilon_t_all, ord=p_norm_order, axis=1)
+                epsilon_r = np.linalg.norm(epsilon_r_all, ord=p_norm_order, axis=1)
+            
+            # Compute total error
             total_epsilon = epsilon_t + epsilon_r
 
             # Update the current global error ratio
@@ -159,7 +178,7 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
                     perturbation_flags[idx] = 0
             
             # Exit if all perturbed variables have an assigned optimal step size
-            if np.all(h_opt[perturbed_indices] != 0) and np.all(deriv_opt[perturbed_indices] != 0):
+            if np.all(h_opt[perturbed_indices] != 0) and np.any(deriv_opt[perturbed_indices] != 0):
                 if verbose == True:
                     print(f'All optimal step sizes found for each variable in {f.calls:^3} function calls.')
                 if progress_data == True:
@@ -169,6 +188,8 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
                     truncation_error_data = np.vstack((truncation_error_data, epsilon_t))
                     roundoff_error_data = np.vstack((roundoff_error_data, epsilon_r))
                     total_error_data = np.vstack((total_error_data, total_epsilon))
+                    truncation_error_all_data = np.append(truncation_error_all_data, [epsilon_t_all], axis=0)
+                    roundoff_error_all_data = np.append(roundoff_error_all_data, [epsilon_r_all], axis=0)
                 return h_opt, deriv_opt
 
             if progress_data == True:
@@ -178,6 +199,8 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
                 truncation_error_data = np.vstack((truncation_error_data, epsilon_t))
                 roundoff_error_data = np.vstack((roundoff_error_data, epsilon_r))
                 total_error_data = np.vstack((total_error_data, total_epsilon)) 
+                truncation_error_all_data = np.append(truncation_error_all_data, [epsilon_t_all], axis=0)
+                roundoff_error_all_data = np.append(roundoff_error_all_data, [epsilon_r_all], axis=0)
 
             # Check if all the step sizes didn't change and break
             if np.allclose(h_opt, h_i):
@@ -211,8 +234,22 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
 
                         elif h <= h_min[idx]:
                             h_opt[idx] = h_min[idx]
-                
-                # Compute missing derivatives after assigning h_opt
+
+                # Check if we have budget for final jacobian call
+                calls_needed = 2 * int(np.sum(perturbation_flags))
+                if not check_function_call_budget(f.calls, calls_needed, max_function_calls, verbose):
+                    # Use last computed central_fd for any variables that don't have derivatives yet
+                    if central_fd is not None:
+                        perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
+                        for idx in perturbed_indices:
+                            if np.all(deriv_opt[idx, :] == 0):
+                                deriv_opt[idx, :] = central_fd[idx, :]
+                    # Return last computed derivatives
+                    if verbose:
+                        print(f"Exiting with last computed derivatives at {f.calls} function calls.")
+                    return h_opt, deriv_opt
+
+                # Only call jacobian if there are variables left to perturb
                 last_derivs = jacobian(f, x, h_opt, method="central", perturbation_flags=perturbation_flags, *args, **kwargs)
                 perturbed_indices = np.where(perturbation_flags == 1)[0].tolist()
                 deriv_opt[perturbed_indices, :] = last_derivs[perturbed_indices, :]
@@ -237,4 +274,5 @@ def curtis_reid(f, x, h_range=None, target_ratio=100,
     finally:
         if progress_data == True:
             np.savez(progress_filename, f_calls=f_calls_data, h=h_data, deriv=deriv_data,
-                     epsilon_t=truncation_error_data, epsilon_r=roundoff_error_data, total_epsilon=total_error_data)
+                     epsilon_t=truncation_error_data, epsilon_r=roundoff_error_data, total_epsilon=total_error_data,
+                     epsilon_t_all=truncation_error_all_data, epsilon_r_all=roundoff_error_all_data)

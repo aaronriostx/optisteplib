@@ -7,6 +7,12 @@ Quick Access
    :gutter: 2
    :margin: 2
 
+   .. grid-item-card:: :octicon:`pencil` Getting Started
+      :link: getting_started/index
+      :link-type: doc
+
+      Quick-start usage guide for OptiStepLib
+
    .. grid-item-card:: :octicon:`book` Optimal Step Size Selection Theory
       :link: theory/index
       :link-type: doc
@@ -17,7 +23,7 @@ Quick Access
       :link: tools/index
       :link-type: doc
 
-      Modules and minimal examples for using OptiStepLib optimal step size selection algorithms.
+      Modules and minimal examples for using OptiStepLib optimal step size selection algorithms
 
    .. grid-item-card:: :octicon:`beaker` Numerical Examples
       :link: numerical_examples/index
@@ -29,8 +35,14 @@ Quick Access
       :link: help_and_reference/index
       :link-type: doc
 
-      Modules and minimal examples for using OptiStepLib optimal step size selection algorithms.
+      Help, reference and other project information
 
+.. Getting started
+.. toctree::
+   :hidden:
+   :maxdepth: 2
+
+   getting_started/index
 
 .. Optimal step size selection theory
 .. toctree::
