@@ -15,7 +15,8 @@ Windows
 ^^^^^^^
 
 For Windows-based systems, it is recommended to install Windows Subsystem for Linux (WSL). `Click here <https://learn.microsoft.com/en-us/windows/wsl/install>`_ for installation steps.
-Once WSL is installed, you should be able to launch a Windows terminal and execute basic shell commands i.e. ``ls``, ``mkdir``, ``pwd``, etc..
+Once WSL is installed, you should be able to launch a Windows terminal and execute basic shell commands i.e. ``ls``, ``mkdir``, ``pwd``, etc.. 
+It is recommended that you use the WSL terminal for the next installation steps.
 
 Linux
 ^^^^^
