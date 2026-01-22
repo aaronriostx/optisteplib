@@ -8,10 +8,31 @@ for finite difference derivative approximations.
 Installation
 ============
 
+Operating systems
+-----------------
+
+Windows
+^^^^^^^
+
+For Windows-based systems, it is recommended to install Windows Subsystem for Linux (WSL). `Click here <https://learn.microsoft.com/en-us/windows/wsl/install>`_ for installation steps.
+Once WSL is installed, you should be able to launch a Windows terminal and execute basic shell commands i.e. ``ls``, ``mkdir``, ``pwd``, etc..
+
+Linux
+^^^^^
+
+No other dependencies are required as long as you have access to a basic terminal.
+
+MacOS
+^^^^^
+
+No other dependencies are required as long as you have access to a basic terminal.
+
+
 Anaconda
 --------
 
-Ensure that Anaconda distribution is installed on your system. `Click here <https://www.anaconda.com/docs/getting-started/anaconda/install>`_ for installation steps
+Ensure that Anaconda distribution is installed on your system. `Click here <https://www.anaconda.com/docs/getting-started/anaconda/install>`_ for installation steps.
+
 
 Cloning the repository
 ----------------------
