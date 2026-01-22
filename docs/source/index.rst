@@ -7,6 +7,12 @@ Quick Access
    :gutter: 2
    :margin: 2
 
+   .. grid-item-card:: :octicon:`pencil` Getting Started
+      :link: getting_started/index
+      :link-type: doc
+
+      Quick-start usage guide for OptiStepLib
+
    .. grid-item-card:: :octicon:`book` Optimal Step Size Selection Theory
       :link: theory/index
       :link-type: doc
@@ -31,6 +37,12 @@ Quick Access
 
       Help, reference and other project information
 
+.. Getting started
+.. toctree::
+   :hidden:
+   :maxdepth: 2
+
+   getting_started/index
 
 .. Optimal step size selection theory
 .. toctree::

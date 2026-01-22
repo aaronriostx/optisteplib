@@ -10,3 +10,4 @@ Optimal Step Size Selection Tools
    curtis_reid
    gill_murray
    auto_dx
+   projection_method
