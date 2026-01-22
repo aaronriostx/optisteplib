@@ -63,16 +63,22 @@ The optimal step size, :math:`h_{opt}` is computed using Mathur's closed-form eq
 .. math::
     h_{opt} = \Big[\frac{d}{n} \frac{1}{|C_{n}|} (\epsilon |F_{\epsilon}| + \delta F_{\delta}) \Big]^{1/(n+d)}
 
-The contribution of truncation and roundoff error is checked similar to Curtis-Reid method :cite:`CurtisReid1974`, by computing the truncation
-and roundoff error terms at the projected optimal step size.
+After :math:`h_{opt}` is computed, then the corresponding finite difference derivative is computed. Before the algorithm exits, 
+a truncation error estimate is computed at :math:`h_{opt}`. First, :math:`h_{opt}` is reduced using the step size reduction ratio, :math:`t`. 
+By default, :math:`t` is set to :math:`\frac{1}{2}`. 
 
 .. math::
-    u_{r} = \frac{TE(x, h_{opt})}{RE(x, h_{opt})}
+    h_{i+1} = t h_{opt}
 
-If :math:`u_{r}` is within acceptable bounds, then :math:`h_{opt}` and the finite difference derivative is returned.
+This reduced step size, :math:`h_{i+1}`, is used to compute the truncation error coefficient, :math:`|C_{n}|`.
 
+.. math::
+    |C_{n}| = \frac{F D_n^{(d)}\left(x, h_{i+1}\right)-F D_n^{(d)}\left(x, h_{opt}\right)}{h_{opt}^n-h_{i+1}^n}
 
+and finally the truncation error at the optimal step size, :math:`TE(x, h_{opt})`.
 
+.. math::
+    TE(x, h_{opt}) = |C_{n}|h_{opt}^{n}
 
 
 .. bibliography::
