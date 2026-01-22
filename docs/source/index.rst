@@ -17,7 +17,7 @@ Quick Access
       :link: tools/index
       :link-type: doc
 
-      Modules and minimal examples for using OptiStepLib optimal step size selection algorithms.
+      Modules and minimal examples for using OptiStepLib optimal step size selection algorithms
 
    .. grid-item-card:: :octicon:`beaker` Numerical Examples
       :link: numerical_examples/index
@@ -29,7 +29,7 @@ Quick Access
       :link: help_and_reference/index
       :link-type: doc
 
-      Modules and minimal examples for using OptiStepLib optimal step size selection algorithms.
+      Help, reference and other project information
 
 
 .. Optimal step size selection theory
