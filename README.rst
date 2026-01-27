@@ -72,13 +72,27 @@ Anaconda
 
 Ensure that Anaconda distribution is installed on your system. `Click here <https://www.anaconda.com/docs/getting-started/anaconda/install>`_ for installation steps.
 
+Fork the repository
+-------------------
+
+You can either clone the repository if you plan to start development. 
+See `this guide <https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo>`_ for more information.
+Otherwise, if you do not plan to contribute/develop to OptiStepLib, move onto the next step.
 
 Cloning the repository
 ----------------------
 
+Cloning from your forked repository (recommended for developers)
+
 .. code-block:: bash
 
-   $ git clone git@github.com:aaronriostx/optisteplib.git
+   $ git clone git@github.com:<YOUR-GITHUB-USERNAME>/optisteplib.git
+
+Cloning from the source repository
+
+.. code-block:: bash
+
+   $ git clone git@github.com:<aaronriostx>/optisteplib.git
 
 Conda environment
 -----------------
