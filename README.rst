@@ -35,6 +35,8 @@ Install the full Anaconda distribution
 
 At this point, you will review Anaconda's TOS. Recommended to stick with the default installation options.
 
+.. code-block::
+   
    $ source ~/.bashrc
    $ conda --version
 
