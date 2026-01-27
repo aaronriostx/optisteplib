@@ -16,7 +16,45 @@ Windows
 
 For Windows-based systems, it is recommended to install Windows Subsystem for Linux (WSL). `Click here <https://learn.microsoft.com/en-us/windows/wsl/install>`_ for installation steps.
 Once WSL is installed, you should be able to launch a Windows terminal and execute basic shell commands i.e. ``ls``, ``mkdir``, ``pwd``, etc.. 
-It is recommended that you use the WSL terminal for the next installation steps.
+Next you will need to install other command-line utilities like ``wget`` and ``curl``.
+
+.. code-block::
+
+   $ sudo apt update && sudo apt upgrade -y
+   $ sudo apt install wget curl -y
+
+Anaconda installation for WSL
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Install the full Anaconda distribution
+
+.. code-block::
+
+   $ curl -O https://repo.anaconda.com/archive/Anaconda3-2025.12-2-Linux-x86_64.sh
+   $ bash ~/Anaconda3-2025.12-2-Linux-x86_64.sh
+
+At this point, you will review Anaconda's TOS. Recommended to stick with the default installation options.
+
+   $ source ~/.bashrc
+   $ conda --version
+
+Decide whether you would like to activate the ``(base)`` environment when you start up your terminal.
+
+Activated by default.
+
+.. code-block::
+   
+   $ conda config --set auto_activate_base True
+
+Not activated by default.
+
+.. code-block::
+   
+   $ conda config --set auto_activate_base False
+
+
+For more information/troubleshooting tips, visit 
+the Linux-based command-line installation `guide <https://www.anaconda.com/docs/getting-started/anaconda/install#not-activated-by-default-2>`_ .
 
 Linux
 ^^^^^
