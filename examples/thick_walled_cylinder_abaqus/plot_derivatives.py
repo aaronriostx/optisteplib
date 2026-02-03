@@ -151,7 +151,7 @@ for i, ax in enumerate(axes):
 
 
     # Insert text label of the sensitivity
-    ax.text(18, 10**(1), sensitivity_param_labels[i], fontsize=18, color='black')
+    ax.text(18, 10**(0.5), sensitivity_param_labels[i], fontsize=18, color='black')
 
 # Create one shared legend
 fig.legend(
