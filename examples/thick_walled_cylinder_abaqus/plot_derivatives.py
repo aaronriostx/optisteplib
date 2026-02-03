@@ -87,7 +87,11 @@ for i, ax in enumerate(axes):
         ax.set_xlabel('Radial cooordinate, $r$ [m]')
     ax.set_ylabel(f'{sensitivity_param_labels[i]}', fontsize=18)
     ax.tick_params(axis="y")
-    ax.set_yticks(np.arange(min(analytical_sensitivity), max(analytical_sensitivity)+1, 4))
+
+    # Y-ticks format
+    num_of_ticks = 5
+    tick_interval = (max(analytical_sensitivity) - min(analytical_sensitivity))/num_of_ticks
+    ax.set_yticks(np.arange(min(analytical_sensitivity), max(analytical_sensitivity)+1, tick_interval))
 
 # Create one shared legend
 fig.legend(
