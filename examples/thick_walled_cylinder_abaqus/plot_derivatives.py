@@ -91,7 +91,7 @@ for i, ax in enumerate(axes):
     # Y-ticks format
     num_of_ticks = 5
     tick_interval = (max(analytical_sensitivity) - min(analytical_sensitivity))/num_of_ticks
-    ax.set_yticks(np.arange(min(analytical_sensitivity), max(analytical_sensitivity), tick_interval))
+    ax.set_yticks(np.arange(min(analytical_sensitivity), max(analytical_sensitivity) + tick_interval*0.01, tick_interval))
 
 # Create one shared legend
 fig.legend(
