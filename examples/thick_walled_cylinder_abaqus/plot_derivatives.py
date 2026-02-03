@@ -147,11 +147,11 @@ for i, ax in enumerate(axes):
     
     ax.tick_params(axis="y")
     ax.set_yscale("log")
-    ax.set_ylim([10**(-5), 10**(2)])
+    ax.set_ylim([10**(-6), 10**(2)])
 
 
     # Insert text label of the sensitivity
-    ax.text(18, 10**(1), sensitivity_param_labels[i], fontsize=14, color='black')
+    ax.text(18, 10**(1), sensitivity_param_labels[i], fontsize=18, color='black')
 
 # Create one shared legend
 fig.legend(
