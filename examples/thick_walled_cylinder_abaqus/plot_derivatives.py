@@ -98,7 +98,7 @@ fig.legend(
 )
 
 # Plot settings
-# fig.tight_layout()
+plt.tight_layout()
 plt.savefig('twc_derivative_profiles.png', dpi=300)
 
 # Second plot. Same figures but now plotting relative error profiles for each sensitivity
