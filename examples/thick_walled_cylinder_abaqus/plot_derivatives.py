@@ -69,7 +69,7 @@ for i, ax in enumerate(axes):
     print(f'Param: {PARAMS[i]}')
     print(f'ur_abs_max: {ur_abs_max}')
     print(f'factor: {normalize_factor}')
-    
+
     # Normalize sensitivities and express as percentage
     analytical_sensitivity = normalize_factor*100*J[i, :] # [%]
     CR_sensitivity = normalize_factor*100*curtis_reid_derivs['derivatives'][i, :] # [%]
@@ -85,7 +85,7 @@ for i, ax in enumerate(axes):
     ax.scatter(r_points, PROJ_sensitivity, marker='s', facecolors='none', edgecolors='purple', label='Proj. Method', zorder=2)
     if i >= 3:
         ax.set_xlabel('Radial cooordinate, $r$ [m]')
-    ax.set_ylabel(f'{sensitivity_param_labels[i]}', fontsize=16)
+    ax.set_ylabel(f'{sensitivity_param_labels[i]}', fontsize=18)
     ax.tick_params(axis="y")
 
 # Create one shared legend
@@ -93,12 +93,12 @@ fig.legend(
     labels=['Analytical', 'Curtis-Reid', 'Gill-Murray', 'AutoDX', 'Proj. Method'],
     loc='upper center',   # choose your location
     ncol=5,               # number of columns in legend
-    fontsize=10,
-    bbox_to_anchor=(0.5, 1.02)  # position relative to figure
+    fontsize=14,
+    bbox_to_anchor=(0.5, 1.1)  # position relative to figure
 )
 
 # Plot settings
-fig.tight_layout()
+# fig.tight_layout()
 plt.savefig('twc_derivative_profiles.png', dpi=300)
 
 # Second plot. Same figures but now plotting relative error profiles for each sensitivity
