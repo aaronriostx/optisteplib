@@ -87,6 +87,7 @@ for i, ax in enumerate(axes):
         ax.set_xlabel('Radial cooordinate, $r$ [m]')
     ax.set_ylabel(f'{sensitivity_param_labels[i]}', fontsize=18)
     ax.tick_params(axis="y")
+    ax.set_yticks(np.arange(min(analytical_sensitivity), max(analytical_sensitivity)+1, 4))
 
 # Create one shared legend
 fig.legend(
@@ -94,7 +95,7 @@ fig.legend(
     loc='upper center',   # choose your location
     ncol=5,               # number of columns in legend
     fontsize=14,
-    bbox_to_anchor=(0.5, 1.05)  # position relative to figure
+    bbox_to_anchor=(0.5, 1.08)  # position relative to figure
 )
 
 # Plot settings
