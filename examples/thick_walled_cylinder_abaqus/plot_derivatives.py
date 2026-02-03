@@ -94,7 +94,7 @@ fig.legend(
     loc='upper center',   # choose your location
     ncol=5,               # number of columns in legend
     fontsize=14,
-    bbox_to_anchor=(0.5, 1.0)  # position relative to figure
+    bbox_to_anchor=(0.5, 1.05)  # position relative to figure
 )
 
 # Plot settings
