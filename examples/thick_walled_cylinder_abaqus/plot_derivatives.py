@@ -1,5 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FormatStrFormatter
 
 from examples.analytical_twc.twc_equations import *
 
@@ -92,6 +93,7 @@ for i, ax in enumerate(axes):
     num_of_ticks = 5
     tick_interval = (max(analytical_sensitivity) - min(analytical_sensitivity))/num_of_ticks
     ax.set_yticks(np.arange(min(analytical_sensitivity), max(analytical_sensitivity) + tick_interval*0.01, tick_interval))
+    ax.yaxis.set_major_formatter(FormatStrFormatter('%.1f'))
 
 # Create one shared legend
 fig.legend(
