@@ -143,7 +143,7 @@ for i, ax in enumerate(axes):
         ax.set_ylabel(f'Rel. Error [%]', fontsize=18)
 
     if i >= 3:
-        ax.set_xlabel('Radial cooordinate, $r$ [m]', , fontsize=18)
+        ax.set_xlabel('Radial cooordinate, $r$ [m]', fontsize=18)
     
     ax.tick_params(axis="y")
     ax.set_yscale("log")
