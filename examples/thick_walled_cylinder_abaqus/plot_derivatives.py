@@ -151,7 +151,7 @@ for i, ax in enumerate(axes):
 
 
     # Insert text label of the sensitivity
-    plt.text(18, 10**(1), sensitivity_param_labels[i], fontsize=14, color='red')
+    ax.text(18, 10**(1), sensitivity_param_labels[i], fontsize=14, color='black')
 
 # Create one shared legend
 fig.legend(
@@ -159,7 +159,7 @@ fig.legend(
     loc='upper center',   # choose your location
     ncol=5,               # number of columns in legend
     fontsize=14,
-    bbox_to_anchor=(0.5, 1.025)  # position relative to figure
+    bbox_to_anchor=(0.5, 1.08)  # position relative to figure
 )
 
 # Plot settings
