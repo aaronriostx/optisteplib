@@ -86,7 +86,7 @@ for i, ax in enumerate(axes):
     ax.scatter(r_points, PROJ_sensitivity, marker='s', facecolors='none', edgecolors='purple', label='Proj. Method', zorder=2)
     if i >= 3:
         ax.set_xlabel('Radial cooordinate, $r$ [m]', fontsize=14)
-    ax.set_ylabel(f'{sensitivity_param_labels[i]} [\%]', fontsize=18)
+    ax.set_ylabel(f'{sensitivity_param_labels[i]} [%]', fontsize=18)
     ax.tick_params(axis="y")
 
     # Y-ticks format
