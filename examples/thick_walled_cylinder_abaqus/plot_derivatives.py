@@ -35,6 +35,12 @@ deriv_param_labels = [r"$\frac{\partial u_{r}}{\partial E}$",
                         r"$\frac{D u_{r}}{D r_{o}}$",
                         r"$\frac{\partial u_{r}}{\partial P_{i}}$",
                         r"$\frac{\partial u_{r}}{\partial P_{o}}$"]
+sensitivity_param_labels = [r"$S_{E}^{u_{r}(r)}$",
+                        r"$S_{\nu}^{u_{r}(r)}$",
+                        r"$S_{r_{i}}^{u_{r}(r)}$",
+                        r"$S_{r_{o}}^{u_{r}(r)}$",
+                        r"$S_{P_{i}}^{u_{r}(r)}$",
+                        r"$S_{P_{o}}^{u_{r}(r)}$"]
 # Temporary r data
 # r_points_analytical = np.linspace(10, 20, num=20, endpoint=True)
 r_points = np.linspace(10, 20, num=21, endpoint=True)
@@ -58,15 +64,25 @@ for i in range(6):
 # Plot data
 for i, ax in enumerate(axes):
 
+    # Normalize factor
+    normalize_factor = (PARAMS[i]/ur_abs_max)
+
+    # Normalize sensitivities and express as percentage
+    analytical_sensitivity = normalize_factor*100*J[i, :] # [%]
+    CR_sensitivity = normalize_factor*100*curtis_reid_derivs['derivatives'][i, :] # [%]
+    GM_sensitivity = normalize_factor*100*gill_murray_derivs['derivatives'][i, :] # [%]
+    ADX_sensitivity = normalize_factor*100*auto_dx_derivs['derivatives'][i, :] # [%]
+    PROJ_sensitivity = normalize_factor*100*proj_method_derivs['derivatives'][i, :] # [%]
+
     # First y-axis
-    ax.plot(r_points, J[i, :], 'k', label='analytical')
-    ax.scatter(r_points, curtis_reid_derivs['derivatives'][i, :], marker='o', facecolors='none', edgecolors='red', label='Curtis-Reid', zorder=2)
-    ax.scatter(r_points, gill_murray_derivs['derivatives'][i, :], marker='+', label='Gill-Murray', zorder=2)
-    ax.scatter(r_points, auto_dx_derivs['derivatives'][i, :], marker='x', label='AutoDX', zorder=2)
-    ax.scatter(r_points, proj_method_derivs['derivatives'][i, :], marker='s', facecolors='none', edgecolors='purple', label='Proj. Method', zorder=2)
+    ax.plot(r_points, analytical_sensitivity, 'k', label='analytical')
+    ax.scatter(r_points, CR_sensitivity, marker='o', facecolors='none', edgecolors='red', label='Curtis-Reid', zorder=2)
+    ax.scatter(r_points, GM_sensitivity, marker='+', label='Gill-Murray', zorder=2)
+    ax.scatter(r_points, ADX_sensitivity, marker='x', label='AutoDX', zorder=2)
+    ax.scatter(r_points, PROJ_sensitivity, marker='s', facecolors='none', edgecolors='purple', label='Proj. Method', zorder=2)
     if i >= 3:
         ax.set_xlabel('Radial cooordinate, $r$ [m]')
-    ax.set_ylabel(f'{deriv_param_labels[i]}', fontsize=16)
+    ax.set_ylabel(f'{sensitivity_param_labels[i]}', fontsize=16)
     ax.tick_params(axis="y")
 
 # Create one shared legend
