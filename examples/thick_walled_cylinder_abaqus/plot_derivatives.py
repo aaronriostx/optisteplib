@@ -35,12 +35,12 @@ deriv_param_labels = [r"$\frac{\partial u_{r}}{\partial E}$",
                         r"$\frac{D u_{r}}{D r_{o}}$",
                         r"$\frac{\partial u_{r}}{\partial P_{i}}$",
                         r"$\frac{\partial u_{r}}{\partial P_{o}}$"]
-sensitivity_param_labels = [r"$S_{E}^{u_{r}(r)}$",
-                        r"$S_{\nu}^{u_{r}(r)}$",
-                        r"$S_{r_{i}}^{u_{r}(r)}$",
-                        r"$S_{r_{o}}^{u_{r}(r)}$",
-                        r"$S_{P_{i}}^{u_{r}(r)}$",
-                        r"$S_{P_{o}}^{u_{r}(r)}$"]
+sensitivity_param_labels = [r"$S_{E}^{u_{r}(r)} [\%]$",
+                        r"$S_{\nu}^{u_{r}(r)} [\%]$",
+                        r"$S_{r_{i}}^{u_{r}(r)} [\%]$",
+                        r"$S_{r_{o}}^{u_{r}(r)} [\%]$",
+                        r"$S_{P_{i}}^{u_{r}(r)} [\%]$",
+                        r"$S_{P_{o}}^{u_{r}(r)} [\%]$"]
 # Temporary r data
 # r_points_analytical = np.linspace(10, 20, num=20, endpoint=True)
 r_points = np.linspace(10, 20, num=21, endpoint=True)
@@ -66,6 +66,7 @@ for i, ax in enumerate(axes):
 
     # Normalize factor
     normalize_factor = (PARAMS[i]/ur_abs_max)
+    print(f'Param: {PARAMS[i]}')
 
     # Normalize sensitivities and express as percentage
     analytical_sensitivity = normalize_factor*100*J[i, :] # [%]
