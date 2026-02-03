@@ -36,12 +36,12 @@ deriv_param_labels = [r"$\frac{\partial u_{r}}{\partial E}$",
                         r"$\frac{D u_{r}}{D r_{o}}$",
                         r"$\frac{\partial u_{r}}{\partial P_{i}}$",
                         r"$\frac{\partial u_{r}}{\partial P_{o}}$"]
-sensitivity_param_labels = [r"$S_{E}^{u_{r}(r)} [\%]$",
-                        r"$S_{\nu}^{u_{r}(r)} [\%]$",
-                        r"$S_{r_{i}}^{u_{r}(r)} [\%]$",
-                        r"$S_{r_{o}}^{u_{r}(r)} [\%]$",
-                        r"$S_{P_{i}}^{u_{r}(r)} [\%]$",
-                        r"$S_{P_{o}}^{u_{r}(r)} [\%]$"]
+sensitivity_param_labels = [r"$S_{E}^{u_{r}(r)}$",
+                        r"$S_{\nu}^{u_{r}(r)}$",
+                        r"$S_{r_{i}}^{u_{r}(r)}$",
+                        r"$S_{r_{o}}^{u_{r}(r)}$",
+                        r"$S_{P_{i}}^{u_{r}(r)}$",
+                        r"$S_{P_{o}}^{u_{r}(r)}$"]
 # Temporary r data
 # r_points_analytical = np.linspace(10, 20, num=20, endpoint=True)
 r_points = np.linspace(10, 20, num=21, endpoint=True)
@@ -86,7 +86,7 @@ for i, ax in enumerate(axes):
     ax.scatter(r_points, PROJ_sensitivity, marker='s', facecolors='none', edgecolors='purple', label='Proj. Method', zorder=2)
     if i >= 3:
         ax.set_xlabel('Radial cooordinate, $r$ [m]')
-    ax.set_ylabel(f'{sensitivity_param_labels[i]}', fontsize=18)
+    ax.set_ylabel(f'{sensitivity_param_labels[i]} [\%]', fontsize=18)
     ax.tick_params(axis="y")
 
     # Y-ticks format
@@ -115,10 +115,23 @@ axes = axes.flatten()
 # Plot data
 for i, ax in enumerate(axes):
 
-    rel_error_CR = (np.abs(J[i, :] - curtis_reid_derivs['derivatives'][i, :])/np.abs(J[i, :] ))*100
-    rel_error_GM = (np.abs(J[i, :] - gill_murray_derivs['derivatives'][i, :])/np.abs(J[i, :] ))*100
-    rel_error_ADX = (np.abs(J[i, :] - auto_dx_derivs['derivatives'][i, :])/np.abs(J[i, :] ))*100
-    rel_error_PROJ = (np.abs(J[i, :] - proj_method_derivs['derivatives'][i, :])/np.abs(J[i, :] ))*100
+    # Normalize factor
+    normalize_factor = (PARAMS[i]/ur_abs_max)
+    print(f'Param: {PARAMS[i]}')
+    print(f'ur_abs_max: {ur_abs_max}')
+    print(f'factor: {normalize_factor}')
+
+    # Normalize sensitivities and express as percentage
+    analytical_sensitivity = normalize_factor*100*J[i, :] # [%]
+    CR_sensitivity = normalize_factor*100*curtis_reid_derivs['derivatives'][i, :] # [%]
+    GM_sensitivity = normalize_factor*100*gill_murray_derivs['derivatives'][i, :] # [%]
+    ADX_sensitivity = normalize_factor*100*auto_dx_derivs['derivatives'][i, :] # [%]
+    PROJ_sensitivity = normalize_factor*100*proj_method_derivs['derivatives'][i, :] # [%]
+
+    rel_error_CR = (np.abs(analytical_sensitivity - CR_sensitivity)/np.abs(analytical_sensitivity ))*100
+    rel_error_GM = (np.abs(analytical_sensitivity - GM_sensitivity)/np.abs(analytical_sensitivity ))*100
+    rel_error_ADX = (np.abs(analytical_sensitivity- ADX_sensitivity)/np.abs(analytical_sensitivity ))*100
+    rel_error_PROJ = (np.abs(analytical_sensitivity - PROJ_sensitivity)/np.abs(analytical_sensitivity ))*100
     
     # First y-axis
     ax.scatter(r_points, rel_error_CR, marker='o', facecolors='none', edgecolors='red', label='Curtis-Reid', zorder=2)
@@ -127,27 +140,31 @@ for i, ax in enumerate(axes):
     ax.scatter(r_points, rel_error_PROJ, marker='s', facecolors='none', edgecolors='purple', label='Proj. Method', zorder=2)
     
     if (i == 0) or (i == 3):
-        ax.set_ylabel(f'Rel. Error [%]', fontsize=16)
+        ax.set_ylabel(f'Rel. Error [%]', fontsize=18)
 
     if i >= 3:
         ax.set_xlabel('Radial cooordinate, $r$ [m]')
     
     ax.tick_params(axis="y")
     ax.set_yscale("log")
-    ax.set_ylim([10**(-5), 10**(0)])
+    ax.set_ylim([10**(-5), 10**(2)])
+
+
+    # Insert text label of the sensitivity
+    plt.text(18, 10**(1), sensitivity_param_labels[i], fontsize=14, color='red')
 
 # Create one shared legend
 fig.legend(
     labels=['Curtis-Reid', 'Gill-Murray', 'AutoDX', 'Proj. Method'],
     loc='upper center',   # choose your location
     ncol=5,               # number of columns in legend
-    fontsize=10,
+    fontsize=14,
     bbox_to_anchor=(0.5, 1.025)  # position relative to figure
 )
 
 # Plot settings
 fig.tight_layout()
-plt.savefig('twc_derivative_profiles_relative_error.png', dpi=300)
+plt.savefig('twc_derivative_profiles_relative_error.png', dpi=300, bbox_inches='tight')
 
 # 3rd plot. But taking the L2 norm and plotting using the rel_error arrays
 
