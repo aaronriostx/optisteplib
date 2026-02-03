@@ -53,7 +53,7 @@ plt.grid(color='lightgray', linestyle='--', linewidth=0.3)
 # Custom function for step sizes
 def place_point_labels(f_calls, error_norms, h, color, shift_x=1e-16, shift_y=0.5, fs=7):
     for xi, yi, hi in zip(f_calls, error_norms, h):
-        plt.text(xi+(xi*(shift_x)), yi-(yi*(shift_y)), f"{hi:1.0e} %", fontsize=fs, ha='center', va='top', color=color)
+        plt.text(xi+(xi*(shift_x)), yi-(yi*(shift_y)), f"{hi:1.1e} %", fontsize=fs, ha='center', va='top', color=color)
     return
 
 # Plot arbitrary data
@@ -71,10 +71,10 @@ shift_factor_y = 1/20
 
 # Plot data (AutoDX and Projection method)
 plt.plot(f_calls_autodx, error_norm_autodx, 'o-', label='AutoDX', color='green')
-place_point_labels(f_calls_autodx, error_norm_autodx, h_auto_dx, 'green', fs=9)
+place_point_labels(f_calls_autodx, error_norm_autodx, h_auto_dx, 'green',  shift_y=0.9, fs=9)
 
 plt.plot(f_calls_projection_method, error_norm_projection_method, 'o-', label='Proj. Method', color='red')
-place_point_labels(f_calls_projection_method, error_norm_projection_method, h_projection_method, 'red', shift_y=0.8, fs=9)
+place_point_labels(f_calls_projection_method, error_norm_projection_method, h_projection_method, 'red', shift_y=0.9, fs=9)
 
 plt.yscale("log")
 plt.xlabel("Function calls")
@@ -134,7 +134,7 @@ place_point_labels(f_calls_autodx, error_norm_autodx, h_auto_dx, 'green', shift_
 
 plt.plot(f_calls_projection_method, error_norm_projection_method, 'o-', label='Proj. Method', color='red')
 place_point_labels(f_calls_projection_method, error_norm_projection_method,
-                   h_projection_method, 'red', shift_x=0.25, shift_y=0)
+                   h_projection_method, 'red', shift_x=0.29, shift_y=0)
 
 plt.yscale("log")
 plt.xlabel("Function calls", fontsize=13)
