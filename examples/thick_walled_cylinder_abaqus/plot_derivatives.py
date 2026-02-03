@@ -67,7 +67,9 @@ for i, ax in enumerate(axes):
     # Normalize factor
     normalize_factor = (PARAMS[i]/ur_abs_max)
     print(f'Param: {PARAMS[i]}')
-
+    print(f'ur_abs_max: {ur_abs_max}')
+    print(f'factor: {normalize_factor}')
+    
     # Normalize sensitivities and express as percentage
     analytical_sensitivity = normalize_factor*100*J[i, :] # [%]
     CR_sensitivity = normalize_factor*100*curtis_reid_derivs['derivatives'][i, :] # [%]
