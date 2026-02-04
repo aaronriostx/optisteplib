@@ -56,11 +56,15 @@ colors = ["red", "orange", "purple"]
 # Create figure and primary axis
 fig, ax1 = plt.subplots(figsize=(10, 5))
 
+# Specific indices for plot. i.e. [4:]
+starting_idx = 4
+
+
 # Plot line plots on primary y-axis
 color1, color2, color3 = colors[0], colors[1], colors[2]
-ax1.plot(pressure_load_array, sensitivities[0]*100, 'o-', color=color1, label=labels[0], linewidth=2, markersize=6, zorder=1)
-ax1.plot(pressure_load_array, sensitivities[1]*100, 'o-', color=color2, label=labels[1], linewidth=2, markersize=6, zorder=1)
-ax1.plot(pressure_load_array, sensitivities[2]*100, 'o-', color=color3, label=labels[2], linewidth=2, markersize=6, zorder=1)
+ax1.plot(pressure_load_array[starting_idx:], sensitivities[0][starting_idx:]*100, 'o-', color=color1, label=labels[0], linewidth=2, markersize=6, zorder=1)
+ax1.plot(pressure_load_array[starting_idx:], sensitivities[1][starting_idx:]*100, 'o-', color=color2, label=labels[1], linewidth=2, markersize=6, zorder=1)
+ax1.plot(pressure_load_array[starting_idx:], sensitivities[2][starting_idx:]*100, 'o-', color=color3, label=labels[2], linewidth=2, markersize=6, zorder=1)
 
 ax1.set_xlabel('Applied Pressure [Pa]', fontsize=18)
 ax1.set_ylabel(r'$S_{\sigma_{y}}^{u_{r}(r=r_{i})}$  [%]', fontsize=18, color='black')
@@ -75,10 +79,10 @@ bar_width = 1000 # Width of each bar
 offset = bar_width  # Spacing between bars
 
 # Plot bars for each time point
-for i, p in enumerate(pressure_load_array):
-    ax2.bar(p - offset, normalized_errors[0][i]*100, bar_width, color=color1, alpha=0.6)
-    ax2.bar(p, normalized_errors[1][i]*100, bar_width, color=color2, alpha=0.6)
-    ax2.bar(p + offset, normalized_errors[2][i]*100, bar_width, color=color3, alpha=0.6)
+for i, p in enumerate(pressure_load_array[starting_idx:]):
+    ax2.bar(p - offset, normalized_errors[0][i+starting_idx]*100, bar_width, color=color1, alpha=0.6)
+    ax2.bar(p, normalized_errors[1][i+starting_idx]*100, bar_width, color=color2, alpha=0.6)
+    ax2.bar(p + offset, normalized_errors[2][i+starting_idx]*100, bar_width, color=color3, alpha=0.6)
 
 ax2.set_ylabel(r'$\text{TE}_{\sigma_{y}}^{u_{r}(r=r_{i})}$ [%]', fontsize=18, color='black')
 ax2.tick_params(axis='y', labelcolor='black')
