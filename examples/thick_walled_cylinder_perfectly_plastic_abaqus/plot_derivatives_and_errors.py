@@ -75,10 +75,10 @@ bar_width = 0.025  # Width of each bar
 offset = bar_width  # Spacing between bars
 
 # Plot bars for each time point
-for i, t in enumerate(consistent_time_array):
-    ax2.bar(t - offset, normalized_errors[0][i]*100, bar_width, color=color1, alpha=0.6)
-    ax2.bar(t, normalized_errors[1][i]*100, bar_width, color=color2, alpha=0.6)
-    ax2.bar(t + offset, normalized_errors[2][i]*100, bar_width, color=color3, alpha=0.6)
+for i, p in enumerate(pressure_load_array):
+    ax2.bar(p - offset, normalized_errors[0][i]*100, bar_width, color=color1, alpha=0.6)
+    ax2.bar(p, normalized_errors[1][i]*100, bar_width, color=color2, alpha=0.6)
+    ax2.bar(p + offset, normalized_errors[2][i]*100, bar_width, color=color3, alpha=0.6)
 
 ax2.set_ylabel(r'$\text{TE}_{\sigma_{y}}^{u_{r}(r=r_{i})}$ [%]', fontsize=18, color='black')
 ax2.tick_params(axis='y', labelcolor='black')
