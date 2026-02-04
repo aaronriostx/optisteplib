@@ -58,9 +58,9 @@ fig, ax1 = plt.subplots(figsize=(10, 5))
 
 # Plot line plots on primary y-axis
 color1, color2, color3 = colors[0], colors[1], colors[2]
-ax1.plot(pressure_load_array, sensitivities[0]*100, 'o-', color=color1, label=labels[0], linewidth=2, markersize=6)
-ax1.plot(pressure_load_array, sensitivities[1]*100, 'o-', color=color2, label=labels[1], linewidth=2, markersize=6)
-ax1.plot(pressure_load_array, sensitivities[2]*100, 'o-', color=color3, label=labels[2], linewidth=2, markersize=6)
+ax1.plot(pressure_load_array, sensitivities[0]*100, 'o-', color=color1, label=labels[0], linewidth=2, markersize=6, zorder=1)
+ax1.plot(pressure_load_array, sensitivities[1]*100, 'o-', color=color2, label=labels[1], linewidth=2, markersize=6, zorder=1)
+ax1.plot(pressure_load_array, sensitivities[2]*100, 'o-', color=color3, label=labels[2], linewidth=2, markersize=6, zorder=1)
 
 ax1.set_xlabel('Applied Pressure [Pa]', fontsize=18)
 ax1.set_ylabel(r'$S_{\sigma_{y}}^{u_{r}(r=r_{i})}$  [%]', fontsize=18, color='black')
