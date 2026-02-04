@@ -71,7 +71,7 @@ ax1.legend(loc='lower left')
 ax2 = ax1.twinx()
 
 # Set up bar chart parameters
-bar_width = 0.025  # Width of each bar
+bar_width = 100 # Width of each bar
 offset = bar_width  # Spacing between bars
 
 # Plot bars for each time point
