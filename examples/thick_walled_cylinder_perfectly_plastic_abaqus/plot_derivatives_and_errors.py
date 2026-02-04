@@ -41,6 +41,8 @@ combined_step_sizes = np.array([curtis_reid_data['h'][-1, -1],
 sensitivities = (sigma_y/abs_max)*combined_derivs
 normalized_errors = (sigma_y/abs_max)*combined_errors
 
+print(normalized_errors)
+
 labels = [f"Curtis-Reid (h: {combined_step_sizes[0]:.3e})",
           f"AutoDX (h: {combined_step_sizes[1]:.3e})",
           f"Proj. Method (h: {combined_step_sizes[2]:.3e})"]
