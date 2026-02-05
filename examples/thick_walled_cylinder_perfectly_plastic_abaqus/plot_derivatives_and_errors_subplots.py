@@ -119,8 +119,8 @@ ax2.axvspan(last_p_load - width/2, last_p_load + width/2,
 
 # Add text annotation in figure coordinates to span both plots
 # Position text box
-fig.text(0.88, 0.1, 'Error minimized\n at the\n absolute max gradient', 
-         ha='center', va='center', fontsize=14, 
+fig.text(0.88, 0.25, 'Optimize $h_{opt}$ at \n absolute max gradient', 
+         ha='center', va='center', fontsize=12, 
          bbox=dict(boxstyle='round', facecolor='white', 
                    edgecolor='green', alpha=0.8, linewidth=2),
          rotation=0)
