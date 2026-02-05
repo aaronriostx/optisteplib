@@ -44,9 +44,9 @@ combined_step_sizes = np.array([curtis_reid_data['h'][-1, -1],
 sensitivities = (sigma_y/abs_max)*combined_derivs
 normalized_errors = (sigma_y/abs_max)*combined_errors
 
-labels = [f"Curtis-Reid (h: {combined_step_sizes[0]:.3e})",
-          f"AutoDX (h: {combined_step_sizes[1]:.3e})",
-          f"Proj. Method (h: {combined_step_sizes[2]:.3e})"]
+labels = [f"Curtis-Reid",
+          f"AutoDX",
+          f"Proj. Method"]
 
 markers = ["o", "x", "s"]
 colors = ["red", "orange", "purple"]
@@ -61,26 +61,26 @@ fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 8), sharex=True,
 # Top plot: Normalized sensitivity vs applied pressure load
 color1, color2, color3 = colors[0], colors[1], colors[2]
 ax1.plot(pressure_load_array[starting_idx:], sensitivities[0][starting_idx:]*100, 'k-', linewidth=2, markersize=6, zorder=1)
-ax1.plot(pressure_load_array[starting_idx:], sensitivities[0][starting_idx:]*100, markers[0], color=color1, label=labels[0], linewidth=2, markersize=6, zorder=1)
-ax1.plot(pressure_load_array[starting_idx:], sensitivities[1][starting_idx:]*100, markers[1], color=color2, label=labels[1], linewidth=2, markersize=6, zorder=1)
-ax1.plot(pressure_load_array[starting_idx:], sensitivities[2][starting_idx:]*100, markers[2], color=color3, label=labels[2], linewidth=2, markersize=6, zorder=1)
+ax1.scatter(pressure_load_array[starting_idx:], normalized_errors[0][starting_idx:]*100, marker=markers[0], c=color1, label=labels[0], s=24, facecolors='none')
+ax1.scatter(pressure_load_array[starting_idx:], normalized_errors[1][starting_idx:]*100, marker=markers[1], c=color2, label=labels[1], s=24)
+ax1.scatter(pressure_load_array[starting_idx:], normalized_errors[2][starting_idx:]*100, marker=markers[2], c=color3, label=labels[2], s=24, facecolors='none')
 
 # Plot settings
 ax1.set_ylabel(r'$S_{\sigma_{y}}^{u_{r}(r=r_{i})}$  [%]', fontsize=18, color='black')
 ax1.tick_params(axis='y', labelcolor='black')
-ax1.grid(True, alpha=0.3, axis='both')
+ax1.grid(True, alpha=0.3, axis='both', zorder=0)
 
 # Add vertical gridlines at each datapoint for guidance
 ax1.set_xticks(pressure_load_array[starting_idx:])
-ax1.grid(True, which='major', axis='x', linestyle='--', linewidth=1.5, alpha=0.6)
+ax1.grid(True, which='major', axis='x', linestyle='--', linewidth=1.5, alpha=0.6, zorder=0)
 
 # Remove x-axis labels from top plot
 ax1.tick_params(axis='x', which='both', bottom=False, labelbottom=False)
 
 # Bottom plot: Errors on log scale
-ax2.scatter(pressure_load_array[starting_idx:], normalized_errors[0][starting_idx:]*100, marker=markers[0], c=color1, label=labels[0], s=24)
+ax2.scatter(pressure_load_array[starting_idx:], normalized_errors[0][starting_idx:]*100, marker=markers[0], c=color1, label=labels[0], s=24, facecolors='none')
 ax2.scatter(pressure_load_array[starting_idx:], normalized_errors[1][starting_idx:]*100, marker=markers[1], c=color2, label=labels[1], s=24)
-ax2.scatter(pressure_load_array[starting_idx:], normalized_errors[2][starting_idx:]*100, marker=markers[2], c=color3, label=labels[2], s=24)
+ax2.scatter(pressure_load_array[starting_idx:], normalized_errors[2][starting_idx:]*100, marker=markers[2], c=color3, label=labels[2], s=24, facecolors='none')
 
 # Plot settings
 ax2.set_ylabel(r'$\text{TE}_{\sigma_{y}}^{u_{r}(r=r_{i})}$ [%]', fontsize=18, color='black')
@@ -92,10 +92,10 @@ ax2.legend(fontsize=18)
 
 # Add matching vertical gridlines
 ax2.set_xticks(pressure_load_array[starting_idx:])
-ax2.grid(True, which='major', axis='x', linestyle='--', linewidth=1.5, alpha=0.6)
+ax2.grid(True, which='major', axis='x', linestyle='--', linewidth=1.5, alpha=0.6, zorder=0)
 
 # Optional: Add minor gridlines on log scale for better readability
-ax2.grid(True, which='minor', axis='y', linestyle=':', linewidth=0.5, alpha=0.4)
+ax2.grid(True, which='minor', axis='y', linestyle=':', linewidth=0.5, alpha=0.4, zorder=0)
 
 # Add a horizontal dividing line between subplots
 line = plt.Line2D([0, 1], [0, 0], transform=ax1.transAxes, 
