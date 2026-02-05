@@ -107,7 +107,7 @@ ax1.add_line(line)
 
 # Add green shaded region at last datapoint spanning both subplots
 last_p_load = pressure_load_array[-1]
-width = 2000  # Width of shaded region
+width = 1000  # Width of shaded region
 
 # Shade in top subplot
 ax1.axvspan(last_p_load - width/2, last_p_load + width/2, 
@@ -119,7 +119,7 @@ ax2.axvspan(last_p_load - width/2, last_p_load + width/2,
 
 # Add text annotation in figure coordinates to span both plots
 # Position text box
-fig.text(0.95, 0.15, 'Optimize $h_{opt}$ at \n absolute \n max gradient', 
+fig.text(0.9, 0.15, 'Optimize $h_{opt}$ at \n absolute \n max gradient', 
          ha='center', va='center', fontsize=12, 
          bbox=dict(boxstyle='round', facecolor='white', 
                    edgecolor='green', alpha=0.8, linewidth=2),
