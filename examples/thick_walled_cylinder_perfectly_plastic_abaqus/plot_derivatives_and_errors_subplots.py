@@ -77,9 +77,9 @@ ax1.grid(True, which='major', axis='x', linestyle='--', linewidth=1.5, alpha=0.6
 ax1.tick_params(axis='x', which='both', bottom=False, labelbottom=False)
 
 # Bottom plot: Errors on log scale
-ax2.scatter(pressure_load_array[starting_idx:], sensitivities[0][starting_idx:]*100, marker=markers[0], c=color1, label=labels[0], s=6)
-ax2.scatter(pressure_load_array[starting_idx:], sensitivities[1][starting_idx:]*100, marker=markers[1], c=color2, label=labels[1], s=6)
-ax2.scatter(pressure_load_array[starting_idx:], sensitivities[2][starting_idx:]*100, marker=markers[2], c=color3, label=labels[2], s=6)
+ax2.scatter(pressure_load_array[starting_idx:], normalized_errors[0][starting_idx:]*100, marker=markers[0], c=color1, s=6)
+ax2.scatter(pressure_load_array[starting_idx:], normalized_errors[1][starting_idx:]*100, marker=markers[1], c=color2, s=6)
+ax2.scatter(pressure_load_array[starting_idx:], normalized_errors[2][starting_idx:]*100, marker=markers[2], c=color3, s=6)
 
 # Plot settings
 ax2.set_ylabel(r'$\text{TE}_{\sigma_{y}}^{u_{r}(r=r_{i})}$ [%]', fontsize=18, color='black')
