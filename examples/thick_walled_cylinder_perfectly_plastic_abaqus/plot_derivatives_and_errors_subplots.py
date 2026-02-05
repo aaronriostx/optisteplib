@@ -55,7 +55,7 @@ colors = ["red", "orange", "purple"]
 starting_idx = 5
 
 # Marker size
-m_size = 36
+m_size = 42
 
 # Create figure with shared x-axis and NO SPACE between subplots
 fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 8), sharex=True,
@@ -69,7 +69,7 @@ ax1.scatter(pressure_load_array[starting_idx:], sensitivities[1][starting_idx:]*
 ax1.scatter(pressure_load_array[starting_idx:], sensitivities[2][starting_idx:]*100, marker=markers[2], label=labels[2], s=m_size, facecolors='none', edgecolors=color3, zorder=3)
 
 # Plot settings
-ax1.set_ylabel(r'$S_{\sigma_{y}}^{u_{r}(r=r_{i})}$  [%]', fontsize=18, color='black')
+ax1.set_ylabel(r'$S_{\sigma_{y}}^{u_{r}(r=r_{i})}$  [%]', fontsize=22, color='black')
 ax1.tick_params(axis='y', labelcolor='black')
 
 # Add vertical gridlines at each datapoint for guidance
@@ -86,8 +86,8 @@ ax2.scatter(pressure_load_array[starting_idx:], normalized_errors[1][starting_id
 ax2.scatter(pressure_load_array[starting_idx:], normalized_errors[2][starting_idx:]*100, marker=markers[2], label=labels[2], s=m_size, facecolors='none', edgecolors=color3, zorder=3)
 
 # Plot settings
-ax2.set_ylabel(r'$\text{TE}_{\sigma_{y}}^{u_{r}(r=r_{i})}$ [%]', fontsize=18, color='black')
-ax2.set_xlabel('Applied Pressure [Pa]', fontsize=18)
+ax2.set_ylabel(r'$\text{TE}_{\sigma_{y}}^{u_{r}(r=r_{i})}$ [%]', fontsize=22, color='black')
+ax2.set_xlabel('Applied Pressure [Pa]', fontsize=22)
 ax2.set_yscale('log')
 ax2.set_ylim([10**(-9), 10**(-5)])
 ax2.grid(True, alpha=0.3, axis='both')
