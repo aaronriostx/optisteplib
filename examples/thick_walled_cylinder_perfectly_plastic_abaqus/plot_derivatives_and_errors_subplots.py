@@ -1,0 +1,103 @@
+import matplotlib.pyplot as plt
+import numpy as np
+
+import warnings
+warnings.filterwarnings('ignore')
+
+# Define the parameters
+E = 30*(10**6) # psi
+nu = 0.30 # [-]
+ri = 1 # in
+ro = 2 # in
+pi = 36000 # psi
+sigma_y = 50000 # psi
+PARAMS = np.array([E, nu, ri, ro, pi, sigma_y])
+
+# Consistent time array
+consistent_time_array = np.linspace(0, 1, num=11)
+
+# Applied pressure load array
+pressure_load_array = np.linspace(0, pi, num=11, endpoint=True)
+
+# Import .npz derivative results
+curtis_reid_data = np.load('curtis_reid_progress_data.npz')
+auto_dx_data = np.load('autodx_progress_data.npz')
+proj_method_data= np.load('projection_method_progress_data.npz')
+
+# Abs. max radial displacement from nominal analysis
+abs_max = 0.0033 # Hard-coded
+
+# Get last derivatives and errors
+combined_derivs = np.array([curtis_reid_data['deriv'][-1, -1],
+                   auto_dx_data['deriv'][-1, -1],
+                   proj_method_data['deriv'][-1, -1]])
+
+combined_errors = np.array([curtis_reid_data['epsilon_t_all'][-1, -1],
+                   auto_dx_data['TE_all'][-1, -1],
+                   proj_method_data['TE_all'][-1, -1]])
+
+combined_step_sizes = np.array([curtis_reid_data['h'][-1, -1],
+                   auto_dx_data['h'][-1, -1],
+                   proj_method_data['h'][-1, -1]])
+
+# Normalize derivatives and errors
+sensitivities = (sigma_y/abs_max)*combined_derivs
+normalized_errors = (sigma_y/abs_max)*combined_errors
+
+labels = [f"Curtis-Reid (h: {combined_step_sizes[0]:.3e})",
+          f"AutoDX (h: {combined_step_sizes[1]:.3e})",
+          f"Proj. Method (h: {combined_step_sizes[2]:.3e})"]
+
+markers = ["o", "x", "s"]
+colors = ["red", "orange", "purple"]
+
+# Specific indices for plot. i.e. [4:]
+starting_idx = 4
+
+# Create figure with shared x-axis and NO SPACE between subplots
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 8), sharex=True,
+                                gridspec_kw={'hspace': 0})
+
+# Top plot: Normalized sensitivity vs applied pressure load
+color1, color2, color3 = colors[0], colors[1], colors[2]
+ax1.plot(pressure_load_array[starting_idx:], sensitivities[0][starting_idx:]*100, 'o-', color=color1, label=labels[0], linewidth=2, markersize=6, zorder=1)
+ax1.plot(pressure_load_array[starting_idx:], sensitivities[1][starting_idx:]*100, 'o-', color=color2, label=labels[1], linewidth=2, markersize=6, zorder=1)
+ax1.plot(pressure_load_array[starting_idx:], sensitivities[2][starting_idx:]*100, 'o-', color=color3, label=labels[2], linewidth=2, markersize=6, zorder=1)
+
+# Plot settings
+ax1.set_ylabel(r'$S_{\sigma_{y}}^{u_{r}(r=r_{i})}$  [%]', fontsize=18, color='black')
+ax1.tick_params(axis='y', labelcolor='black')
+ax1.grid(True, alpha=0.3, axis='both')
+
+# Add vertical gridlines at each datapoint for guidance
+ax1.set_xticks(pressure_load_array[starting_idx:])
+ax1.grid(True, which='major', axis='x', linestyle='--', linewidth=1.5, alpha=0.6)
+
+# Remove x-axis labels from top plot
+ax1.tick_params(axis='x', which='both', bottom=False, labelbottom=False)
+
+# Bottom plot: Errors on log scale
+ax2.plot(pressure_load_array[starting_idx:], sensitivities[0][starting_idx:]*100, marker=markers[0], color=color1, label=labels[0], linewidth=2, markersize=6, zorder=1)
+ax2.plot(pressure_load_array[starting_idx:], sensitivities[1][starting_idx:]*100, marker=markers[1], color=color2, label=labels[1], linewidth=2, markersize=6, zorder=1)
+ax2.plot(pressure_load_array[starting_idx:], sensitivities[2][starting_idx:]*100, marker=markers[2], color=color3, label=labels[2], linewidth=2, markersize=6, zorder=1)
+
+# Plot settings
+ax2.set_ylabel(r'$\text{TE}_{\sigma_{y}}^{u_{r}(r=r_{i})}$ [%]', fontsize=18, color='black')
+ax2.set_xlabel('Applied Pressure [Pa]', fontsize=18)
+ax2.set_yscale('log')
+ax2.grid(True, alpha=0.3, axis='both')
+
+# Add matching vertical gridlines
+ax2.set_xticks(pressure_load_array[starting_idx:])
+ax2.grid(True, which='major', axis='x', linestyle='--', linewidth=1.5, alpha=0.6)
+
+# Optional: Add minor gridlines on log scale for better readability
+ax2.grid(True, which='minor', axis='y', linestyle=':', linewidth=0.5, alpha=0.4)
+
+# Add a horizontal dividing line between subplots
+line = plt.Line2D([0, 1], [0, 0], transform=ax1.transAxes, 
+                  color='black', linewidth=2)
+ax1.add_line(line)
+
+plt.tight_layout()
+plt.show()
