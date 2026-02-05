@@ -71,11 +71,11 @@ ax1.scatter(pressure_load_array[starting_idx:], sensitivities[2][starting_idx:]*
 # Plot settings
 ax1.set_ylabel(r'$S_{\sigma_{y}}^{u_{r}(r=r_{i})}$  [%]', fontsize=18, color='black')
 ax1.tick_params(axis='y', labelcolor='black')
-ax1.grid(True, alpha=0.3, axis='both', zorder=0)
+ax1.grid(True, which='minor', axis='y', linestyle=':', linewidth=0.5, alpha=0.4, zorder=0)
 
 # Add vertical gridlines at each datapoint for guidance
 ax1.set_xticks(pressure_load_array[starting_idx:])
-ax1.grid(True, which='major', axis='x', linestyle='--', linewidth=1.5, alpha=0.6, zorder=0)
+ax1.grid(True, which='major', axis='x', linestyle='--', linewidth=1, alpha=0.6, zorder=0)
 
 # Remove x-axis labels from top plot
 ax1.tick_params(axis='x', which='both', bottom=False, labelbottom=False)
@@ -95,7 +95,7 @@ ax2.legend(fontsize=18)
 
 # Add matching vertical gridlines
 ax2.set_xticks(pressure_load_array[starting_idx:])
-ax2.grid(True, which='major', axis='x', linestyle='--', linewidth=1.5, alpha=0.6, zorder=0)
+ax2.grid(True, which='major', axis='x', linestyle='--', linewidth=1, alpha=0.6, zorder=0)
 
 # Optional: Add minor gridlines on log scale for better readability
 ax2.grid(True, which='minor', axis='y', linestyle=':', linewidth=0.5, alpha=0.4, zorder=0)
@@ -119,7 +119,7 @@ ax2.axvspan(last_p_load - width/2, last_p_load + width/2,
 
 # Add text annotation in figure coordinates to span both plots
 # Position text box
-fig.text(0.925, 0.15, 'Optimize $h_{opt}$ at \n absolute \n max gradient', 
+fig.text(0.925, 0.15, 'Optimize $h_{opt}$\n at \n absolute \n max gradient', 
          ha='center', va='center', fontsize=12, 
          bbox=dict(boxstyle='round', facecolor='white', 
                    edgecolor='green', alpha=0.8, linewidth=2),
