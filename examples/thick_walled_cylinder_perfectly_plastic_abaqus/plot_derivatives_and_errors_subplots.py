@@ -52,7 +52,7 @@ markers = ["o", "x", "s"]
 colors = ["red", "orange", "purple"]
 
 # Specific indices for plot. i.e. [4:]
-starting_idx = 4
+starting_idx = 5
 
 # Marker size
 m_size = 36
@@ -119,7 +119,7 @@ ax2.axvspan(last_p_load - width/2, last_p_load + width/2,
 
 # Add text annotation in figure coordinates to span both plots
 # Position text box
-fig.text(0.9, 0.15, 'Optimize $h_{opt}$ at \n absolute \n max gradient', 
+fig.text(0.95, 0.15, 'Optimize $h_{opt}$ at \n absolute \n max gradient', 
          ha='center', va='center', fontsize=12, 
          bbox=dict(boxstyle='round', facecolor='white', 
                    edgecolor='green', alpha=0.8, linewidth=2),
