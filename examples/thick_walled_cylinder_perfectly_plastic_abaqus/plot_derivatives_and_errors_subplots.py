@@ -100,4 +100,6 @@ line = plt.Line2D([0, 1], [0, 0], transform=ax1.transAxes,
 ax1.add_line(line)
 
 plt.tight_layout()
-plt.show()
+
+# Save the figure
+plt.savefig('sensitivity_wrt_sigma_y_with_errors_2_subplots.png', dpi=300)
