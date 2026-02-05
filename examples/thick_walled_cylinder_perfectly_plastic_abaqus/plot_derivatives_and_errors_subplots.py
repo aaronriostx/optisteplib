@@ -105,6 +105,27 @@ line = plt.Line2D([0, 1], [0, 0], transform=ax1.transAxes,
                   color='black', linewidth=2)
 ax1.add_line(line)
 
+# Add green shaded region at last datapoint spanning both subplots
+last_p_load = pressure_load_array[-1]
+width = 2000  # Width of shaded region
+
+# Shade in top subplot
+ax1.axvspan(last_p_load - width/2, last_p_load + width/2, 
+            color='green', alpha=0.2, zorder=1)
+
+# Shade in bottom subplot
+ax2.axvspan(last_p_load - width/2, last_p_load + width/2, 
+            color='green', alpha=0.2, zorder=1)
+
+# Add text annotation in figure coordinates to span both plots
+# Position text in the middle vertically between the two subplots
+fig.text(0.88, 0.5, 'Error minimized at the\n absolute max gradient', 
+         ha='center', va='center', fontsize=11, 
+         bbox=dict(boxstyle='round', facecolor='white', 
+                   edgecolor='green', alpha=0.8, linewidth=2),
+         rotation=0)
+
+
 plt.tight_layout()
 
 # Save the figure
