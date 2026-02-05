@@ -71,10 +71,10 @@ ax1.scatter(pressure_load_array[starting_idx:], sensitivities[2][starting_idx:]*
 # Plot settings
 ax1.set_ylabel(r'$S_{\sigma_{y}}^{u_{r}(r=r_{i})}$  [%]', fontsize=18, color='black')
 ax1.tick_params(axis='y', labelcolor='black')
-ax1.grid(True, which='minor', axis='y', linestyle=':', linewidth=0.5, alpha=0.4, zorder=0)
 
 # Add vertical gridlines at each datapoint for guidance
 ax1.set_xticks(pressure_load_array[starting_idx:])
+ax1.grid(axis='y', linestyle=':', linewidth=0.5, alpha=0.4, zorder=0)
 ax1.grid(True, which='major', axis='x', linestyle='--', linewidth=1, alpha=0.6, zorder=0)
 
 # Remove x-axis labels from top plot
