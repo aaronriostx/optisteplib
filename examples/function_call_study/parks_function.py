@@ -124,9 +124,10 @@ print(f_calls_autodx)
 print(f_calls_projection_method)
 
 # Custom function for step sizes
-def place_point_labels(f_calls, error_norms, h, color, shift_x=1e-16, shift_y=0.5, fs=7):
+props = dict(boxstyle='round', facecolor='white', alpha=0.8)
+def place_point_labels(f_calls, error_norms, h, color, shift_x=1e-16, shift_y=0.5, fs=6, props=props):
     for xi, yi, hi in zip(f_calls, error_norms, h):
-        plt.text(xi+(xi*(shift_x)), yi-(yi*(shift_y)), f"{hi:1.1e} %", fontsize=fs, ha='center', va='top', color=color)
+        plt.text(xi+(xi*(shift_x)), yi-(yi*(shift_y)), f"{hi:1.1e} %", fontsize=fs, ha='center', va='top', color=color, bbox=props)
     return
 
 # Plot arbitrary data
@@ -138,14 +139,14 @@ plt.figure(figsize=(7,4), dpi=300)
 plt.grid(color='lightgray', linestyle='--', linewidth=0.3)
 
 plt.plot(f_calls_curtis_reid, error_norm_curtis_reid, 'o-', label='Curtis-Reid', color='blue', alpha=0.8)
-place_point_labels(f_calls_curtis_reid, error_norm_curtis_reid, h_curtis_reid, 'blue', shift_x=0.1, shift_y=0.5)
+place_point_labels(f_calls_curtis_reid, error_norm_curtis_reid, h_curtis_reid, 'blue', shift_x=0.1, shift_y=-1)
 
 plt.plot(f_calls_gill_murray[-1:], error_norm_gill_murray[-1:], 'o-', label='Gill-Murray', color='purple', alpha=0.8)
 place_point_labels(f_calls_gill_murray[-1:], error_norm_gill_murray[-1:], 
-                   h_gill_murray[-1:], color='purple', shift_x=0, shift_y=0.3)
+                   h_gill_murray[-1:], color='purple', shift_x=0, shift_y=0.35)
 
 plt.plot(f_calls_autodx, error_norm_autodx, 'o-', label='AutoDX', color='green', alpha=0.8)
-place_point_labels(f_calls_autodx, error_norm_autodx, h_auto_dx, 'green', shift_x=0, shift_y=0.7)
+place_point_labels(f_calls_autodx, error_norm_autodx, h_auto_dx, 'green', shift_x=0, shift_y=0.5)
 
 plt.plot(f_calls_projection_method, error_norm_projection_method, 'o-', label='Proj. Method', color='red', alpha=0.8)
 place_point_labels(f_calls_projection_method, error_norm_projection_method,
@@ -153,7 +154,7 @@ place_point_labels(f_calls_projection_method, error_norm_projection_method,
 
 plt.yscale("log")
 plt.xlabel("Function calls", fontsize=13)
-plt.ylabel(r"Normalized Truncation Error, $TE_{x_{1}}^{y}$ [%]", fontsize=13)
+plt.ylabel(r"Normalized Truncation Error, $TE_{x_{3}}^{y}$ [%]", fontsize=13)
 plt.xlim([0, int(f_calls_autodx[-1] + 2)])
 plt.xticks(range(1,int(f_calls_autodx[-1] + 2)))
 plt.ylim([10**(-10), 10**(-3)])
