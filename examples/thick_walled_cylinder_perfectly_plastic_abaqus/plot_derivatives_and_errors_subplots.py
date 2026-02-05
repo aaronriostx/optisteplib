@@ -85,6 +85,7 @@ ax2.scatter(pressure_load_array[starting_idx:], sensitivities[2][starting_idx:]*
 ax2.set_ylabel(r'$\text{TE}_{\sigma_{y}}^{u_{r}(r=r_{i})}$ [%]', fontsize=18, color='black')
 ax2.set_xlabel('Applied Pressure [Pa]', fontsize=18)
 ax2.set_yscale('log')
+ax2.set_ylim([10**(-9), 1])
 ax2.grid(True, alpha=0.3, axis='both')
 
 # Add matching vertical gridlines
