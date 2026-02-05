@@ -118,9 +118,9 @@ ax2.axvspan(last_p_load - width/2, last_p_load + width/2,
             color='green', alpha=0.2, zorder=1)
 
 # Add text annotation in figure coordinates to span both plots
-# Position text in the middle vertically between the two subplots
-fig.text(0.88, 0.5, 'Error minimized at the\n absolute max gradient', 
-         ha='center', va='center', fontsize=11, 
+# Position text box
+fig.text(0.88, 0.1, 'Error minimized\n at the\n absolute max gradient', 
+         ha='center', va='center', fontsize=14, 
          bbox=dict(boxstyle='round', facecolor='white', 
                    edgecolor='green', alpha=0.8, linewidth=2),
          rotation=0)
