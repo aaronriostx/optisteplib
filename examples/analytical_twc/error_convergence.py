@@ -133,11 +133,7 @@ def place_point_labels(f_calls, error_norms, h, color, shift_x=1e-16, shift_y=0.
 plt.plot(f_calls_curtis_reid, error_norm_curtis_reid, 'o-', label='Curtis-Reid', color='blue')
 place_point_labels(f_calls_curtis_reid, error_norm_curtis_reid, h_curtis_reid, 'blue', shift_x=0.1, shift_y=0.6)
 
-<<<<<<< Updated upstream
 plt.plot(f_calls_gill_murray[-1:], error_norm_gill_murray[-1:], 'o-', label='Gill-Murray', color='purple')
-=======
-plt.plot(f_calls_gill_murray[-1], error_norm_gill_murray[-1], 'o-', label='Gill-Murray', color='purple')
->>>>>>> Stashed changes
 place_point_labels(f_calls_gill_murray[-1:], error_norm_gill_murray[-1:], h_gill_murray[-1:], color='purple', shift_x=0.22, shift_y=0)
 
 plt.plot(f_calls_autodx, error_norm_autodx, 'o-', label='AutoDX', color='green')
