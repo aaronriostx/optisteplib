@@ -55,7 +55,7 @@ colors = ["red", "orange", "purple"]
 starting_idx = 5
 
 # Marker size
-m_size = 60
+m_size = 100
 
 # Create figure with shared x-axis and NO SPACE between subplots
 fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 8), sharex=True,
@@ -118,7 +118,7 @@ ax2.axvspan(last_p_load - width/2, last_p_load + width/2,
 
 # Add text annotation in figure coordinates to span both plots
 # Position text box
-fig.text(0.92, 0.15, 'Optimize $h_{opt}$\n at \n absolute \n max gradient', 
+fig.text(0.925, 0.15, 'Optimize $h_{opt}$\n at \n absolute \n max gradient', 
          ha='center', va='center', fontsize=12, 
          bbox=dict(boxstyle='round', facecolor='white', 
                    edgecolor='green', alpha=0.8, linewidth=2),
