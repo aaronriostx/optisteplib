@@ -125,8 +125,10 @@ fig.text(0.92, 0.15, 'Optimize $h_{opt}$\n at \n absolute \n max gradient',
          rotation=0)
 
 # Tick settings
-ax1.tick_params(axis='y', labelcolor='black', labelsize=12)
-ax2.tick_params(axis='x', labelcolor='black', labelsize=12)
+label_size = 16
+ax1.tick_params(axis='y', labelcolor='black', labelsize=label_size)
+ax2.tick_params(axis='y', labelcolor='black', labelsize=label_size)
+ax2.tick_params(axis='x', labelcolor='black', labelsize=label_size)
 
 plt.tight_layout()
 
