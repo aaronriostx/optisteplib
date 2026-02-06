@@ -55,7 +55,7 @@ colors = ["red", "orange", "purple"]
 starting_idx = 5
 
 # Marker size
-m_size = 42
+m_size = 60
 
 # Create figure with shared x-axis and NO SPACE between subplots
 fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 8), sharex=True,
