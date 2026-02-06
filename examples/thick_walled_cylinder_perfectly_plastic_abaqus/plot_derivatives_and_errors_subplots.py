@@ -70,7 +70,6 @@ ax1.scatter(pressure_load_array[starting_idx:], sensitivities[2][starting_idx:]*
 
 # Plot settings
 ax1.set_ylabel(r'$S_{\sigma_{y}}^{u_{r}(r=r_{i})}$  [%]', fontsize=22, color='black')
-ax1.tick_params(axis='y', labelcolor='black')
 
 # Add vertical gridlines at each datapoint for guidance
 ax1.set_xticks(pressure_load_array[starting_idx:])
@@ -125,6 +124,9 @@ fig.text(0.92, 0.15, 'Optimize $h_{opt}$\n at \n absolute \n max gradient',
                    edgecolor='green', alpha=0.8, linewidth=2),
          rotation=0)
 
+# Tick settings
+ax1.tick_params(axis='y', labelcolor='black', labelsize=12)
+ax2.tick_params(axis='x', labelcolor='black', labelsize=12)
 
 plt.tight_layout()
 
