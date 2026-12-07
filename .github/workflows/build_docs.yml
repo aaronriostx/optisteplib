@@ -30,22 +30,25 @@ jobs:
           lfs: 'true'
           fetch-depth: 0
 
-      # MiniConda setup and activate environment
+      # MiniConda setup: build the env from environment.yml
       - name: MiniConda setup
         uses: conda-incubator/setup-miniconda@v3
         with:
-          auto-activate-base: true
-          activate-environment: ""
-      - name: Conda environment
+          environment-file: environment.yml
+          activate-environment: optisteplib-env
+          auto-activate-base: false
+
+      # Install optistep so conf.py's `import optistep` works
+      - name: Install optistep
         shell: bash -el {0}
-        run: |
-          conda install 'sphinx>=7.1' 'sphinx-argparse' 'sphinx-book-theme' 'sphinx-copybutton >=0.5.1' 'sphinx-design' 'sphinx_rtd_theme>=3' 'sphinxcontrib-bibtex' 'sphinx-subfigure' 'make' --yes --channel conda-forge
+        run: pip install -e .
 
       # Make the sphinx docs
       - name: make the sphinx docs
+        shell: bash -el {0}
         run: |
           cd docs
-          mkdir build
+          mkdir -p build
           pwd
           ls
           make html
@@ -54,7 +57,7 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           # Upload Github documentation build
-          path: './build/html'
+          path: './docs/build/html'
 
       - name: Deploy to GitHub Pages
         id: deployment
