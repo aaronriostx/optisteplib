@@ -5,6 +5,8 @@ OptiStepLib
 A simple, standalone Python library incorporating optimal step size selection methods
 for finite difference derivative approximations.
 
+HTML Documentation: `OptiStepLib documentation <https://aaronriostx.github.io/optisteplib/>`__
+
 Installation
 ============
 
