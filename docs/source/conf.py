@@ -20,6 +20,14 @@ release = '0.1.0'
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 
+# Make the repo root importable (e.g. `from examples...`) both here and in the
+# Jupyter kernels that jupyter-execute spawns, which inherit PYTHONPATH.
+_repo_root = str(pathlib.Path(__file__).resolve().parents[2])
+sys.path.insert(0, _repo_root)
+os.environ["PYTHONPATH"] = os.pathsep.join(
+    p for p in [_repo_root, os.environ.get("PYTHONPATH", "")] if p
+)
+
 # Custom extensions
 sys.path.insert(0, os.path.abspath('_ext'))
 
